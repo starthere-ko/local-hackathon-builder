@@ -1,0 +1,11 @@
+{
+  "name": "local-hackathon-builder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Starthere × StartCheck 로컬 해커톤 빌더 (Cloudflare Pages + Supabase Free Tier 정적 웹 프로젝트)",
+  "scripts": {
+    "config:generate": "node scripts/generate-config.mjs",
+    "dev": "npx wrangler pages dev .",
+    "deploy": "npx wrangler pages deploy . --project-name=local-hackathon-builder"
+  }
+}

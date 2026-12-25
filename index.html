@@ -1,0 +1,3086 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAFAF8">
+<title>로컬 해커톤 빌더 · 4단계</title>
+<style>
+  :root{
+    --paper:#FAFAF8;
+    --surface:#FFFFFF;
+    --surface-soft:#F4F5F2;
+    --ink:#11151C;
+    --ink-2:#39414D;
+    --muted:#5C6470;
+    --line:#DADDD7;
+    --line-strong:#B9BEB7;
+    --accent:#1D4ED8;
+    --accent-ink:#163EB0;
+    --accent-soft:#EEF2FF;
+    --danger:#B42318;
+    --danger-soft:#FDECEA;
+    --sans:'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif;
+    --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  }
+  *, *::before, *::after{box-sizing:border-box;}
+  [hidden]{display:none !important;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--accent); color:#FFFFFF;}
+  h1, h2, h3, h4, p{margin:0;}
+  button, input, textarea, select{font:inherit; color:inherit;}
+  button{cursor:pointer;}
+  a{color:var(--accent);}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+
+  /* ---------- 버튼 ---------- */
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    min-height:40px;
+    padding:0 14px;
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--surface);
+    color:var(--ink);
+    font-size:13.5px;
+    font-weight:700;
+    line-height:1.2;
+    text-decoration:none;
+    white-space:nowrap;
+    transition:background-color .12s ease, border-color .12s ease;
+  }
+  .btn:hover{border-color:var(--ink);}
+  .btn:active{transform:translateY(1px);}
+  .btn-primary{background:var(--accent); border-color:var(--accent); color:#FFFFFF;}
+  .btn-primary:hover{background:var(--accent-ink); border-color:var(--accent-ink);}
+  .btn-ink{background:var(--ink); border-color:var(--ink); color:var(--paper);}
+  .btn-ink:hover{background:#000000;}
+  .btn-ghost{background:transparent; border-color:var(--line-strong); color:var(--ink-2);}
+  .btn-ghost:hover{border-color:var(--ink); color:var(--ink); background:var(--surface);}
+  .btn-danger{border-color:var(--danger); color:var(--danger); background:var(--surface);}
+  .btn-danger:hover{background:var(--danger-soft);}
+  .btn-copy{border-color:var(--accent); color:var(--accent); background:var(--surface);}
+  .btn-copy:hover{background:var(--accent-soft);}
+  .btn-sm{min-height:34px; padding:0 10px; font-size:12.5px;}
+
+  /* ---------- 태그 ---------- */
+  .tag{
+    display:inline-flex;
+    align-items:center;
+    min-height:24px;
+    padding:0 8px;
+    border:1px solid var(--line-strong);
+    border-radius:2px;
+    background:var(--surface);
+    color:var(--ink-2);
+    font-size:11.5px;
+    font-weight:700;
+    white-space:nowrap;
+  }
+  .tag-region{border-color:var(--ink); background:var(--ink); color:var(--paper);}
+
+  /* ---------- 헤더 ---------- */
+  .site-header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:var(--paper);
+    border-bottom:1px solid var(--line-strong);
+  }
+  .header-inner{
+    max-width:1180px;
+    margin:0 auto;
+    padding:12px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px 20px;
+    flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-mark{
+    display:inline-flex;
+    align-items:center;
+    height:30px;
+    padding:0 10px;
+    border-radius:2px;
+    background:var(--ink);
+    color:var(--paper);
+    font-size:12px;
+    font-weight:800;
+    white-space:nowrap;
+  }
+  .team-hero-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    min-height:34px;
+    padding:0 12px;
+    border:2px solid var(--accent);
+    border-radius:3px;
+    background:var(--accent-soft);
+    color:var(--accent-ink);
+    font-size:14.5px;
+    font-weight:800;
+    letter-spacing:-.01em;
+    white-space:nowrap;
+  }
+  .team-hero-badge .leader-tag{
+    padding:2px 5px;
+    border-radius:2px;
+    background:var(--accent);
+    color:#FFFFFF;
+    font-size:10.5px;
+    font-weight:800;
+  }
+  .team-hero-badge .edit-pill{
+    padding:1px 5px;
+    border-radius:2px;
+    border:1px solid var(--accent);
+    background:#FFFFFF;
+    color:var(--accent-ink);
+    font-size:10.5px;
+    font-weight:700;
+  }
+  .team-hero-badge.is-readonly{
+    border-color:var(--line-strong);
+    background:var(--surface-soft);
+    color:var(--ink);
+    cursor:default;
+  }
+  .team-hero-badge.is-readonly .leader-tag{
+    background:var(--ink-2);
+  }
+  .mode-tabs{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:6px;
+    margin-top:12px;
+  }
+  .mode-tab{
+    min-height:38px;
+    padding:0 10px;
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--surface);
+    color:var(--ink-2);
+    font-size:13px;
+    font-weight:700;
+  }
+  .mode-tab.is-active{
+    background:var(--ink);
+    border-color:var(--ink);
+    color:var(--paper);
+  }
+  .share-code-box{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:10px 12px;
+    margin-top:12px;
+    border:1px solid var(--accent);
+    border-radius:3px;
+    background:var(--accent-soft);
+  }
+  .share-code-value{
+    font-family:var(--mono);
+    font-size:16px;
+    font-weight:800;
+    color:var(--accent-ink);
+    letter-spacing:.03em;
+  }
+  .share-url-preview{
+    margin-top:3px;
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:var(--ink-2);
+    word-break:break-all;
+  }
+  .invite-banner{
+    margin-top:12px;
+    padding:10px 12px;
+    border:1px solid #84ADFF;
+    border-radius:3px;
+    background:var(--accent-soft);
+    color:var(--accent-ink);
+    font-size:12.5px;
+    font-weight:700;
+    line-height:1.5;
+  }
+  .invite-banner.is-warn{
+    border-color:#FECDCA;
+    background:var(--danger-soft);
+    color:var(--danger);
+  }
+  .demo-hint{
+    margin-top:10px;
+    padding:8px 10px;
+    border:1px dashed var(--line-strong);
+    border-radius:3px;
+    background:var(--surface-soft);
+    font-size:12px;
+    color:var(--ink-2);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .session-alert{
+    border-top:1px solid #FECDCA;
+    background:var(--danger-soft);
+    color:var(--danger);
+  }
+  .session-alert-inner{
+    max-width:1180px;
+    margin:0 auto;
+    padding:8px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    font-size:13px;
+    font-weight:700;
+  }
+  .input:disabled, .textarea:disabled, .select:disabled{
+    background:var(--surface-soft);
+    color:var(--muted);
+    cursor:not-allowed;
+  }
+  .header-right{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .session-bar{
+    border-top:1px solid var(--line);
+    background:#F4F5F2;
+  }
+  .session-bar-inner{
+    max-width:1180px;
+    margin:0 auto;
+    padding:6px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px 14px;
+    flex-wrap:wrap;
+    font-size:12.5px;
+    color:var(--ink-2);
+  }
+  .session-info{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .member-list{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    margin:10px 0;
+  }
+  .member-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    padding:8px 10px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:var(--paper);
+    font-size:13px;
+  }
+  .brand-title{
+    border-left:1px solid var(--line-strong);
+    padding-left:10px;
+    font-size:17px;
+    font-weight:800;
+    letter-spacing:-.02em;
+    white-space:nowrap;
+  }
+
+  /* 상단 4단계 내비게이션 */
+  .top-nav{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+  .nav-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    min-height:38px;
+    padding:0 13px;
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--surface);
+    color:var(--ink-2);
+    font-size:13px;
+    font-weight:700;
+    white-space:nowrap;
+    transition:background-color .12s ease, border-color .12s ease, color .12s ease;
+  }
+  .nav-pill:hover{border-color:var(--ink); color:var(--ink);}
+  .nav-pill.is-active{background:var(--ink); border-color:var(--ink); color:var(--paper);}
+  .nav-num{
+    font-family:var(--mono);
+    font-size:11px;
+    opacity:.75;
+  }
+
+  /* 선택된 문제 고정 바 */
+  .selected-bar{border-top:1px solid var(--line); background:var(--accent-soft);}
+  .selected-bar-inner{
+    max-width:1180px;
+    margin:0 auto;
+    padding:7px 24px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .selected-title{
+    font-size:13.5px;
+    font-weight:700;
+    color:var(--ink);
+    flex:1 1 240px;
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+
+  /* ---------- 본문 ---------- */
+  .main{max-width:1180px; margin:0 auto; padding:24px 24px 60px;}
+  .panel-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+  }
+  .panel-heading h2{font-size:23px; font-weight:800; letter-spacing:-.025em;}
+  .panel-heading p{margin-top:3px; font-size:14px; color:var(--muted);}
+
+  /* ---------- 1. 문제 정의 ---------- */
+  .filter-bar{
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--surface);
+    padding:14px;
+    margin-bottom:16px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .filter-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .search-input{
+    flex:1 1 240px;
+    min-height:40px;
+    padding:0 12px;
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--surface);
+    font-size:14px;
+  }
+  .search-input:focus{border-color:var(--accent); outline:2px solid var(--accent); outline-offset:1px;}
+  .chip-group{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+  .chip{
+    min-height:32px;
+    padding:0 10px;
+    border:1px solid var(--line-strong);
+    border-radius:2px;
+    background:var(--surface);
+    color:var(--ink-2);
+    font-size:12.5px;
+    font-weight:700;
+    white-space:nowrap;
+  }
+  .chip:hover{border-color:var(--ink);}
+  .chip.is-active{background:var(--ink); border-color:var(--ink); color:var(--paper);}
+  .result-meta{font-size:12.5px; font-weight:700; color:var(--muted); margin-left:auto;}
+
+  .problem-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px;}
+  .problem-card{
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+    padding:18px;
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--surface);
+  }
+  .problem-card:hover{border-color:var(--ink);}
+  .problem-card.is-selected{border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); background:#F9FAFF;}
+  .problem-card-top{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;}
+  .problem-meta{font-family:var(--mono); font-size:11.5px; color:var(--muted);}
+  .problem-title{font-size:16px; font-weight:800; line-height:1.4; word-break:keep-all;}
+  .problem-body{font-size:13.5px; color:var(--ink-2); line-height:1.55; flex:1 1 auto; word-break:keep-all;}
+  .problem-tags{font-size:12px; color:var(--muted);}
+  .problem-card-foot{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding-top:10px;
+    border-top:1px solid var(--line);
+    flex-wrap:wrap;
+  }
+  .problem-author{font-size:12px; color:var(--muted); font-weight:600;}
+
+  .custom-problem-box{
+    margin-top:18px;
+    border:1px dashed var(--line-strong);
+    border-radius:3px;
+    background:var(--surface);
+    padding:16px 18px;
+  }
+  .custom-problem-box[open]{border-style:solid; border-color:var(--ink);}
+  .custom-problem-box summary{
+    cursor:pointer;
+    list-style:none;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    font-size:14.5px;
+    font-weight:800;
+  }
+  .custom-problem-box summary::-webkit-details-marker{display:none;}
+  .custom-problem-form{margin-top:14px; padding-top:14px; border-top:1px solid var(--line);}
+
+  /* ---------- 카드 & 폼 ---------- */
+  .layout-side{
+    display:grid;
+    grid-template-columns:minmax(0, 1.2fr) minmax(0, .9fr);
+    gap:18px;
+    align-items:start;
+  }
+  .stack{display:flex; flex-direction:column; gap:18px;}
+  .side-stack{display:flex; flex-direction:column; gap:16px;}
+  .card{
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--surface);
+    padding:20px;
+  }
+  .card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    padding-bottom:12px;
+    margin-bottom:14px;
+    border-bottom:1px solid var(--line);
+  }
+  .card-head h3{font-size:16px; font-weight:800;}
+  .card-sub{margin-top:2px; font-size:12.5px; color:var(--muted);}
+
+  .form-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:13px 14px;}
+  .form-grid .span-2{grid-column:1 / -1;}
+  .field{display:flex; flex-direction:column; gap:5px;}
+  .field label{font-size:13px; font-weight:700; color:var(--ink-2);}
+  .field-hint{font-size:12px; font-weight:400; color:var(--muted);}
+  .input, .textarea, .select{
+    width:100%;
+    min-height:42px;
+    padding:9px 12px;
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--surface);
+    font-size:14.5px;
+    line-height:1.5;
+  }
+  .textarea{min-height:90px; resize:vertical;}
+  .textarea.short{min-height:72px;}
+  .input:focus, .textarea:focus, .select:focus{border-color:var(--accent); outline:2px solid var(--accent); outline-offset:1px;}
+  .form-error{
+    margin-top:10px;
+    padding:9px 12px;
+    border:1px solid var(--danger);
+    border-radius:3px;
+    background:var(--danger-soft);
+    color:var(--danger);
+    font-size:13px;
+    font-weight:600;
+  }
+  .form-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;}
+
+  /* StartCheck 단순 질문 리스트 */
+  .sc-list{display:flex; flex-direction:column; gap:10px;}
+  .sc-item{
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:12px 14px;
+    background:var(--paper);
+  }
+  .sc-item-title{font-size:14px; font-weight:800; color:var(--ink);}
+  .sc-item-desc{font-size:12.5px; color:var(--muted); margin:2px 0 8px;}
+  .sc-memo{
+    width:100%;
+    min-height:38px;
+    padding:7px 10px;
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--surface);
+    font-size:13.5px;
+  }
+  .sc-memo:focus{border-color:var(--accent); outline:2px solid var(--accent); outline-offset:1px;}
+  .sc-example{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-top:6px;
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.4;
+  }
+  .sc-example-use{
+    border:0;
+    background:transparent;
+    color:var(--accent);
+    font-size:11.5px;
+    font-weight:700;
+    padding:0;
+    white-space:nowrap;
+    flex:0 0 auto;
+  }
+  .sc-example-use:hover{text-decoration:underline;}
+  .rec-wrap{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    margin-bottom:14px;
+    padding-bottom:12px;
+    border-bottom:1px solid var(--line);
+  }
+  .rec-label{
+    font-size:11.5px;
+    font-weight:800;
+    color:var(--accent-ink);
+  }
+  .rec-list{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .rec-btn{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    width:100%;
+    padding:9px 11px;
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--paper);
+    text-align:left;
+    transition:border-color .12s ease, background-color .12s ease;
+  }
+  .rec-btn:hover{border-color:var(--accent); background:var(--accent-soft);}
+  .rec-btn strong{font-size:12.5px; font-weight:800; color:var(--ink);}
+  .rec-btn span{font-size:12px; color:var(--ink-2); line-height:1.4;}
+
+  /* 툴 선택 */
+  .tool-picker{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+  .tool-option{
+    min-height:38px;
+    padding:0 11px;
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--surface);
+    color:var(--ink-2);
+    font-size:13px;
+    font-weight:700;
+  }
+  .tool-option.is-selected{border-color:var(--accent); background:var(--accent-soft); color:var(--accent-ink);}
+  .tool-guide{margin-top:10px; padding-top:10px; border-top:1px solid var(--line); font-size:12.5px; color:var(--ink-2);}
+
+  /* ---------- 4. 슬라이드 제작 ---------- */
+  .design-grid{
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0,1fr));
+    gap:12px;
+  }
+  .design-card{
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+    padding:12px;
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--surface);
+    text-align:left;
+    transition:border-color .12s ease, box-shadow .12s ease;
+  }
+  .design-card:hover{border-color:var(--ink);}
+  .design-card.is-selected{border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); background:#F9FAFF;}
+  .mini-slide{
+    position:relative;
+    aspect-ratio:16 / 9;
+    border-radius:2px;
+    border:1px solid rgba(0,0,0,.1);
+    overflow:hidden;
+    padding:10px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+  }
+  .ms-bar{height:5px; border-radius:1px; width:45%;}
+  .ms-title{height:8px; border-radius:1px; width:78%; margin-top:6px;}
+  .ms-lines{display:flex; flex-direction:column; gap:4px; margin-top:6px;}
+  .ms-line{height:4px; border-radius:1px; width:100%; opacity:.5;}
+  .ms-line.short{width:62%;}
+  .ms-cols{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:auto;}
+  .ms-box{height:28px; border-radius:2px; opacity:.85;}
+  .design-name{font-size:14px; font-weight:800; color:var(--ink);}
+  .design-desc{font-size:12px; color:var(--muted); line-height:1.4;}
+
+  .style-toggle{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:10px;
+  }
+  .style-option{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    padding:14px 16px;
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--surface);
+    text-align:left;
+  }
+  .style-option:hover{border-color:var(--ink);}
+  .style-option.is-selected{border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); background:var(--accent-soft);}
+  .style-option strong{font-size:15px; font-weight:800; color:var(--ink);}
+  .style-option span{font-size:12.5px; color:var(--muted);}
+
+  /* 사진 첨부 */
+  .upload-controls{
+    display:grid;
+    grid-template-columns:140px minmax(0,1fr) auto;
+    gap:8px;
+    align-items:center;
+    margin-bottom:14px;
+  }
+  .photo-drop{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:42px;
+    padding:0 16px;
+    border:1px solid var(--ink);
+    border-radius:3px;
+    background:var(--ink);
+    color:var(--paper);
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .photo-drop:hover{background:#000000;}
+  .photo-grid{
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0,1fr));
+    gap:12px;
+  }
+  .photo-card{
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    overflow:hidden;
+    background:var(--paper);
+    display:flex;
+    flex-direction:column;
+  }
+  .photo-thumb{
+    width:100%;
+    aspect-ratio:16 / 10;
+    object-fit:cover;
+    display:block;
+    background:var(--surface-soft);
+  }
+  .photo-info{padding:9px 10px; display:flex; flex-direction:column; gap:5px; flex:1 1 auto;}
+  .photo-top{display:flex; align-items:center; justify-content:space-between; gap:6px;}
+  .photo-name{font-size:11.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .photo-caption{font-size:12.5px; color:var(--ink); font-weight:600; line-height:1.35;}
+  .photo-del{
+    border:0;
+    background:transparent;
+    color:var(--danger);
+    font-size:11.5px;
+    font-weight:700;
+    padding:2px 4px;
+  }
+
+  /* 프롬프트 블록 */
+  .kit-list{display:flex; flex-direction:column; gap:14px;}
+  .kit-block{border:1px solid var(--line-strong); border-radius:3px; background:var(--surface); overflow:hidden;}
+  .kit-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    padding:10px 14px;
+    border-bottom:1px solid var(--line);
+  }
+  .kit-title{display:flex; align-items:center; gap:8px;}
+  .kit-chip{
+    padding:2px 7px;
+    border-radius:2px;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--mono);
+    font-size:11px;
+    font-weight:700;
+  }
+  .kit-title h3{font-size:14.5px; font-weight:800;}
+  .kit-text{
+    margin:0;
+    padding:14px 16px;
+    background:var(--surface-soft);
+    font-family:var(--mono);
+    font-size:12.5px;
+    line-height:1.68;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    user-select:text;
+  }
+
+  .panel-nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:20px;
+  }
+  .empty-state{
+    border:1px dashed var(--line-strong);
+    border-radius:3px;
+    padding:24px 16px;
+    text-align:center;
+    font-size:13.5px;
+    color:var(--muted);
+    background:var(--surface);
+  }
+
+  .site-footer{border-top:1px solid var(--line); padding:16px 24px 24px; background:var(--paper);}
+  .footer-inner{max-width:1180px; margin:0 auto; font-size:12px; color:var(--muted); display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .footer-brand{padding:2px 7px; border:1px solid var(--ink); border-radius:2px; color:var(--ink); font-size:11px; font-weight:800;}
+
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:22px;
+    transform:translate(-50%, 8px);
+    z-index:120;
+    padding:10px 16px;
+    border-radius:3px;
+    background:var(--ink);
+    color:var(--paper);
+    font-size:13px;
+    font-weight:700;
+    opacity:0;
+    visibility:hidden;
+    transition:opacity .16s ease, transform .16s ease, visibility .16s ease;
+  }
+  .toast.is-visible{opacity:1; visibility:visible; transform:translate(-50%, 0);}
+
+  .modal-backdrop{
+    position:fixed;
+    inset:0;
+    z-index:110;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    background:rgba(17,21,28,.55);
+  }
+  .modal{
+    width:100%;
+    max-width:480px;
+    max-height:calc(100vh - 40px);
+    overflow-y:auto;
+    padding:22px;
+    border:1px solid var(--ink);
+    border-radius:3px;
+    background:var(--surface);
+  }
+  .modal h2{font-size:18px; font-weight:800;}
+  .modal-body{margin-top:10px; font-size:13.5px; line-height:1.6; color:var(--ink-2); white-space:pre-line;}
+  .modal-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:18px;}
+
+  @media (max-width: 960px){
+    .layout-side, .problem-grid{grid-template-columns:minmax(0,1fr);}
+    .design-grid, .photo-grid{grid-template-columns:repeat(2, minmax(0,1fr));}
+  }
+  @media (max-width: 680px){
+    .header-inner, .selected-bar-inner, .main{padding-left:16px; padding-right:16px;}
+    .form-grid, .style-toggle, .design-grid, .photo-grid, .upload-controls{grid-template-columns:minmax(0,1fr);}
+    .form-grid .span-2{grid-column:auto;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark">Starthere × StartCheck</span>
+      <span class="brand-title">로컬 해커톤 빌더</span>
+      <button type="button" class="team-hero-badge" id="headerTeamBadge" title="팀 리더만 상단 팀명을 수정할 수 있습니다">
+        <span class="leader-tag">TEAM</span>
+        <span id="headerTeamName">팀명 미지정</span>
+        <span class="edit-pill" id="headerTeamEditPill" hidden>수정</span>
+      </button>
+    </div>
+
+    <div class="header-right">
+      <button type="button" class="btn btn-sm btn-ghost" id="btnOpenTeamModal">팀 관리 (1/5)</button>
+      <button type="button" class="btn btn-sm btn-ink" id="btnOpenAuthModal">로그인 · 승인코드</button>
+    </div>
+
+    <nav class="top-nav" role="tablist" aria-label="4단계 진행 메뉴">
+      <button type="button" class="nav-pill is-active" role="tab" aria-selected="true" data-step="1">
+        <span class="nav-num">1</span><span>문제 정의</span>
+      </button>
+      <button type="button" class="nav-pill" role="tab" aria-selected="false" data-step="2">
+        <span class="nav-num">2</span><span>기획 고도화</span>
+      </button>
+      <button type="button" class="nav-pill" role="tab" aria-selected="false" data-step="3">
+        <span class="nav-num">3</span><span>바이브 코딩</span>
+      </button>
+      <button type="button" class="nav-pill" role="tab" aria-selected="false" data-step="4">
+        <span class="nav-num">4</span><span>슬라이드 제작</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 승인코드 만료 & 팀 세션 표시 바 -->
+  <div class="session-bar" id="sessionBar">
+    <div class="session-bar-inner">
+      <div class="session-info">
+        <span class="tag" id="backendModeTag">연결 확인 중</span>
+        <span class="tag" id="authStatusTag">체험 모드</span>
+        <span id="authExpiryText">로그인 후 승인코드 또는 팀 공유코드를 입력하면 공동 작업이 시작됩니다.</span>
+      </div>
+      <div class="session-info">
+        <span id="syncStatusText" hidden>동기화됨</span>
+        <span id="roleBadgeText">역할: 미인증</span>
+        <span id="teamCodeText">공유코드: 미발급</span>
+        <button type="button" class="btn btn-sm btn-copy" id="btnCopyTeamUrlBar" hidden style="min-height:26px; padding:0 8px; font-size:11.5px;">팀별 URL 복사</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="btnSyncNow" hidden style="min-height:26px; padding:0 8px; font-size:11.5px;">동기화</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 만료/폐기/차단 경고 바 -->
+  <div class="session-alert" id="sessionAlertBar" hidden>
+    <div class="session-alert-inner">
+      <span id="sessionAlertText">승인코드가 만료되었습니다.</span>
+      <button type="button" class="btn btn-sm btn-danger" id="btnReauthFromAlert">다시 인증하기</button>
+    </div>
+  </div>
+
+  <!-- 문제 선택 후 2~4단계에서 표시되는 고정 바 -->
+  <div class="selected-bar" id="selectedBar" hidden>
+    <div class="selected-bar-inner">
+      <span class="tag tag-region" id="pinnedRegion">지역</span>
+      <span class="selected-title" id="pinnedTitle">선택된 문제</span>
+      <button type="button" class="btn btn-sm btn-ghost" id="btnViewProblemDetail">원문 보기</button>
+      <button type="button" class="btn btn-sm" id="btnChangeProblem">문제 바꾸기</button>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- ==================== 1. 문제 정의 ==================== -->
+  <section class="panel" id="step-1" role="tabpanel">
+    <div class="panel-head">
+      <div class="panel-heading">
+        <h2>문제 정의</h2>
+        <p>로컬실록지리지에서 해결할 지역 문제를 선택하면 2단계 기획 고도화로 넘어갑니다.</p>
+      </div>
+      <a class="btn btn-ink" href="https://scoutedu.kr/localHeroes/map" target="_blank" rel="noopener">로컬실록지리지 열기 ↗</a>
+    </div>
+
+    <div class="filter-bar">
+      <div class="filter-row">
+        <input type="search" class="search-input" id="searchInput" placeholder="제목, 지역, 태그, 작성자 검색...">
+        <button type="button" class="btn btn-ghost btn-sm" id="clearFilterBtn">초기화</button>
+        <span class="result-meta" id="resultMeta">13건</span>
+      </div>
+      <div class="filter-row">
+        <div class="chip-group" id="regionChips" role="group" aria-label="지역 필터"></div>
+      </div>
+    </div>
+
+    <div class="problem-grid" id="problemGrid"></div>
+    <div class="empty-state" id="problemEmpty" hidden>검색 결과가 없습니다.</div>
+
+    <details class="custom-problem-box" id="customProblemDetails">
+      <summary>
+        <span>+ 지도에서 찾은 다른 문제 직접 입력하기</span>
+        <span class="tag">직접 입력</span>
+      </summary>
+      <div class="custom-problem-form">
+        <div class="form-grid">
+          <div class="field span-2">
+            <label for="cpTitle">문제 제목</label>
+            <input class="input" id="cpTitle" type="text" placeholder="예: 원도심 빈 점포가 늘고 청년 유입이 줄어든다">
+          </div>
+          <div class="field">
+            <label for="cpRegion">지역</label>
+            <input class="input" id="cpRegion" type="text" placeholder="예: 대전 유성구 궁동">
+          </div>
+          <div class="field">
+            <label for="cpTags">태그</label>
+            <input class="input" id="cpTags" type="text" placeholder="예: #원도심 #공실">
+          </div>
+          <div class="field span-2">
+            <label for="cpBody">문제 원문 / 요약</label>
+            <textarea class="textarea short" id="cpBody" placeholder="로컬실록지리지 내용을 붙여넣으세요."></textarea>
+          </div>
+          <div class="field span-2">
+            <label for="cpUrl">원문 URL <span class="field-hint">(선택)</span></label>
+            <input class="input" id="cpUrl" type="url" placeholder="https://scoutedu.kr/...">
+          </div>
+        </div>
+        <div class="form-error" id="cpError" hidden></div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-primary" id="cpStartBtn">이 문제로 기획 고도화 시작 →</button>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ==================== 2. 기획 고도화 (StartCheck + MVP) ==================== -->
+  <section class="panel" id="step-2" role="tabpanel" hidden>
+    <div class="panel-head">
+      <div class="panel-heading">
+        <h2>기획 고도화</h2>
+        <p>StartCheck로 문제를 점검하고, 해커톤에서 만들 MVP 핵심 기능 3개를 정리합니다.</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="https://www.startcheck.xyz/" target="_blank" rel="noopener">StartCheck 열기 ↗</a>
+    </div>
+
+    <div class="stack">
+      <!-- StartCheck -->
+      <div class="layout-side">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>StartCheck 핵심 확인 5가지</h3>
+              <p class="card-sub">선택한 문제에 맞춘 예시를 참고해 한 줄씩 적어 보세요.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-copy" id="btnFillScExamples">예시 자동 채우기</button>
+          </div>
+          <div class="sc-list" id="scChecklist"></div>
+        </div>
+
+        <div class="side-stack">
+          <div class="card">
+            <div class="card-head">
+              <h3>핵심 가설 정리</h3>
+            </div>
+            <div class="rec-wrap">
+              <div class="rec-label">추천 가설 선택 (누르면 아래 칸과 AI 프롬프트에 자동 입력)</div>
+              <div class="rec-list" id="hypRecList"></div>
+            </div>
+            <div class="form-grid">
+              <div class="field span-2">
+                <label for="scTarget">핵심 타깃</label>
+                <input class="input" id="scTarget" type="text" placeholder="예: 비 오는 날 궁동에서 이동하는 대학생">
+              </div>
+              <div class="field span-2">
+                <label for="scHypothesis">검증 가설 (1문장)</label>
+                <textarea class="textarea short" id="scHypothesis" placeholder="예: 우산 보관 위치를 보여주면 공용자전거 이용 불편이 크게 줄어들 것이다."></textarea>
+              </div>
+              <div class="field span-2">
+                <label for="scQuestion">인터뷰 질문 1개</label>
+                <input class="input" id="scQuestion" type="text" placeholder="예: 최근에 이 문제를 겪었을 때 어떻게 해결하셨나요?">
+              </div>
+            </div>
+          </div>
+
+          <div class="kit-block">
+            <div class="kit-head">
+              <div class="kit-title">
+                <span class="kit-chip">StartCheck</span>
+                <h3>AI 검증 프롬프트</h3>
+              </div>
+              <button type="button" class="btn btn-copy btn-sm copy-btn" data-copy="scPromptText">복사</button>
+            </div>
+            <pre class="kit-text" id="scPromptText" tabindex="0"></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- MVP 설계 -->
+      <div class="layout-side">
+        <div class="card">
+          <div class="card-head">
+            <h3>MVP 팀과 해법</h3>
+          </div>
+          <div class="rec-wrap">
+            <div class="rec-label">추천 MVP 예시 선택 (누르면 솔루션·기능 3개 자동 입력)</div>
+            <div class="rec-list" id="mvpRecList"></div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="mTeamName">팀명 <span class="field-hint" id="mTeamNameHint"></span></label>
+              <input class="input" id="mTeamName" type="text" placeholder="예: 궁동레이더">
+            </div>
+            <div class="field">
+              <label for="mSolTitle">한 줄 솔루션</label>
+              <input class="input" id="mSolTitle" type="text" placeholder="예: 자전거 안전 우회 &amp; 보관 지도">
+            </div>
+            <div class="field span-2">
+              <label for="mApproach">해결 방식</label>
+              <textarea class="textarea short" id="mApproach" placeholder="누가 어떤 화면에서 어떻게 문제를 해결하는지 적어 주세요."></textarea>
+            </div>
+            <div class="field span-2">
+              <label for="mModel">지속 · 수익 모델 <span class="field-hint">(1줄)</span></label>
+              <input class="input" id="mModel" type="text" placeholder="예: 지역 상권 쿠폰·지자체 캠페인 제휴">
+            </div>
+          </div>
+        </div>
+
+        <div class="side-stack">
+          <div class="card">
+            <div class="card-head">
+              <h3>핵심 기능 3개</h3>
+            </div>
+            <div class="form-grid">
+              <div class="field span-2">
+                <label for="mF1">기능 1</label>
+                <input class="input" id="mF1" type="text" placeholder="예: 위험 구간 제보·표시">
+              </div>
+              <div class="field span-2">
+                <label for="mF2">기능 2</label>
+                <input class="input" id="mF2" type="text" placeholder="예: 상황별 필터·추천">
+              </div>
+              <div class="field span-2">
+                <label for="mF3">기능 3</label>
+                <input class="input" id="mF3" type="text" placeholder="예: 완료 체크·한 줄 후기">
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>바이브코딩 툴</h3>
+            </div>
+            <div class="tool-picker" id="toolPicker" role="group" aria-label="바이브코딩 툴">
+              <button type="button" class="tool-option is-selected" data-tool="general">범용</button>
+              <button type="button" class="tool-option" data-tool="aistudio">AI Studio</button>
+              <button type="button" class="tool-option" data-tool="replit">Replit</button>
+              <button type="button" class="tool-option" data-tool="lovable">Lovable</button>
+              <button type="button" class="tool-option" data-tool="v0">v0</button>
+            </div>
+            <p class="tool-guide" id="toolGuide"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-nav">
+      <button type="button" class="btn btn-ghost" data-go="1">← 문제 정의</button>
+      <button type="button" class="btn btn-primary" data-go="3">다음 · 바이브 코딩 →</button>
+    </div>
+  </section>
+
+  <!-- ==================== 3. 바이브 코딩 ==================== -->
+  <section class="panel" id="step-3" role="tabpanel" hidden>
+    <div class="panel-head">
+      <div class="panel-heading">
+        <h2>바이브 코딩</h2>
+        <p>문제 정의와 기획 고도화 내용이 자동 반영된 복붙용 프롬프트입니다.</p>
+      </div>
+    </div>
+
+    <div class="kit-list">
+      <article class="kit-block">
+        <header class="kit-head">
+          <div class="kit-title"><span class="kit-chip">STEP 1</span><h3>첫 작동 화면(MVP) 만들기</h3></div>
+          <button type="button" class="btn btn-copy btn-sm copy-btn" data-copy="step1Text">복사</button>
+        </header>
+        <pre class="kit-text" id="step1Text" tabindex="0"></pre>
+      </article>
+
+      <article class="kit-block">
+        <header class="kit-head">
+          <div class="kit-title"><span class="kit-chip">STEP 2</span><h3>핵심 인터랙션 &amp; 가설 검증</h3></div>
+          <button type="button" class="btn btn-copy btn-sm copy-btn" data-copy="step2Text">복사</button>
+        </header>
+        <pre class="kit-text" id="step2Text" tabindex="0"></pre>
+      </article>
+
+      <article class="kit-block">
+        <header class="kit-head">
+          <div class="kit-title"><span class="kit-chip">STEP 3</span><h3>버그 수정 &amp; 발표용 다듬기</h3></div>
+          <button type="button" class="btn btn-copy btn-sm copy-btn" data-copy="step3Text">복사</button>
+        </header>
+        <pre class="kit-text" id="step3Text" tabindex="0"></pre>
+      </article>
+
+      <article class="kit-block">
+        <header class="kit-head">
+          <div class="kit-title"><span class="kit-chip">인용글</span><h3>로컬실록지리지 문제해결 초안</h3></div>
+          <button type="button" class="btn btn-copy btn-sm copy-btn" data-copy="quoteText">복사</button>
+        </header>
+        <pre class="kit-text" id="quoteText" tabindex="0"></pre>
+      </article>
+    </div>
+
+    <div class="panel-nav">
+      <button type="button" class="btn btn-ghost" data-go="2">← 기획 고도화</button>
+      <button type="button" class="btn btn-primary" data-go="4">다음 · 슬라이드 제작 →</button>
+    </div>
+  </section>
+
+  <!-- ==================== 4. 슬라이드 제작 ==================== -->
+  <section class="panel" id="step-4" role="tabpanel" hidden>
+    <div class="panel-head">
+      <div class="panel-heading">
+        <h2>슬라이드 제작</h2>
+        <p>디자인 사례와 스타일을 고르고, 반드시 넣을 사진을 첨부해 발표자료 생성 프롬프트를 만듭니다.</p>
+      </div>
+    </div>
+
+    <div class="stack">
+      <!-- 1. 디자인 프롬프트 선택 -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>1. 디자인 프롬프트 선택</h3>
+            <p class="card-sub">슬라이드 사례를 클릭하면 해당 레이아웃·색상·타이포 규칙이 프롬프트에 자동 삽입됩니다.</p>
+          </div>
+          <span class="tag" id="selectedDesignTag">에디토리얼 리포트</span>
+        </div>
+        <div class="design-grid" id="designGrid"></div>
+        <div class="field" style="margin-top:14px;">
+          <label for="slideRefUrl">추가 참고 슬라이드 URL / 메모 <span class="field-hint">(웹에서 찾은 레퍼런스가 있다면 입력)</span></label>
+          <input class="input" id="slideRefUrl" type="text" placeholder="예: https://... 또는 '표지는 어두운 사진 위에 큰 흰색 제목 배치'">
+        </div>
+      </div>
+
+      <!-- 2. 텍스트 위주 & 이미지 위주 선택 -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>2. 콘텐츠 스타일 선택</h3>
+            <p class="card-sub">발표 방식에 맞춰 슬라이드 밀도를 고릅니다.</p>
+          </div>
+        </div>
+        <div class="style-toggle" id="styleToggle" role="group" aria-label="슬라이드 콘텐츠 스타일">
+          <button type="button" class="style-option is-selected" data-style="text">
+            <strong>텍스트 위주</strong>
+            <span>핵심 문장, 구조화된 표, 수치·근거를 한눈에 읽히는 심사/보고서형</span>
+          </button>
+          <button type="button" class="style-option" data-style="image">
+            <strong>이미지 위주</strong>
+            <span>큰 사진·기능 스크린샷 중심, 한 슬라이드 한 메시지의 발표/스토리형</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. 필수 첨부 사진 -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>3. 반드시 첨부할 사진</h3>
+            <p class="card-sub">기능 화면, 현장 인터뷰, 문제 증빙 사진 등을 추가하면 슬라이드 배치 지시에 포함됩니다.</p>
+          </div>
+          <span class="tag" id="photoCountTag">첨부 0장</span>
+        </div>
+
+        <div class="upload-controls">
+          <select class="select" id="photoCategory" aria-label="사진 분류">
+            <option value="기능 화면">기능 화면</option>
+            <option value="인터뷰/현장">인터뷰/현장</option>
+            <option value="문제 증빙">문제 증빙</option>
+            <option value="기타 참고">기타 참고</option>
+          </select>
+          <input class="input" id="photoCaption" type="text" placeholder="사진 설명 (예: 궁동 상인 인터뷰 현장, MVP 지도 화면)">
+          <label class="photo-drop" for="photoInput">+ 사진 첨부</label>
+          <input type="file" id="photoInput" accept="image/*" multiple hidden>
+        </div>
+
+        <div class="photo-grid" id="photoGrid"></div>
+        <div class="empty-state" id="photoEmpty">아직 첨부된 사진이 없습니다. 기능 화면·인터뷰 사진을 추가해 보세요.</div>
+      </div>
+
+      <!-- 4. 생성된 슬라이드 프롬프트 -->
+      <article class="kit-block">
+        <header class="kit-head">
+          <div class="kit-title">
+            <span class="kit-chip">SLIDE</span>
+            <h3>발표자료 슬라이드 제작 프롬프트</h3>
+          </div>
+          <button type="button" class="btn btn-copy btn-sm copy-btn" data-copy="slidePromptText">프롬프트 복사</button>
+        </header>
+        <pre class="kit-text" id="slidePromptText" tabindex="0"></pre>
+      </article>
+    </div>
+
+    <div class="panel-nav">
+      <button type="button" class="btn btn-ghost" data-go="3">← 바이브 코딩</button>
+      <button type="button" class="btn btn-danger" id="btnResetDraft">초안 비우고 새 문제 시작</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span class="footer-brand">Starthere × StartCheck</span>
+    <span>문제 정의 → 기획 고도화 → 바이브 코딩 → 슬라이드 제작 · 브라우저에 자동 저장됩니다.</span>
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<div id="modalBackdrop" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle"></h2>
+    <p class="modal-body" id="modalBody"></p>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<div id="authModalBackdrop" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <h2 id="authModalTitle">참가자 인증 · 팀 시작 / 합류</h2>
+    <p class="modal-body" style="margin-top:6px;">이름 / 전화번호 / 학교 3개 항목만 입력합니다. 승인코드는 유효기간이 지나면 자동 만료됩니다.</p>
+
+    <div class="mode-tabs" role="tablist" aria-label="인증 방식">
+      <button type="button" class="mode-tab is-active" id="tabAuthCreate" data-auth-mode="create">새 팀 만들기 (승인코드)</button>
+      <button type="button" class="mode-tab" id="tabAuthJoin" data-auth-mode="join">기존 팀 합류 (공유코드)</button>
+    </div>
+
+    <div class="invite-banner" id="authInviteBanner" hidden></div>
+
+    <div class="form-grid" style="margin-top:14px;">
+      <div class="field">
+        <label for="authName">이름</label>
+        <input class="input" id="authName" type="text" placeholder="예: 김민수">
+      </div>
+      <div class="field">
+        <label for="authPhone">전화번호</label>
+        <input class="input" id="authPhone" type="tel" placeholder="010-1234-5678">
+      </div>
+      <div class="field span-2">
+        <label for="authSchool">학교</label>
+        <input class="input" id="authSchool" type="text" placeholder="예: 충남대학교">
+      </div>
+
+      <div class="field" id="authCodeField">
+        <label for="authCode">승인코드</label>
+        <input class="input" id="authCode" type="text" placeholder="예: START-7D-DEMO">
+      </div>
+      <div class="field" id="authTeamNameField">
+        <label for="authTeamName">팀명 <span class="field-hint">(선택 · 리더 전용)</span></label>
+        <input class="input" id="authTeamName" type="text" placeholder="예: 궁동레이더">
+      </div>
+
+      <div class="field span-2" id="authShareCodeField" hidden>
+        <label for="authShareCode">팀 공유코드 <span class="field-hint">(팀 리더에게 받은 코드, 최대 5명)</span></label>
+        <input class="input" id="authShareCode" type="text" placeholder="예: TEAM-8K2P">
+      </div>
+    </div>
+
+    <div class="demo-hint" id="localDemoHint" hidden>
+      <span>로컬 데모 코드: 승인코드 <strong>START-7D-DEMO</strong> / 공유코드 <strong>TEAM-8K2P</strong></span>
+      <button type="button" class="btn btn-sm btn-ghost" id="btnFillDemoCode">자동 입력</button>
+    </div>
+
+    <div class="form-error" id="authError" hidden></div>
+    <div class="modal-actions" style="justify-content:space-between;">
+      <button type="button" class="btn btn-danger btn-sm" id="btnLogout" hidden>로그아웃</button>
+      <div style="display:flex; gap:8px; margin-left:auto;">
+        <button type="button" class="btn btn-ghost" id="btnCloseAuthModal">닫기</button>
+        <button type="button" class="btn btn-primary" id="btnSubmitAuth">새 팀 만들고 시작</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="teamModalBackdrop" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="teamModalTitle">
+    <h2 id="teamModalTitle">팀 프로젝트 공유 (리더 1명 + 최대 5명)</h2>
+    <p class="modal-body" style="margin-top:6px;">팀 리더 1명만 상단 팀명 배지를 수정할 수 있으며, 최대 5명까지 공유코드로 공동 프로젝트를 함께 편집합니다.</p>
+
+    <div class="share-code-box" id="teamShareBox">
+      <div style="min-width:0; flex:1 1 auto;">
+        <div style="font-size:11.5px; font-weight:700; color:var(--muted);">팀 공유코드 &amp; 팀별 전용 URL</div>
+        <div class="share-code-value" id="modalShareCodeValue">로그인 후 발급</div>
+        <div class="share-url-preview" id="modalTeamUrlValue"></div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:5px; flex:0 0 auto;">
+        <button type="button" class="btn btn-primary btn-sm" id="btnCopyTeamUrl">팀별 URL 복사</button>
+        <button type="button" class="btn btn-copy btn-sm" id="btnCopyShareCode">공유코드 복사</button>
+      </div>
+    </div>
+
+    <div class="form-grid" style="margin-top:14px;">
+      <div class="field span-2">
+        <label for="teamNameInput">상단 표시 팀명 <span class="field-hint" id="teamNameRoleHint">(팀 리더 전용)</span></label>
+        <input class="input" id="teamNameInput" type="text" placeholder="예: 궁동레이더">
+      </div>
+      <div class="field span-2" id="addMemberSection">
+        <label for="newMemberName">팀원 직접 추가 <span class="field-hint">(이름 / 전화번호 / 학교, 최대 5명)</span></label>
+        <div style="display:grid; grid-template-columns:1fr 1.2fr 1.2fr auto; gap:6px;">
+          <input class="input" id="newMemberName" type="text" placeholder="이름">
+          <input class="input" id="newMemberPhone" type="tel" placeholder="전화번호">
+          <input class="input" id="newMemberSchool" type="text" placeholder="학교">
+          <button type="button" class="btn btn-ink btn-compact" id="btnAddMember">추가</button>
+        </div>
+      </div>
+    </div>
+    <div class="member-list" id="teamMemberList"></div>
+    <div class="form-error" id="teamError" hidden></div>
+    <div class="modal-actions" style="justify-content:flex-end;">
+      <button type="button" class="btn btn-ghost" id="btnCloseTeamModal">닫기</button>
+      <button type="button" class="btn btn-primary" id="btnSaveTeam">팀명 저장</button>
+    </div>
+  </div>
+</div>
+
+<script src="./config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./js/backend.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  var PREFIX = 'lhb:v5:';
+  var K_DRAFT = PREFIX + 'draft';
+  var K_STEP = PREFIX + 'step';
+  var TOOLS = ['general', 'aistudio', 'replit', 'lovable', 'v0'];
+
+  var PROBLEMS = [
+    { id: 'scout-1', source: 'live', regionGroup: '대전 궁동·어은동', region: '대전광역시 유성구 궁동·어은동', title: '눈오는날에 자전거를 타면 위험하다.', body: '눈 오는 날 어은동·궁동 일대에서 자전거 이용 시 미끄럼 사고 위험이 높다. 안전한 우회 경로 안내나 결빙 주의 구간 공유가 부족한 상황이다.', tags: '#어은동 #궁동 #자전거 #겨울안전', author: '김세훈', date: '2026.10.26', url: 'https://scoutedu.kr/localHeroes/map' },
+    { id: 'scout-2', source: 'live', regionGroup: '창원시', region: '경상남도 창원시 마산합성동', title: '유동인구는 있는데 유입인구는 없다: 마산 합성동 시외버스터미널 주변 보행 흐름과 골목상권 간 연결 단절 문제', body: '마산시외버스터미널 주변은 유동인구가 많지만 보행 흐름이 편중되어 인접 골목상권으로 자연스럽게 유입되지 못하고 연결이 단절되어 있다.', tags: '#창원시 #마산합성동 #골목상권 #보행연결성', author: '박신화', date: '2026.10.19', url: 'https://scoutedu.kr/localHeroes/map' },
+    { id: 'scout-3', source: 'live', regionGroup: '안양시', region: '경기도 안양시 안양지하상가', title: '안양 지하상가 유동인구 대비 콘텐츠·휴식공간 부족 및 공실 방치', body: '안양 지하상가는 유동인구는 풍부하지만 실제 방문과 소비로 전환할 만한 콘텐츠와 휴식 공간이 부족하여 공실이 방치되고 상권이 쇠퇴하고 있다.', tags: '#안양지하상가 #상권활성화 #대학생팝업 #공실활용', author: '박재은', date: '2026.10.19', url: 'https://scoutedu.kr/localHeroes/map' },
+    { id: 'scout-4', source: 'live', regionGroup: '부산 사상구', region: '부산광역시 사상구', title: '고령자와 거동이 불편한 취약계층을 위한 방문 이·미용 서비스 부족', body: '고령자와 거동이 불편한 취약계층의 수요를 반영한 접근성 높은 이·미용 및 방문 서비스 제공 체계가 부족하다.', tags: '#사상구 #고령화 #취약계층 #방문서비스', author: '조희진', date: '2026.10.19', url: 'https://scoutedu.kr/localHeroes/map' },
+    { id: 'scout-5', source: 'live', regionGroup: '대학가', region: '전국 대학가 공통', title: '대학가 주변에 청년과 대학생이 저렴하게 이용할 수 있는 창작·작업 공간이 부족하다.', body: '청년과 대학생이 프로젝트·창작·팀 작업을 부담 없이 할 수 있는 저비용 공유 공간이 대학가 주변에 부족하다.', tags: '#대학가 #청년 #창작공간 #작업공간', author: '이주평', date: '2026.10.19', url: 'https://scoutedu.kr/localHeroes/map' },
+    { id: 'scout-6', source: 'live', regionGroup: '대전 궁동·어은동', region: '대전광역시 유성구 궁동·어은동', title: '흰 지팡이를 이용하는 시각장애인이 궁동과 어은동 지역에서 어려움을 겪는다.', body: '보행 장애물, 점자블록 단절 등으로 흰 지팡이를 사용하는 시각장애인이 궁동·어은동 일대를 이동할 때 불편과 위험을 겪는다.', tags: '#시각장애인 #궁동 #어은동 #배리어프리', author: '김주언', date: '2026.10.19', url: 'https://scoutedu.kr/localHeroes/map' },
+    { id: 'scout-7', source: 'live', regionGroup: '대전 궁동·어은동', region: '대전광역시 유성구 궁동·어은동', title: '대학가 외부 활동 중 스마트폰 배터리 부족 시 즉시 충전할 곳을 찾기 어렵다.', body: '궁동·어은동 대학가에서 학생들이 외부 활동 중 배터리가 부족해졌을 때 필요한 순간에 간편히 충전할 거점 파악이 어렵다.', tags: '#궁동 #어은동 #충전 #대학생활', author: '하재민', date: '2026.10.19', url: 'https://scoutedu.kr/localHeroes/map' },
+    { id: 'scout-8', source: 'live', regionGroup: '대전 궁동·어은동', region: '대전광역시 유성구 궁동·어은동', title: '비 오는 날 물웅덩이·차량 물튐으로 보행자 신발·양말이 젖는 문제', body: '호우 시 보행자가 물웅덩이나 차량이 튀기는 빗물로 인해 신발과 양말이 젖는 불편이 반복되며 간편한 방수 대책이 필요하다.', tags: '#궁동 #어은동 #호우 #방수', author: '서정빈', date: '2026.10.19', url: 'https://scoutedu.kr/localHeroes/map' },
+    { id: 'scout-9', source: 'live', regionGroup: '대전 궁동·어은동', region: '대전광역시 유성구 궁동·어은동', title: '공용자전거 이용자가 우산을 휴대하고 탈 때 안전하게 보관하기 어렵다.', body: '대전 궁동·어은동의 공용자전거 이용자는 비가 오거나 예보된 날 우산을 휴대하고 주행할 때 안전·편리하게 보관할 방법이 부족하다.', tags: '#공용자전거 #궁동 #어은동 #우산보관', author: '정재인', date: '2026.10.19', url: 'https://scoutedu.kr/localHeroes/map' },
+    { id: 'scout-10', source: 'live', regionGroup: '대전 궁동·어은동', region: '대전광역시 유성구 궁동·어은동', title: '대학 연구실 대학원생의 안면 보호구 미착용으로 인한 얼굴 화상 사고 반복', body: '궁동·어은동 대학 연구실에서 대학원생들이 안면 보호구(보안면)를 제대로 착용하지 않아 얼굴 화상 사고가 반복적으로 발생하고 있다.', tags: '#연구실안전 #보호구미착용 #보안면 #충남대 #KAIST', author: '김진태', date: '2026.10.19', url: 'https://scoutedu.kr/localHeroes/map' },
+    { id: 'sample-1', source: 'sample', regionGroup: '논산시', region: '충청남도 논산시', title: '끝물 딸기 수확 일손 부족과 청년 놀거리 부족', body: '논산은 청년이 즐길 거리가 부족하고, 딸기 농가는 끝물 딸기를 싸게 넘기면서도 수확에 계속 일손을 들여야 한다.', tags: '#논산 #딸기 #농촌일손 #청년', author: '대표 사례', date: '사례', url: 'https://scoutedu.kr/localHeroes/map' },
+    { id: 'sample-2', source: 'sample', regionGroup: '논산시', region: '충청남도 논산시 강경읍', title: '강경 젓갈의 2030 소비시장 부재와 청년 정착 문제', body: '강경 젓갈은 오랜 전통을 가진 지역 특산물이지만 2030세대의 새로운 소비시장을 열지 못하고 있다. 지역 상인의 판로 확대와 청년의 소득 창출·정착으로 이어지지 못하고 있다.', tags: '#강경젓갈 #리브랜딩 #청년창업', author: '대표 사례', date: '사례', url: 'https://scoutedu.kr/localHeroes/map' },
+    { id: 'sample-3', source: 'sample', regionGroup: '충주시', region: '충청북도 충주시 목행동', title: '활용되지 못하는 간이역 시설과 방치된 공간', body: '[목행역] 활용되지 못하는 간이역의 시설과 가능성이 방치되고 있다. 역 시설과 주변 공간이 지역 주민과 방문객을 위한 프로그램으로 이어지지 못하고 있다.', tags: '#목행역 #간이역 #지역공간', author: '대표 사례', date: '사례', url: 'https://scoutedu.kr/localHeroes/map' }
+  ];
+
+  var STARTCHECK_ITEMS = [
+    { key: 'real', label: '1. 문제 실재성', desc: '실제 지역 주민·학생·상인이 반복해서 겪는 불편은 무엇인가요?' },
+    { key: 'target', label: '2. 타깃 명확성', desc: '가장 먼저 써 볼 첫 사용자는 누구인가요?' },
+    { key: 'access', label: '3. 현장 접근성', desc: '어디서 실제 사용자를 만나 확인해 볼 수 있나요?' },
+    { key: 'scope', label: '4. MVP 실행 범위', desc: '해커톤 시간 안에 만들 가장 작은 기능은 무엇인가요?' },
+    { key: 'sustain', label: '5. 지속·확장성', desc: '계속 운영하거나 가치·수익으로 이을 방법은 무엇인가요?' }
+  ];
+
+  var TOOL_INFO = {
+    general: { name: '범용', step1: '단일 HTML 파일 하나로 바로 작동하는 웹앱으로 만들어 줘.', guide: '사용 중인 AI 코딩 도구 채팅창에 그대로 붙여넣으세요.', tip: '한 번에 한 기능씩 확인하세요.' },
+    aistudio: { name: 'Google AI Studio', step1: 'Google AI Studio 앱 빌드에서 바로 미리보기 되는 단일 페이지 웹앱으로 만들어 줘.', guide: 'Google AI Studio 앱 빌드 채팅창에 붙여넣고 오른쪽 미리보기에서 확인하세요.', tip: '오류 메시지가 뜨면 그대로 복사해 붙여넣으세요.' },
+    replit: { name: 'Replit', step1: 'Replit에서 바로 실행되는 index.html 단일 파일 웹앱으로 만들어 줘.', guide: 'Replit Agent 채팅창에 붙여넣고 Webview에서 실행해 보세요.', tip: '안 바뀌면 Run을 눌러 재실행하세요.' },
+    lovable: { name: 'Lovable', step1: 'Lovable에서 Preview가 바로 뜨는 단일 페이지 웹앱으로 만들어 줘.', guide: 'Lovable 프로젝트 채팅창에 붙여넣고 Preview에서 눌러 보세요.', tip: '화면이 깨지면 스크린샷을 첨부하세요.' },
+    v0: { name: 'v0', step1: 'v0에서 미리보기까지 바로 확인되는 단일 페이지 웹앱으로 만들어 줘.', guide: 'v0 채팅창에 붙여넣고 Preview에서 바로 확인하세요.', tip: '"모바일 390px 화면에서도 확인해 줘"를 추가하세요.' }
+  };
+
+  var SLIDE_DESIGNS = [
+    {
+      id: 'editorial',
+      name: '에디토리얼 리포트',
+      desc: '종이 톤 배경, 얇은 선, 코발트 포인트의 차분한 보고서 스타일',
+      bg: '#FAFAF8', bar: '#1D4ED8', ink: '#11151C', box: '#EEF2FF',
+      prompt: '오프화이트 종이 배경(#FAFAF8), 진한 차콜 텍스트(#11151C), 코발트 블루 포인트(#1D4ED8), 1px 직선 구분선과 넉넉한 여백을 활용한 에디토리얼 리포트 스타일로 디자인해 줘. 과한 그림자나 그라데이션은 빼고 정보 계층이 또렷하게 보이게 구성해 줘.'
+    },
+    {
+      id: 'dark-pitch',
+      name: '다크 피치덱',
+      desc: '네이비·블랙 배경 위에 큰 흰색 타이포와 네온 포인트가 돋보이는 IR 스타일',
+      bg: '#0F172A', bar: '#38BDF8', ink: '#F8FAFC', box: '#1E293B',
+      prompt: '딥 네이비 배경(#0F172A) 위에 선명한 화이트 헤드라인(#F8FAFC)과 스카이 블루 포인트(#38BDF8)를 쓰는 임팩트 있는 다크 피치덱 스타일로 디자인해 줘. 핵심 수치와 결론은 크게 강조해 무대 발표에 최적화해 줘.'
+    },
+    {
+      id: 'swiss',
+      name: '스위스 미니멀',
+      desc: '강렬한 블랙/레드 대비와 엄격한 그리드로 신뢰감을 주는 발표 스타일',
+      bg: '#FFFFFF', bar: '#DC2626', ink: '#0A0A0A', box: '#F3F4F6',
+      prompt: '순백색 배경(#FFFFFF), 블랙 타이포(#0A0A0A), 단일 레드 포인트(#DC2626)와 엄격한 12컬럼 그리드를 사용하는 스위스 미니멀 스타일로 디자인해 줘. 장식 요소를 없애고 왼쪽 정렬과 굵은 제목으로 메시지가 즉시 꽂히게 해 줘.'
+    },
+    {
+      id: 'local-warm',
+      name: '로컬 임팩트 웜톤',
+      desc: '따뜻한 베이지와 딥 그린 조합으로 지역 문제·현장감을 살리는 스타일',
+      bg: '#F7F4EE', bar: '#166534', ink: '#1C1917', box: '#E7F0E9',
+      prompt: '따뜻한 웜 베이지 배경(#F7F4EE), 딥 그린 포인트(#166534), 다크 스톤 텍스트(#1C1917)를 활용해 지역 공동체와 현장 인터뷰의 온기가 느껴지는 로컬 임팩트 스타일로 디자인해 줘.'
+    },
+    {
+      id: 'card-grid',
+      name: '모듈러 카드 덱',
+      desc: '2~3단 카드 구획으로 기능 3가지와 비교 내용을 깔끔하게 정리하는 스타일',
+      bg: '#F8FAFC', bar: '#4F46E5', ink: '#0F172A', box: '#E0E7FF',
+      prompt: '연한 슬레이트 배경(#F8FAFC) 위에 흰색 모듈형 카드와 인디고 포인트(#4F46E5)로 핵심 기능·검증 결과·비교 항목을 정돈하는 카드 인포그래픽 스타일로 디자인해 줘.'
+    },
+    {
+      id: 'startup-bold',
+      name: '비비드 스타트업',
+      desc: '굵은 볼드 제목과 틸·블랙 대비로 에너지를 주는 데모데이 스타일',
+      bg: '#ECFDF5', bar: '#0F766E', ink: '#042F2E', box: '#CCFBF1',
+      prompt: '민트 화이트 배경(#ECFDF5)과 딥 틸(#0F766E)·다크 그린(#042F2E) 조합의 활기찬 스타트업 데모데이 스타일로 디자인해 줘. 굵은 고딕 제목과 키워드 배지를 활용해 젊은 에너지를 살려 줘.'
+    }
+  ];
+
+  var memStore = {};
+  var uploadedPhotos = []; // 메모리 내 미리보기 및 프롬프트 반영
+
+  function lsGet(k){ try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] || null; } }
+  function lsSet(k, v){ try { window.localStorage.setItem(k, v); } catch (e) { memStore[k] = v; } }
+  function lsRemove(k){ try { window.localStorage.removeItem(k); } catch (e) { delete memStore[k]; } }
+  function readJSON(k, fb){ var r = lsGet(k); if (!r) return fb; try { return JSON.parse(r); } catch (e) { return fb; } }
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){ var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; }
+  function cleanText(v){ return String(v === undefined || v === null ? '' : v).trim(); }
+  function uid(p){ return p + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6); }
+
+  function blankDraft(){
+    return {
+      problem: { id: '', source: 'custom', title: '', region: '', body: '', tags: '', url: '', author: '', date: '' },
+      startcheck: { memos: { real: '', target: '', access: '', scope: '', sustain: '' }, hypothesis: '', question: '' },
+      mvp: { teamName: '', solTitle: '', target: '', approach: '', f1: '', f2: '', f3: '', model: '', tool: 'general' },
+      slide: { designId: 'editorial', refUrl: '', contentStyle: 'text' }
+    };
+  }
+  function normalizeDraft(raw){
+    var d = blankDraft();
+    if (!raw || typeof raw !== 'object') return d;
+    if (raw.problem) Object.keys(d.problem).forEach(function(k){ if (typeof raw.problem[k] === 'string') d.problem[k] = raw.problem[k]; });
+    if (raw.startcheck) {
+      if (raw.startcheck.memos) STARTCHECK_ITEMS.forEach(function(it){ if (typeof raw.startcheck.memos[it.key] === 'string') d.startcheck.memos[it.key] = raw.startcheck.memos[it.key]; });
+      if (typeof raw.startcheck.hypothesis === 'string') d.startcheck.hypothesis = raw.startcheck.hypothesis;
+      if (typeof raw.startcheck.question === 'string') d.startcheck.question = raw.startcheck.question;
+    }
+    if (raw.mvp) {
+      ['teamName', 'solTitle', 'target', 'approach', 'f1', 'f2', 'f3', 'model'].forEach(function(k){ if (typeof raw.mvp[k] === 'string') d.mvp[k] = raw.mvp[k]; });
+      d.mvp.tool = TOOLS.indexOf(raw.mvp.tool) >= 0 ? raw.mvp.tool : 'general';
+    }
+    if (raw.slide) {
+      if (typeof raw.slide.designId === 'string') d.slide.designId = raw.slide.designId;
+      if (typeof raw.slide.refUrl === 'string') d.slide.refUrl = raw.slide.refUrl;
+      d.slide.contentStyle = raw.slide.contentStyle === 'image' ? 'image' : 'text';
+    }
+    return d;
+  }
+
+  var draft = normalizeDraft(readJSON(K_DRAFT, null));
+  var activeStep = parseInt(lsGet(K_STEP), 10);
+  if (!(activeStep >= 1 && activeStep <= 4)) activeStep = 1;
+  var filterState = { query: '', region: 'all' };
+
+  var syncSaveTimer = null;
+  var teamNameSaveTimer = null;
+  var isApplyingRemote = false;
+
+  function saveDraft(){
+    lsSet(K_DRAFT, JSON.stringify(draft));
+    if (!isApplyingRemote && typeof scheduleProjectSync === 'function') {
+      scheduleProjectSync();
+    }
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $('toast'); t.textContent = msg; t.classList.add('is-visible');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('is-visible'); }, 2400);
+  }
+  function openModal(opts){
+    $('modalTitle').textContent = opts.title || '';
+    $('modalBody').textContent = opts.body || '';
+    var box = $('modalActions'); box.textContent = '';
+    (opts.actions || []).forEach(function(a){
+      var b = el('button', 'btn ' + (a.kind === 'primary' ? 'btn-primary' : a.kind === 'danger' ? 'btn-danger' : 'btn-ghost'), a.label || '확인');
+      b.type = 'button';
+      b.addEventListener('click', a.onClick || closeModal);
+      box.appendChild(b);
+    });
+    $('modalBackdrop').hidden = false;
+  }
+  function closeModal(){ $('modalBackdrop').hidden = true; }
+  $('modalBackdrop').addEventListener('click', function(e){ if (e.target === $('modalBackdrop')) closeModal(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('modalBackdrop').hidden) closeModal(); });
+
+  /* ---------- 4단계 전환 ---------- */
+  function goToStep(step){
+    var n = (step >= 1 && step <= 4) ? step : 1;
+    activeStep = n;
+    lsSet(K_STEP, String(n));
+    Array.prototype.slice.call(document.querySelectorAll('.nav-pill')).forEach(function(b){
+      var on = parseInt(b.getAttribute('data-step'), 10) === n;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    Array.prototype.slice.call(document.querySelectorAll('.panel')).forEach(function(p){
+      p.hidden = p.id !== 'step-' + n;
+    });
+    var showPinned = n > 1 && cleanText(draft.problem.title) !== '';
+    $('selectedBar').hidden = !showPinned;
+    if (showPinned) updatePinnedBar();
+    if (n === 2) { syncStartCheckInputs(); refreshStartCheckPrompt(); }
+    if (n === 3) refreshKit();
+    if (n === 4) refreshSlidePrompt();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  Array.prototype.slice.call(document.querySelectorAll('.nav-pill')).forEach(function(b){
+    b.addEventListener('click', function(){ goToStep(parseInt(b.getAttribute('data-step'), 10)); });
+  });
+  Array.prototype.slice.call(document.querySelectorAll('[data-go]')).forEach(function(b){
+    b.addEventListener('click', function(){ goToStep(parseInt(b.getAttribute('data-go'), 10)); });
+  });
+  $('btnChangeProblem').addEventListener('click', function(){ goToStep(1); });
+
+  function updatePinnedBar(){
+    $('pinnedRegion').textContent = cleanText(draft.problem.region) || '지역 미지정';
+    $('pinnedTitle').textContent = cleanText(draft.problem.title) || '선택된 문제';
+  }
+  $('btnViewProblemDetail').addEventListener('click', function(){
+    var p = draft.problem;
+    openModal({
+      title: p.title || '선택된 문제',
+      body: '지역: ' + (p.region || '-') + '\n\n' + (p.body || '-') + '\n\n' + (p.tags || ''),
+      actions: [
+        { label: '원본 지도 열기 ↗', kind: 'ghost', onClick: function(){ window.open(p.url || 'https://scoutedu.kr/localHeroes/map', '_blank', 'noopener'); } },
+        { label: '닫기', kind: 'primary', onClick: closeModal }
+      ]
+    });
+  });
+
+  /* ---------- 1. 문제 정의 ---------- */
+  function buildRegionChips(){
+    var groups = ['all'];
+    PROBLEMS.forEach(function(p){ if (groups.indexOf(p.regionGroup) < 0) groups.push(p.regionGroup); });
+    var wrap = $('regionChips'); wrap.textContent = '';
+    groups.forEach(function(g){
+      var b = el('button', 'chip' + (filterState.region === g ? ' is-active' : ''), g === 'all' ? '전체 지역' : g);
+      b.type = 'button';
+      b.addEventListener('click', function(){ filterState.region = g; buildRegionChips(); renderProblems(); });
+      wrap.appendChild(b);
+    });
+  }
+  function renderProblems(){
+    var q = cleanText(filterState.query).toLowerCase();
+    var list = PROBLEMS.filter(function(p){
+      if (filterState.region !== 'all' && p.regionGroup !== filterState.region) return false;
+      if (q && [p.title, p.region, p.body, p.tags, p.author].join(' ').toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    $('resultMeta').textContent = list.length + '건';
+    var grid = $('problemGrid'); grid.textContent = '';
+    $('problemEmpty').hidden = list.length > 0;
+    list.forEach(function(p){
+      var selected = draft.problem.id === p.id;
+      var card = el('article', 'problem-card' + (selected ? ' is-selected' : ''));
+      var top = el('div', 'problem-card-top');
+      top.appendChild(el('span', 'tag tag-region', p.regionGroup));
+      top.appendChild(el('span', 'problem-meta', p.date));
+      card.appendChild(top);
+      card.appendChild(el('h3', 'problem-title', p.title));
+      card.appendChild(el('p', 'problem-body', p.body));
+      card.appendChild(el('div', 'problem-tags', p.tags));
+      var foot = el('div', 'problem-card-foot');
+      foot.appendChild(el('span', 'problem-author', p.author));
+      var btn = el('button', 'btn ' + (selected ? 'btn-ink' : 'btn-primary') + ' btn-sm', selected ? '기획 고도화로 이동 →' : '이 문제 선택 →');
+      btn.type = 'button';
+      btn.addEventListener('click', function(){ selectProblem(p); });
+      foot.appendChild(btn);
+      card.appendChild(foot);
+      grid.appendChild(card);
+    });
+  }
+  function selectProblem(p){
+    var changed = draft.problem.id && draft.problem.id !== p.id;
+    draft.problem = {
+      id: p.id, source: p.source || 'custom', title: p.title, region: p.region || p.regionGroup || '',
+      body: p.body || '', tags: p.tags || '', url: p.url || 'https://scoutedu.kr/localHeroes/map', author: p.author || '', date: p.date || ''
+    };
+    if (changed) { draft.startcheck = blankDraft().startcheck; syncStartCheckInputs(); }
+    saveDraft();
+    goToStep(2);
+    toast('문제를 선택했습니다. 기획 고도화를 진행하세요.');
+  }
+  $('searchInput').addEventListener('input', function(){ filterState.query = this.value; renderProblems(); });
+  $('clearFilterBtn').addEventListener('click', function(){ filterState = { query: '', region: 'all' }; $('searchInput').value = ''; buildRegionChips(); renderProblems(); });
+  $('cpStartBtn').addEventListener('click', function(){
+    var title = cleanText($('cpTitle').value);
+    if (!title) { $('cpError').textContent = '문제 제목을 입력해 주세요.'; $('cpError').hidden = false; $('cpTitle').focus(); return; }
+    $('cpError').hidden = true;
+    selectProblem({
+      id: uid('custom'), source: 'custom', title: title,
+      region: cleanText($('cpRegion').value) || '우리 지역',
+      body: cleanText($('cpBody').value), tags: cleanText($('cpTags').value),
+      url: cleanText($('cpUrl').value) || 'https://scoutedu.kr/localHeroes/map', author: '직접 입력', date: '오늘'
+    });
+  });
+
+  /* ---------- 2. 기획 고도화 (문제별 StartCheck 예시 포함) ---------- */
+  var SC_EXAMPLES_MAP = {
+    'scout-1': {
+      real: '눈 오는 날 궁동·어은동 언덕과 이면도로에서 자전거가 미끄러져 통학·배달 사고 위험이 반복됨',
+      target: '궁동·어은동 거주 대학생 및 공용자전거(타슈) 출퇴근·통학 이용자',
+      access: '충남대·KAIST 인근 자전거 거치대와 에브리타임 커뮤니티에서 바로 인터뷰 가능',
+      scope: '결빙 주의 구간 제보 핀 찍기 + 안전 우회 경로 보기(2개 기능만 먼저 구현)',
+      sustain: '대학 학생회·지자체 겨울철 안전 캠페인 연동 및 제설 우선 구역 데이터 제공',
+      hypothesis: '결빙 위험 구간을 지도에서 미리 보고 우회하면 눈 오는 날 자전거 이용자의 미끄럼 불안이 줄어들 것이다.',
+      question: '최근 눈 온 날 자전거를 타다가 위험하다고 느낀 구간이 어디였고, 그때 어떻게 대처하셨나요?'
+    },
+    'scout-2': {
+      real: '터미널 앞 큰길만 붐비고 바로 옆 골목상권은 지나쳐 매출·유입이 크게 떨어짐',
+      target: '마산시외버스터미널을 오가는 2030 방문객과 골목상권 소상공인',
+      access: '터미널 출구 버스정류장과 인근 골목 카페·식당 사장님 5명 현장 인터뷰',
+      scope: '도보 5분 골목 코스 추천 + 상점 한 줄 스토리·쿠폰 카드',
+      sustain: '지역 상인회 제휴 쿠폰 수수료 및 지자체 상권 활성화 사업 연계',
+      hypothesis: '터미널 대기 시간(15~30분)에 맞춘 골목 도보 코스를 보여주면 실제 유입이 늘어날 것이다.',
+      question: '터미널에 도착하거나 버스를 기다릴 때 주변 골목으로 안 들어가게 되는 가장 큰 이유는 무엇인가요?'
+    },
+    'scout-3': {
+      real: '지하상가를 지나치는 사람은 많지만 쉴 곳과 즐길 거리가 없어 공실이 계속 늘어남',
+      target: '안양역을 이용하는 대학생·청년과 단기 팝업을 열고 싶은 로컬 크리에이터',
+      access: '안양지하상가 중앙통로 및 공실 인근 상인, 인근 대학 창업동아리',
+      scope: '빈 점포 팝업 예약 목록 + 방문객 휴식·콘텐츠 지도',
+      sustain: '단기 팝업 공간 매칭 수수료 및 상권 활성화 행사 운영비',
+      hypothesis: '공실을 대학생·청년 팝업과 휴식 공간으로 연결하면 체류 시간과 소비 전환이 높아질 것이다.',
+      question: '안양 지하상가에서 일부러 멈춰 서서 머물고 싶었던 순간이나 부족했던 공간은 무엇인가요?'
+    },
+    'scout-4': {
+      real: '거동이 불편한 어르신이 미용실에 가기 어렵고 방문 이·미용 예약·연결 정보가 흩어져 있음',
+      target: '사상구 내 거동 불편 고령자와 보호자(가족·요양보호사)',
+      access: '지역 복지관, 주민센터, 요양보호사 커뮤니티를 통해 5명 이상 인터뷰 가능',
+      scope: '방문 가능 이·미용사 목록 + 보호자 대리 예약 요청 폼',
+      sustain: '방문 서비스 중개 수수료 및 지자체 돌봄 바우처 연계',
+      hypothesis: '보호자가 1분 안에 검증된 방문 이·미용사를 예약할 수 있으면 어르신의 이용 빈도가 높아질 것이다.',
+      question: '부모님(어르신) 이·미용을 챙길 때 가장 번거로웠던 단계는 무엇인가요?'
+    },
+    'scout-5': {
+      real: '카페는 눈치가 보이고 대관실은 비싸서 대학생·청년이 작업할 공간이 부족함',
+      target: '과제·사이드프로젝트·창작 활동을 하는 대학가 청년 팀',
+      access: '대학가 스터디카페·동아리방·에브리타임에서 바로 수요 조사 가능',
+      scope: '빈 시간대 저렴한 공유 공간 모아보기 + 팀 예약 신청',
+      sustain: '유휴 공간 시간대별 예약 수수료 및 제휴 공간 홍보',
+      hypothesis: '유휴 시간대 공간을 시간당 저렴하게 예약할 수 있으면 팀 작업 공간 고민이 해결될 것이다.',
+      question: '지난주 팀 작업이나 창작을 할 장소를 찾을 때 가장 불편했던 점은 무엇인가요?'
+    },
+    'scout-6': {
+      real: '불법 적치물·끊긴 점자블록 등으로 시각장애인이 흰 지팡이만으로 이동하기 위험함',
+      target: '궁동·어은동 일대를 이동하는 시각장애인 및 보행 보조 동행자',
+      access: '지역 장애인 복지관, 점자도서관, 대학 배리어프리 동아리 인터뷰',
+      scope: '장애물·점자블록 단절 구간 음성 안내용 제보 목록',
+      sustain: '지자체 보행 환경 개선 민원 데이터 제공 및 공공 프로젝트 연계',
+      hypothesis: '시민이 제보한 장애물 위치를 음성으로 미리 안내하면 보행 위험을 줄일 수 있을 것이다.',
+      question: '궁동·어은동에서 이동할 때 가장 자주 마주치는 보행 장애물은 무엇인가요?'
+    },
+    'scout-7': {
+      real: '외부 활동 중 배터리가 떨어져도 무료·유료 충전 거점을 바로 찾기 어려움',
+      target: '궁동·어은동에서 장시간 머무는 대학생 및 방문객',
+      access: '대학가 카페·편의점·학생회관에서 즉시 인터뷰 및 거점 확인 가능',
+      scope: '현재 위치 근처 충전 가능 카페·보조배터리 대여처 필터 지도',
+      sustain: '제휴 카페 노출·방문 유도 쿠폰 연동',
+      hypothesis: '콘센트·보조배터리 가능 장소를 한눈에 보여주면 배터리 방전 불편이 즉시 줄어들 것이다.',
+      question: '밖에서 배터리가 10% 이하로 떨어졌을 때 가장 먼저 찾아간 곳은 어디였나요?'
+    },
+    'scout-8': {
+      real: '비 오는 날 파인 보도블록 물웅덩이와 차량 물튐 때문에 신발·양말이 젖어 불쾌함',
+      target: '도보 통학·출퇴근하는 대학생과 보행자',
+      access: '비 오는 날 횡단보도·버스정류장 인근 학생 인터뷰 및 제보 수집',
+      scope: '상습 물웅덩이·물튐 위험 구간 제보 지도 + 간편 방수 팁',
+      sustain: '지자체 배수·보도 정비 우선순위 데이터 제공',
+      hypothesis: '물웅덩이 위치를 미리 알고 피해 가면 비 오는 날 보행 불편이 크게 줄어들 것이다.',
+      question: '비 오는 날 유독 물이 자주 튀거나 고여서 피해 가는 길이 있나요?'
+    },
+    'scout-9': {
+      real: '비 예보가 있거나 비가 그친 뒤 공용자전거를 탈 때 우산을 둘 곳이 없어 위험함',
+      target: '우산을 들고 공용자전거(타슈)를 이용하는 대학생·직장인',
+      access: '충남대 정문·궁동 주요 자전거 대여소에서 이용자 바로 인터뷰 가능',
+      scope: '우산 보관 거점 확인 + 간편 우산 거치·공유 아이디어 테스트 페이지',
+      sustain: '공유 우산·거치대 스폰서십 및 지자체 자전거 안전 사업 연계',
+      hypothesis: '안전하게 우산을 고정·보관할 방법이 있으면 우천 시 자전거 이용 불편이 줄어들 것이다.',
+      question: '우산을 들고 자전거를 타야 할 때 지금까지 어떻게 해결하셨나요?'
+    },
+    'scout-10': {
+      real: '연구실에서 답답함·번거로움 때문에 보안면을 쓰지 않아 얼굴 화상 사고가 반복됨',
+      target: '화학·기계·재료 계열 대학원생 및 연구실 안전 담당자',
+      access: '교내 연구실 안전관리팀 및 대학원생 커뮤니티 인터뷰 가능',
+      scope: '작업 전 5초 안전 장비 체크리스트 + 아차사고 익명 공유보드',
+      sustain: '대학 산학협력단·연구실 안전관리 솔루션 B2B 구독',
+      hypothesis: '작업 직전 5초 체크와 실제 사고 사례 알림이 보안면 착용률을 높일 것이다.',
+      question: '보안면을 써야 하는 걸 알면서도 착용하지 않게 되는 가장 큰 이유는 무엇인가요?'
+    },
+    'sample-1': {
+      real: '끝물 딸기는 단가가 낮아도 수확 일손이 필요하고, 지역 청년은 즐길 거리가 부족함',
+      target: '주말에 논산을 찾는 2030 청년과 일손이 부족한 딸기 농가',
+      access: '논산 딸기 농가 2~3곳과 청년 여행 커뮤니티에서 즉시 확인 가능',
+      scope: '주말 수확 체험 예약 + 농가별 남은 일손 현황 보기',
+      sustain: '농가 홍보·체험 프로그램 수수료(청년은 무료 예약)',
+      hypothesis: '수확을 주말 체험으로 바꾸면 농가 일손과 청년 놀거리 문제가 동시에 풀릴 것이다.',
+      question: '주말에 농촌 체험을 예약한다면 시간·가격·혜택 중 무엇이 가장 중요하신가요?'
+    },
+    'sample-2': {
+      real: '강경 젓갈은 품질이 좋지만 젊은 층에 맞는 소포장·레시피·콘텐츠가 부족함',
+      target: '간편 집밥·안주에 관심 있는 2030 자취생·직장인',
+      access: '강경 상인 인터뷰 + 2030 대상 시식·패키지 선호 설문',
+      scope: '2030 맞춤 소포장 젓갈 큐레이션 + 3분 레시피 카드',
+      sustain: '소포장 기획 상품 판매 수익 및 상인 공동 브랜드 입점비',
+      hypothesis: '1인분 소포장과 간편 레시피로 제안하면 2030 첫 구매 장벽이 크게 낮아질 것이다.',
+      question: '젓갈을 직접 사 먹어 본 적이 없거나 망설였던 가장 큰 이유는 무엇인가요?'
+    },
+    'sample-3': {
+      real: '유휴 간이역(목행역)과 주변 공간이 지역 주민·방문객 프로그램으로 이어지지 못함',
+      target: '충주 지역 주민·청년 모임 및 주말 소도시 여행객',
+      access: '목행동 주민자치회·인근 상인과 현장 방문 인터뷰',
+      scope: '간이역 공간 프로그램 일정표 + 주민·청년 모임 대관 신청',
+      sustain: '지역 문화 프로그램 운영 지원금 및 로컬 마켓 참가비',
+      hypothesis: '누구나 쉽게 작은 모임·전시를 열 수 있게 예약 창구를 열면 간이역이 다시 활성화될 것이다.',
+      question: '목행역 같은 빈 공간이 열린다면 주말에 어떤 활동으로 써 보고 싶으신가요?'
+    }
+  };
+
+  function getStartCheckExamples(){
+    var p = draft.problem;
+    if (p.id && SC_EXAMPLES_MAP[p.id]) return SC_EXAMPLES_MAP[p.id];
+    var region = cleanText(p.region) || '우리 지역';
+    var title = cleanText(p.title) || '선택한 지역 문제';
+    return {
+      real: region + '에서 "' + title + '" 불편이 반복되는 구체적 상황 1줄',
+      target: region + '에서 이 문제를 가장 자주 겪는 핵심 사용자(연령·역할)',
+      access: region + ' 현장 거점·커뮤니티에서 바로 인터뷰할 수 있는 대상',
+      scope: '핵심 문제 1개를 바로 체험하게 하는 최소 기능(제보/목록/예약 등)',
+      sustain: '지자체 연계, 제휴 수수료, 구독 등 계속 운영할 수 있는 방식',
+      hypothesis: '핵심 타깃에게 이 기능을 제공하면 "' + title + '" 불편이 줄어들 것이다.',
+      question: '최근에 이 문제를 겪었을 때 가장 불편했던 순간과 대처 방법은 무엇인가요?'
+    };
+  }
+
+  function applyStartCheckExamples(){
+    var ex = getStartCheckExamples();
+    STARTCHECK_ITEMS.forEach(function(it){
+      draft.startcheck.memos[it.key] = ex[it.key] || '';
+    });
+    draft.mvp.target = ex.target;
+    draft.startcheck.hypothesis = ex.hypothesis;
+    draft.startcheck.question = ex.question;
+    saveDraft();
+    syncStartCheckInputs();
+    refreshStartCheckPrompt();
+    refreshKit();
+    refreshSlidePrompt();
+    toast('선택한 문제에 맞춘 StartCheck 예시를 채웠습니다.');
+  }
+
+  function renderStartCheckList(){
+    var wrap = $('scChecklist'); wrap.textContent = '';
+    var ex = getStartCheckExamples();
+    STARTCHECK_ITEMS.forEach(function(it){
+      var box = el('div', 'sc-item');
+      box.appendChild(el('div', 'sc-item-title', it.label));
+      box.appendChild(el('div', 'sc-item-desc', it.desc));
+      var memo = el('input', 'sc-memo');
+      memo.type = 'text';
+      memo.placeholder = '예) ' + (ex[it.key] || '핵심 내용을 한 줄로 메모하세요');
+      memo.value = draft.startcheck.memos[it.key] || '';
+      memo.addEventListener('input', function(){
+        draft.startcheck.memos[it.key] = memo.value;
+        saveDraft(); refreshStartCheckPrompt(); refreshKit(); refreshSlidePrompt();
+      });
+      box.appendChild(memo);
+
+      var exRow = el('div', 'sc-example');
+      exRow.appendChild(el('span', '', '예시: ' + (ex[it.key] || '')));
+      var useBtn = el('button', 'sc-example-use', '이 예시 넣기');
+      useBtn.type = 'button';
+      useBtn.addEventListener('click', function(){
+        draft.startcheck.memos[it.key] = ex[it.key] || '';
+        memo.value = draft.startcheck.memos[it.key];
+        saveDraft(); refreshStartCheckPrompt(); refreshKit(); refreshSlidePrompt();
+        memo.focus();
+      });
+      exRow.appendChild(useBtn);
+      box.appendChild(exRow);
+      wrap.appendChild(box);
+    });
+  }
+  function syncStartCheckInputs(){
+    var ex = getStartCheckExamples();
+    $('scTarget').placeholder = '예) ' + ex.target;
+    $('scHypothesis').placeholder = '예) ' + ex.hypothesis;
+    $('scQuestion').placeholder = '예) ' + ex.question;
+    $('scTarget').value = draft.mvp.target || '';
+    $('scHypothesis').value = draft.startcheck.hypothesis || '';
+    $('scQuestion').value = draft.startcheck.question || '';
+    renderStartCheckList();
+    renderHypothesisRecs();
+    renderMvpRecs();
+  }
+  $('btnFillScExamples').addEventListener('click', applyStartCheckExamples);
+
+  function getHypothesisRecs(){
+    var ex = getStartCheckExamples();
+    var p = draft.problem;
+    var region = cleanText(p.region) || '우리 지역';
+    var shortTitle = cleanText(p.title) || '지역 문제';
+    return [
+      {
+        label: '추천 A · 불편 즉시 해결형',
+        target: ex.target,
+        hypothesis: ex.hypothesis,
+        question: ex.question
+      },
+      {
+        label: '추천 B · 정보 연결·공유형',
+        target: region + ' 내 문제를 자주 겪는 주민·청년 및 현장 관계자',
+        hypothesis: '흩어진 현장 정보를 한 화면에서 모아 보여주면 ' + shortTitle + ' 문제를 겪기 전에 미리 피하거나 해결할 수 있을 것이다.',
+        question: '이 문제와 관련해 평소 어디에서 정보를 찾고, 가장 믿을 만한 기준은 무엇인가요?'
+      },
+      {
+        label: '추천 C · 참여·제보 검증형',
+        target: region + '에서 매일 해당 동선·서비스를 이용하는 핵심 반복 사용자 10명',
+        hypothesis: '사용자가 10초 안에 현황을 제보·확인할 수 있게 하면 실제 참여와 재방문이 일어날 것이다.',
+        question: '단 3번의 터치로 이 문제를 기록하거나 해결할 수 있다면 실제로 써 보시겠어요?'
+      }
+    ];
+  }
+
+  function renderHypothesisRecs(){
+    var wrap = $('hypRecList');
+    if (!wrap) return;
+    wrap.textContent = '';
+    getHypothesisRecs().forEach(function(r){
+      var btn = el('button', 'rec-btn');
+      btn.type = 'button';
+      btn.appendChild(el('strong', '', r.label));
+      btn.appendChild(el('span', '', r.hypothesis));
+      btn.addEventListener('click', function(){
+        draft.mvp.target = r.target;
+        draft.startcheck.hypothesis = r.hypothesis;
+        draft.startcheck.question = r.question;
+        saveDraft();
+        $('scTarget').value = r.target;
+        $('scHypothesis').value = r.hypothesis;
+        $('scQuestion').value = r.question;
+        refreshStartCheckPrompt();
+        refreshKit();
+        refreshSlidePrompt();
+        toast('"' + r.label + '" 가설을 적용했습니다.');
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function getMvpRecs(){
+    var p = draft.problem;
+    var region = cleanText(p.region) || '우리 지역';
+    var shortTitle = (cleanText(p.title) || '지역 문제').slice(0, 18);
+    if (p.id === 'scout-1') {
+      return [
+        {
+          label: 'MVP 1 · 결빙 제보 지도형',
+          teamName: '궁동레이더',
+          solTitle: '눈 오는 날 자전거 안전 우회 지도',
+          approach: '이용자가 미끄러운 결빙 구간을 핀으로 제보하면 다른 이용자가 안전한 우회 경로를 바로 확인한다.',
+          model: '지자체 안전 캠페인 제휴 및 대학 커뮤니티 홍보',
+          f1: '결빙 주의 구간 원클릭 제보',
+          f2: '안전 우회 경로·위험 구간 필터 보기',
+          f3: '제설 완료 체크 및 한 줄 후기'
+        },
+        {
+          label: 'MVP 2 · 출근길 알림·체크형',
+          teamName: '세이프타슈',
+          solTitle: '오늘의 자전거 노면 상태 알림판',
+          approach: '기온·강설 여부와 사용자 제보를 묶어 오늘 자전거를 타도 될지 3초 만에 판단하게 돕는다.',
+          model: '지역 자전거 대여소·캠퍼스 안전 스폰서십',
+          f1: '구역별 노면 위험도 카드(양호/주의/위험)',
+          f2: '최근 1시간 사용자 현장 제보 피드',
+          f3: '안전 주행 체크리스트 및 공유 링크'
+        }
+      ];
+    }
+    if (p.id === 'sample-1') {
+      return [
+        {
+          label: 'MVP 1 · 주말 체험 예약형',
+          teamName: '딸기시계',
+          solTitle: '끝물 딸기 주말 수확 체험 예약',
+          approach: '청년이 주말 체험을 예약하면 농가의 남은 일손 수요와 자동으로 연결한다.',
+          model: '농가 홍보·체험 프로그램 수수료(청년 무료)',
+          f1: '주말 수확 체험 날짜·인원 예약',
+          f2: '농가별 남은 일손 현황 보기',
+          f3: '수확 인증샷 및 후기 공유'
+        },
+        {
+          label: 'MVP 2 · 지역 픽업·마켓형',
+          teamName: '논산베리',
+          solTitle: '당일 끝물 딸기 직거래 · 픽업 패스',
+          approach: '농가가 남는 끝물 딸기를 저렴하게 올리면 청년·주민이 바로 예약해 수거한다.',
+          model: '거래 수수료 및 로컬 카페 B2B 공급',
+          f1: '오늘 수확 끝물 딸기 수량·가격 보기',
+          f2: '픽업 시간 예약 및 쿠폰 발급',
+          f3: '단골 농가 알림 구독'
+        }
+      ];
+    }
+    return [
+      {
+        label: 'MVP 1 · 현장 제보 & 지도형',
+        teamName: '로컬픽스',
+        solTitle: region + ' ' + shortTitle + ' 해결 지도',
+        approach: '사용자가 불편 지점을 바로 기록·공유하고 다른 이용자가 대안 정보나 해결 현황을 한눈에 확인한다.',
+        model: '지자체·기관 데이터 연계 및 지역 상권 제휴',
+        f1: '불편·현황 원클릭 제보 등록',
+        f2: '유형별 필터 및 목록/카드 보기',
+        f3: '해결 완료 체크 및 사용자 한 줄 후기'
+      },
+      {
+        label: 'MVP 2 · 빠른 매칭·예약형',
+        teamName: '동네링크',
+        solTitle: shortTitle + ' 바로 연결 웹앱',
+        approach: '문제를 겪는 타깃 고객과 해결 주체(상인·공간·전문가)를 3번의 클릭으로 연결한다.',
+        model: '제휴 매칭 수수료 또는 체험·홍보 패키지',
+        f1: '조건별 맞춤 해결 옵션 탐색',
+        f2: '간편 신청·예약 요청 폼',
+        f3: '신청 현황 확인 및 피드백 남기기'
+      },
+      {
+        label: 'MVP 3 · 가설 검증 체크리스트형',
+        teamName: '스타트팀',
+        solTitle: shortTitle + ' 사전 검증 데모',
+        approach: '핵심 타깃이 실제 불편을 겪는지 빠르게 투표·체크하고 피드백을 모아 MVP를 발전시킨다.',
+        model: '기관·학교 파일럿 도입 및 구독 확장',
+        f1: '핵심 불편 공감 투표 및 순위 보기',
+        f2: '추천 해결책 비교 카드',
+        f3: '한 줄 개선 의견 및 연락처 남기기'
+      }
+    ];
+  }
+
+  function renderMvpRecs(){
+    var wrap = $('mvpRecList');
+    if (!wrap) return;
+    wrap.textContent = '';
+    getMvpRecs().forEach(function(m){
+      var btn = el('button', 'rec-btn');
+      btn.type = 'button';
+      btn.appendChild(el('strong', '', m.label + ' — ' + m.solTitle));
+      btn.appendChild(el('span', '', '기능: ' + m.f1 + ' / ' + m.f2 + ' / ' + m.f3));
+      btn.addEventListener('click', function(){
+        if (typeof canEditTeamName !== 'function' || canEditTeamName()) {
+          draft.mvp.teamName = m.teamName;
+          $('mTeamName').value = m.teamName;
+          if (typeof syncLeaderTeamNameFromMvp === 'function') syncLeaderTeamNameFromMvp(m.teamName);
+        }
+        draft.mvp.solTitle = m.solTitle;
+        draft.mvp.approach = m.approach;
+        draft.mvp.model = m.model;
+        draft.mvp.f1 = m.f1;
+        draft.mvp.f2 = m.f2;
+        draft.mvp.f3 = m.f3;
+        saveDraft();
+        $('mSolTitle').value = m.solTitle;
+        $('mApproach').value = m.approach;
+        $('mModel').value = m.model;
+        $('mF1').value = m.f1;
+        $('mF2').value = m.f2;
+        $('mF3').value = m.f3;
+        refreshKit();
+        refreshSlidePrompt();
+        toast('"' + m.label + '" 예시를 MVP에 적용했습니다.');
+      });
+      wrap.appendChild(btn);
+    });
+  }
+  function refreshStartCheckPrompt(){
+    var p = draft.problem, sc = draft.startcheck;
+    $('scPromptText').textContent = [
+      '너는 해커톤 검증 코치(StartCheck)야.',
+      '아래 로컬실록지리지 문제를 MVP로 풀기 전에 빠르게 검증해 줘.',
+      '',
+      '[선택된 지역 문제]',
+      '- 지역: ' + (cleanText(p.region) || '미지정'),
+      '- 문제: ' + (cleanText(p.title) || '미지정'),
+      '- 내용: ' + (cleanText(p.body) || '미입력'),
+      '',
+      '[StartCheck 입력]',
+      '- 핵심 타깃: ' + (cleanText(draft.mvp.target) || '(미입력)'),
+      '- 검증 가설: ' + (cleanText(sc.hypothesis) || '(미입력)'),
+      '- 인터뷰 질문: ' + (cleanText(sc.question) || '(미입력)'),
+      '',
+      '[요청]',
+      '1. 가장 먼저 검증할 위험 가정 2가지를 짚어 줘.',
+      '2. 실제 사용자에게 바로 물어볼 핵심 질문 3개를 만들어 줘.',
+      '3. 해커톤 시간 안에 만들 가장 작은 MVP를 1줄로 추천해 줘.'
+    ].join('\n');
+  }
+  $('scTarget').addEventListener('input', function(){ draft.mvp.target = this.value; saveDraft(); refreshStartCheckPrompt(); refreshKit(); refreshSlidePrompt(); });
+  $('scHypothesis').addEventListener('input', function(){ draft.startcheck.hypothesis = this.value; saveDraft(); refreshStartCheckPrompt(); refreshKit(); refreshSlidePrompt(); });
+  $('scQuestion').addEventListener('input', function(){ draft.startcheck.question = this.value; saveDraft(); refreshStartCheckPrompt(); refreshKit(); refreshSlidePrompt(); });
+
+  ['mTeamName', 'mSolTitle', 'mApproach', 'mF1', 'mF2', 'mF3', 'mModel'].forEach(function(id){
+    var key = id.slice(1).charAt(0).toLowerCase() + id.slice(2);
+    $(id).addEventListener('input', function(){ draft.mvp[key] = this.value; saveDraft(); refreshKit(); refreshSlidePrompt(); });
+  });
+  function syncToolUI(){
+    var info = TOOL_INFO[draft.mvp.tool] || TOOL_INFO.general;
+    Array.prototype.slice.call($('toolPicker').querySelectorAll('.tool-option')).forEach(function(b){
+      b.classList.toggle('is-selected', b.getAttribute('data-tool') === draft.mvp.tool);
+    });
+    $('toolGuide').textContent = info.guide;
+  }
+  $('toolPicker').addEventListener('click', function(e){
+    var btn = e.target.closest('.tool-option');
+    if (!btn) return;
+    draft.mvp.tool = btn.getAttribute('data-tool');
+    saveDraft(); syncToolUI(); refreshKit();
+  });
+
+  /* ---------- 3. 바이브 코딩 ---------- */
+  function refreshKit(){
+    var p = draft.problem, m = draft.mvp, sc = draft.startcheck;
+    var tool = TOOL_INFO[m.tool] || TOOL_INFO.general;
+    var region = cleanText(p.region) || '우리 지역';
+    var title = cleanText(p.title) || '(문제 미선택)';
+    var sol = cleanText(m.solTitle) || '지역 문제 해결 서비스';
+    var target = cleanText(m.target) || '(타깃 미입력)';
+    var hypo = cleanText(sc.hypothesis) || '(StartCheck 가설 미입력)';
+    var f1 = cleanText(m.f1) || '(기능 1)', f2 = cleanText(m.f2) || '(기능 2)', f3 = cleanText(m.f3) || '(기능 3)';
+
+    $('step1Text').textContent = [
+      '아래 로컬실록지리지 문제와 StartCheck 검증 내용을 바탕으로 첫 작동 화면(MVP)을 만들어 줘.',
+      '',
+      '[지역 문제]',
+      '- 지역: ' + region,
+      '- 문제: ' + title,
+      '- 내용: ' + (cleanText(p.body) || '(미입력)'),
+      '',
+      '[StartCheck 요약]',
+      '- 핵심 타깃: ' + target,
+      '- 검증 가설: ' + hypo,
+      '',
+      '[MVP 설계]',
+      '- 팀명: ' + (cleanText(m.teamName) || '우리 팀'),
+      '- 솔루션: ' + sol,
+      '- 해결 방식: ' + (cleanText(m.approach) || '(미입력)'),
+      '- 핵심 기능: 1) ' + f1 + ' / 2) ' + f2 + ' / 3) ' + f3,
+      '',
+      '- ' + tool.step1,
+      '- 모바일·데스크톱 반응형, 깔끔한 흰 배경 스타일로 가짜 예시 데이터 5개를 넣어 줘.'
+    ].join('\n');
+
+    $('step2Text').textContent = [
+      '같은 프로젝트에 핵심 인터랙션과 가설 검증 기능을 붙여 줘.',
+      '1. ' + f1,
+      '2. ' + f2,
+      '3. ' + f3,
+      '- 사용자가 "' + hypo + '" 가설을 직접 체감하고 한 줄 피드백을 남길 수 있게 해 줘.',
+      '- 데이터는 localStorage에 저장하고, ' + tool.tip
+    ].join('\n');
+
+    $('step3Text').textContent = [
+      '새 기능은 추가하지 말고 발표용 완성품으로 다듬어 줘.',
+      '- 반응 없는 버튼, 오류 메시지, 모바일 가로 스크롤을 고쳐 줘.',
+      '- 첫 화면에 "' + sol + '" 이름과 한 줄 설명을 또렷하게 보여 줘.',
+      '- 30초 시연 순서를 3줄로 정리해 줘.'
+    ].join('\n');
+
+    $('quoteText').textContent = [
+      '[문제해결 제안] ' + sol,
+      '- 지역: ' + region,
+      '- 문제: ' + title,
+      '- 핵심 타깃: ' + target,
+      '- 검증 가설: ' + hypo,
+      '- 해결 방식: ' + (cleanText(m.approach) || '(미입력)'),
+      '- 핵심 기능: 1) ' + f1 + ' / 2) ' + f2 + ' / 3) ' + f3,
+      '- 지속·수익 모델: ' + (cleanText(m.model) || '(미입력)'),
+      cleanText(p.tags)
+    ].join('\n');
+  }
+
+  /* ---------- 4. 슬라이드 제작 ---------- */
+  function renderDesignGrid(){
+    var grid = $('designGrid'); grid.textContent = '';
+    SLIDE_DESIGNS.forEach(function(d){
+      var picked = draft.slide.designId === d.id;
+      var card = el('button', 'design-card' + (picked ? ' is-selected' : ''));
+      card.type = 'button';
+
+      var ms = el('div', 'mini-slide');
+      ms.style.background = d.bg;
+      var top = el('div', '');
+      var bar = el('div', 'ms-bar'); bar.style.background = d.bar;
+      var ttl = el('div', 'ms-title'); ttl.style.background = d.ink;
+      var lines = el('div', 'ms-lines');
+      var l1 = el('div', 'ms-line'); l1.style.background = d.ink;
+      var l2 = el('div', 'ms-line short'); l2.style.background = d.ink;
+      lines.appendChild(l1); lines.appendChild(l2);
+      top.appendChild(bar); top.appendChild(ttl); top.appendChild(lines);
+      ms.appendChild(top);
+
+      var cols = el('div', 'ms-cols');
+      var b1 = el('div', 'ms-box'); b1.style.background = d.box;
+      var b2 = el('div', 'ms-box'); b2.style.background = d.bar; b2.style.opacity = '0.28';
+      cols.appendChild(b1); cols.appendChild(b2);
+      ms.appendChild(cols);
+
+      card.appendChild(ms);
+      card.appendChild(el('div', 'design-name', d.name));
+      card.appendChild(el('div', 'design-desc', d.desc));
+
+      card.addEventListener('click', function(){
+        draft.slide.designId = d.id;
+        saveDraft();
+        renderDesignGrid();
+        refreshSlidePrompt();
+        toast('"' + d.name + '" 디자인 프롬프트를 적용했습니다.');
+      });
+      grid.appendChild(card);
+    });
+    var active = SLIDE_DESIGNS.find(function(x){ return x.id === draft.slide.designId; }) || SLIDE_DESIGNS[0];
+    $('selectedDesignTag').textContent = active.name;
+  }
+
+  function syncSlideStyleUI(){
+    Array.prototype.slice.call($('styleToggle').querySelectorAll('.style-option')).forEach(function(b){
+      b.classList.toggle('is-selected', b.getAttribute('data-style') === draft.slide.contentStyle);
+    });
+  }
+  $('styleToggle').addEventListener('click', function(e){
+    var b = e.target.closest('.style-option');
+    if (!b) return;
+    draft.slide.contentStyle = b.getAttribute('data-style');
+    saveDraft();
+    syncSlideStyleUI();
+    refreshSlidePrompt();
+  });
+  $('slideRefUrl').addEventListener('input', function(){
+    draft.slide.refUrl = this.value;
+    saveDraft();
+    refreshSlidePrompt();
+  });
+
+  function renderPhotos(){
+    var grid = $('photoGrid'); grid.textContent = '';
+    $('photoCountTag').textContent = '첨부 ' + uploadedPhotos.length + '장';
+    $('photoEmpty').hidden = uploadedPhotos.length > 0;
+    uploadedPhotos.forEach(function(ph){
+      var card = el('div', 'photo-card');
+      var img = document.createElement('img');
+      img.className = 'photo-thumb';
+      img.src = ph.dataUrl;
+      img.alt = ph.caption || ph.name;
+      card.appendChild(img);
+
+      var info = el('div', 'photo-info');
+      var top = el('div', 'photo-top');
+      top.appendChild(el('span', 'tag', ph.category));
+      var del = el('button', 'photo-del', '삭제');
+      del.type = 'button';
+      del.addEventListener('click', function(){
+        uploadedPhotos = uploadedPhotos.filter(function(x){ return x.id !== ph.id; });
+        renderPhotos();
+        refreshSlidePrompt();
+      });
+      top.appendChild(del);
+      info.appendChild(top);
+      info.appendChild(el('div', 'photo-caption', ph.caption || '(설명 없음)'));
+      info.appendChild(el('div', 'photo-name', ph.name));
+      card.appendChild(info);
+      grid.appendChild(card);
+    });
+  }
+
+  $('photoInput').addEventListener('change', function(){
+    var files = Array.prototype.slice.call(this.files || []);
+    if (!files.length) return;
+    var cat = $('photoCategory').value;
+    var cap = cleanText($('photoCaption').value);
+    files.forEach(function(file){
+      var r = new FileReader();
+      r.onload = function(){
+        uploadedPhotos.push({
+          id: uid('ph'),
+          name: file.name,
+          category: cat,
+          caption: cap || file.name,
+          dataUrl: String(r.result || '')
+        });
+        renderPhotos();
+        refreshSlidePrompt();
+      };
+      r.readAsDataURL(file);
+    });
+    $('photoCaption').value = '';
+    this.value = '';
+    toast('사진 ' + files.length + '장을 첨부했습니다.');
+  });
+
+  function refreshSlidePrompt(){
+    var p = draft.problem, m = draft.mvp, sc = draft.startcheck;
+    var design = SLIDE_DESIGNS.find(function(x){ return x.id === draft.slide.designId; }) || SLIDE_DESIGNS[0];
+    var styleText = draft.slide.contentStyle === 'image'
+      ? '이미지 위주 (큰 사진·기능 스크린샷 중심으로 배치하고, 슬라이드당 핵심 문장 1~2줄만 간결하게 넣어 한눈에 들어오는 발표형으로 구성)'
+      : '텍스트 위주 (핵심 요약 불릿, 비교 표, StartCheck 검증 근거를 구조적으로 배치해 심사위원이 빠르게 읽을 수 있는 보고서형으로 구성)';
+
+    var lines = [
+      '아래 프로젝트 내용으로 해커톤 발표자료 슬라이드(7장 구성, 16:9 비율)를 제작해 줘.',
+      '',
+      '[1. 디자인 프롬프트 — ' + design.name + ']',
+      design.prompt
+    ];
+    if (cleanText(draft.slide.refUrl)) {
+      lines.push('추가 디자인 참고: ' + cleanText(draft.slide.refUrl));
+    }
+    lines.push('');
+    lines.push('[2. 콘텐츠 스타일]');
+    lines.push('- ' + styleText);
+    lines.push('');
+    lines.push('[3. 반드시 첨부할 사진 목록 (' + uploadedPhotos.length + '장)]');
+    if (uploadedPhotos.length === 0) {
+      lines.push('- 첨부 예정 사진 없음 (필요 시 기능 화면·인터뷰 사진 자리를 안내해 줘)');
+    } else {
+      uploadedPhotos.forEach(function(ph, i){
+        lines.push((i + 1) + '. [' + ph.category + '] ' + ph.caption + ' (파일명: ' + ph.name + ')');
+      });
+    }
+    lines.push('');
+    lines.push('[4. 프로젝트 핵심 내용]');
+    lines.push('- 팀명: ' + (cleanText(m.teamName) || '우리 팀'));
+    lines.push('- 솔루션 제목: ' + (cleanText(m.solTitle) || '지역 문제 해결 서비스'));
+    lines.push('- 지역: ' + (cleanText(p.region) || '우리 지역'));
+    lines.push('- 문제 정의: ' + (cleanText(p.title) || '(미선택)'));
+    lines.push('- 문제 배경: ' + (cleanText(p.body) || '(미입력)'));
+    lines.push('- 핵심 타깃: ' + (cleanText(m.target) || '(미입력)'));
+    lines.push('- StartCheck 검증 가설: ' + (cleanText(sc.hypothesis) || '(미입력)'));
+    lines.push('- 인터뷰 질문: ' + (cleanText(sc.question) || '(미입력)'));
+    lines.push('- 해결 방식: ' + (cleanText(m.approach) || '(미입력)'));
+    lines.push('- 핵심 기능 3개: 1) ' + (cleanText(m.f1) || '-') + ' / 2) ' + (cleanText(m.f2) || '-') + ' / 3) ' + (cleanText(m.f3) || '-'));
+    lines.push('- 지속·수익 모델: ' + (cleanText(m.model) || '(미입력)'));
+    lines.push('');
+    lines.push('[5. 권장 슬라이드 구성 (7장)]');
+    lines.push('1장. 표지: 솔루션 제목, 한 줄 소개, 팀명');
+    lines.push('2장. 문제 정의: 로컬실록지리지에서 발굴한 지역 문제 & 문제 증빙 사진');
+    lines.push('3장. StartCheck 검증: 핵심 타깃, 검증 가설, 현장 인터뷰 인사이트 & 사진');
+    lines.push('4장. 솔루션 소개: 해결 방식 한 장 요약');
+    lines.push('5장. 핵심 기능 3가지 & MVP 데모 화면 (기능 화면 사진 필수 삽입)');
+    lines.push('6장. 지속·수익 모델 및 기대 효과');
+    lines.push('7장. 마무리: 향후 실행 계획 및 Q&A');
+
+    $('slidePromptText').textContent = lines.join('\n');
+  }
+
+  /* 복사 공통 */
+  Array.prototype.slice.call(document.querySelectorAll('.copy-btn')).forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var target = $(btn.getAttribute('data-copy'));
+      if (!target) return;
+      var ta = document.createElement('textarea');
+      ta.value = target.textContent || '';
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      var ok = false;
+      try { ta.select(); ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      toast(ok ? '프롬프트를 복사했습니다.' : '본문을 선택해 직접 복사해 주세요.');
+      var prev = btn.textContent;
+      btn.textContent = '복사됨';
+      setTimeout(function(){ btn.textContent = prev; }, 1300);
+    });
+  });
+
+  $('btnResetDraft').addEventListener('click', function(){
+    openModal({
+      title: '초안을 비우고 새 문제를 시작할까요?',
+      body: '선택한 문제, 기획 고도화, 슬라이드 설정과 첨부한 사진 목록이 초기화됩니다.',
+      actions: [
+        { label: '취소', kind: 'ghost', onClick: closeModal },
+        { label: '초기화', kind: 'danger', onClick: function(){
+          closeModal();
+          lsRemove(K_DRAFT);
+          draft = blankDraft();
+          uploadedPhotos = [];
+          syncAllInputs();
+          goToStep(1);
+          toast('초안을 비웠습니다.');
+        } }
+      ]
+    });
+  });
+
+  function syncAllInputs(){
+    syncStartCheckInputs();
+    $('mTeamName').value = draft.mvp.teamName || '';
+    $('mSolTitle').value = draft.mvp.solTitle || '';
+    $('mApproach').value = draft.mvp.approach || '';
+    $('mF1').value = draft.mvp.f1 || '';
+    $('mF2').value = draft.mvp.f2 || '';
+    $('mF3').value = draft.mvp.f3 || '';
+    $('mModel').value = draft.mvp.model || '';
+    $('slideRefUrl').value = draft.slide.refUrl || '';
+    syncToolUI();
+    renderDesignGrid();
+    syncSlideStyleUI();
+    renderPhotos();
+    refreshStartCheckPrompt();
+    refreshKit();
+    refreshSlidePrompt();
+    updatePinnedBar();
+  }
+
+  /* ---------- Supabase / 공용 백엔드 연동: 로그인·승인코드·팀 공유 ---------- */
+  var K_SESSION = PREFIX + 'session_v2';
+  var backend = window.HackathonBackend;
+  var authMode = 'create'; // 'create' | 'join'
+  var unsubscribeTeam = null;
+  var lastSyncedAt = '';
+
+  function blankSession(){
+    return {
+      loggedIn: false,
+      valid: false,
+      reason: 'unauthenticated',
+      teamId: '',
+      teamName: '',
+      shareCode: '',
+      approvalCode: '',
+      expiresAt: '',
+      isRevoked: false,
+      isBlocked: false,
+      memberId: '',
+      name: '',
+      phone: '',
+      school: '',
+      role: '', // 'leader' | 'member'
+      members: []
+    };
+  }
+
+  var session = Object.assign(blankSession(), readJSON(K_SESSION, {}));
+
+  function saveSession(){
+    lsSet(K_SESSION, JSON.stringify(session));
+  }
+
+  function isSessionActive(){
+    if (!session.loggedIn || !session.teamId || !session.memberId) return false;
+    if (session.isBlocked || session.isRevoked) return false;
+    var expTs = session.expiresAt ? new Date(session.expiresAt).getTime() : 0;
+    if (!expTs || Date.now() >= expTs) return false;
+    return session.valid !== false;
+  }
+
+  // 팀 리더만 상단 팀명 배지를 수정할 수 있음 (미인증 체험 모드에서는 팀명 수정 불가)
+  function canEditTeamName(){
+    return isSessionActive() && session.role === 'leader';
+  }
+
+  function daysLeft(isoOrTs){
+    var ts = typeof isoOrTs === 'number' ? isoOrTs : new Date(isoOrTs).getTime();
+    if (!ts || isNaN(ts)) return 0;
+    return Math.ceil((ts - Date.now()) / (1000 * 60 * 60 * 24));
+  }
+
+  function formatDateKR(isoOrTs){
+    var d = new Date(isoOrTs);
+    if (isNaN(d.getTime())) return '-';
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function getBaseAppUrl(){
+    if (!window.location || !/^https?:$/i.test(window.location.protocol)) {
+      return window.location ? (window.location.href.split('?')[0].split('#')[0]) : '';
+    }
+    var p = window.location.pathname || '/';
+    if (p.endsWith('/index.html')) p = p.slice(0, -'index.html'.length);
+    if (!p.endsWith('/')) p += '/';
+    return window.location.origin + p;
+  }
+
+  function buildTeamUrl(shareCode){
+    var code = cleanText(shareCode).toUpperCase();
+    if (!code) return '';
+    return getBaseAppUrl() + '?team=' + encodeURIComponent(code);
+  }
+
+  function updateBrowserTeamUrl(shareCode){
+    if (!window.history || typeof window.history.replaceState !== 'function') return;
+    if (!window.location || !/^https?:$/i.test(window.location.protocol)) return;
+    var code = cleanText(shareCode).toUpperCase();
+    var target = code ? ('?team=' + encodeURIComponent(code)) : window.location.pathname;
+    try { window.history.replaceState(null, '', target); } catch (e) {}
+  }
+
+  function copyPlainText(txt, okMsg){
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    try { ta.select(); document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    toast(okMsg || '복사했습니다.');
+  }
+
+  function buildSharedPayload(){
+    return {
+      problem: draft.problem,
+      startcheck: draft.startcheck,
+      mvp: draft.mvp,
+      slide: draft.slide
+    };
+  }
+
+  function applyRemoteProject(projectData, teamName){
+    if (!projectData || typeof projectData !== 'object') return;
+    var hasProjectContent = Boolean(
+      (projectData.problem && cleanText(projectData.problem.title)) ||
+      (projectData.mvp && (cleanText(projectData.mvp.solTitle) || cleanText(projectData.mvp.approach))) ||
+      (projectData.startcheck && cleanText(projectData.startcheck.hypothesis))
+    );
+    isApplyingRemote = true;
+    try {
+      if (hasProjectContent) {
+        draft = normalizeDraft(projectData);
+      }
+      if (cleanText(teamName)) {
+        draft.mvp.teamName = cleanText(teamName);
+      }
+      lsSet(K_DRAFT, JSON.stringify(draft));
+      syncAllInputs();
+      renderProblems();
+    } finally {
+      isApplyingRemote = false;
+    }
+  }
+
+  function applyBackendSessionPayload(payload, loadProject){
+    if (!payload || !payload.team || !payload.member) return;
+    var t = payload.team;
+    var m = payload.member;
+    var ap = payload.approval || {};
+    var expTs = ap.expires_at ? new Date(ap.expires_at).getTime() : 0;
+    var isExpired = !expTs || Date.now() >= expTs;
+    var valid = payload.valid !== undefined
+      ? Boolean(payload.valid)
+      : (!t.is_blocked && !ap.is_revoked && !isExpired);
+
+    session = {
+      loggedIn: true,
+      valid: valid,
+      reason: payload.reason || (t.is_blocked ? 'team_blocked' : ap.is_revoked ? 'code_revoked' : isExpired ? 'code_expired' : 'ok'),
+      teamId: t.id,
+      teamName: t.name || '',
+      shareCode: t.share_code || '',
+      approvalCode: t.approval_code || ap.code || '',
+      expiresAt: ap.expires_at || '',
+      isRevoked: Boolean(ap.is_revoked),
+      isBlocked: Boolean(t.is_blocked),
+      memberId: m.id,
+      name: m.display_name || '',
+      phone: m.phone || '',
+      school: m.school || '',
+      role: m.role || 'member',
+      members: Array.isArray(payload.members) ? payload.members : []
+    };
+    saveSession();
+
+    if (loadProject && t.project_data) {
+      applyRemoteProject(t.project_data, t.name);
+      lastSyncedAt = t.updated_at || new Date().toISOString();
+    } else if (cleanText(t.name) && cleanText(draft.mvp.teamName) !== cleanText(t.name)) {
+      isApplyingRemote = true;
+      draft.mvp.teamName = cleanText(t.name);
+      $('mTeamName').value = draft.mvp.teamName;
+      lsSet(K_DRAFT, JSON.stringify(draft));
+      refreshKit();
+      refreshSlidePrompt();
+      isApplyingRemote = false;
+    }
+
+    refreshHeaderAuthTeam();
+  }
+
+  function setSyncLabel(text){
+    var elSync = $('syncStatusText');
+    if (!elSync) return;
+    elSync.hidden = !session.loggedIn;
+    elSync.textContent = text;
+  }
+
+  function scheduleProjectSync(){
+    if (!isSessionActive() || !backend) return;
+    setSyncLabel('저장 중...');
+    if (syncSaveTimer) clearTimeout(syncSaveTimer);
+    syncSaveTimer = setTimeout(async function(){
+      try {
+        var updatedAt = await backend.saveTeamProject(session.teamId, session.memberId, buildSharedPayload());
+        if (updatedAt) lastSyncedAt = updatedAt;
+        setSyncLabel('팀 동기화 완료');
+      } catch (e) {
+        setSyncLabel('동기화 오류');
+        toast(e.message || '팀 프로젝트 저장에 실패했습니다.');
+        refreshSessionFromBackend(false);
+      }
+    }, 700);
+  }
+
+  function syncLeaderTeamNameFromMvp(newName){
+    if (!canEditTeamName() || !backend) return;
+    var cleanName = cleanText(newName);
+    if (!cleanName) return;
+    session.teamName = cleanName;
+    saveSession();
+    refreshHeaderAuthTeam();
+    if (teamNameSaveTimer) clearTimeout(teamNameSaveTimer);
+    teamNameSaveTimer = setTimeout(async function(){
+      try {
+        await backend.updateTeamName(session.teamId, session.memberId, cleanName);
+        setSyncLabel('팀명 동기화 완료');
+      } catch (e) {
+        toast(e.message || '팀명 저장 실패');
+      }
+    }, 600);
+  }
+
+  async function refreshSessionFromBackend(forceApplyProject){
+    if (!backend || !session.loggedIn || !session.teamId || !session.memberId) {
+      refreshHeaderAuthTeam();
+      return;
+    }
+    try {
+      var res = await backend.getTeamSession(session.teamId, session.memberId);
+      if (!res || res.reason === 'team_not_found' || res.reason === 'member_removed') {
+        session.valid = false;
+        session.reason = (res && res.reason) || 'team_not_found';
+        saveSession();
+        refreshHeaderAuthTeam();
+        return;
+      }
+      var remoteUpdated = res.team && res.team.updated_at ? String(res.team.updated_at) : '';
+      var shouldApply = Boolean(forceApplyProject) || (!syncSaveTimer && remoteUpdated && remoteUpdated !== lastSyncedAt);
+      applyBackendSessionPayload(res, shouldApply);
+      if (remoteUpdated) lastSyncedAt = remoteUpdated;
+      if (!$('teamModalBackdrop').hidden) renderTeamModalState();
+      setSyncLabel('팀 동기화 완료');
+    } catch (e) {
+      setSyncLabel('연결 대기 중');
+    }
+  }
+
+  function startTeamSubscription(){
+    if (unsubscribeTeam) { unsubscribeTeam(); unsubscribeTeam = null; }
+    if (!backend || !session.loggedIn || !session.teamId) return;
+    unsubscribeTeam = backend.subscribeTeam(session.teamId, function(){
+      refreshSessionFromBackend(false);
+    });
+  }
+
+  function refreshHeaderAuthTeam(){
+    var mode = backend ? backend.getMode() : 'local';
+    $('backendModeTag').textContent = mode === 'supabase' ? 'Supabase 연동' : '로컬 데모';
+    $('backendModeTag').style.borderColor = mode === 'supabase' ? '#067647' : 'var(--line-strong)';
+    $('backendModeTag').style.color = mode === 'supabase' ? '#067647' : 'var(--muted)';
+
+    var tName = cleanText(session.teamName) || cleanText(draft.mvp.teamName) || '팀명 미지정';
+    $('headerTeamName').textContent = tName;
+
+    var editable = canEditTeamName();
+    $('headerTeamBadge').classList.toggle('is-readonly', !editable);
+    $('headerTeamEditPill').hidden = !editable;
+    $('headerTeamBadge').title = editable
+      ? '팀 리더 전용: 클릭하여 상단 팀명 수정'
+      : (session.loggedIn ? '팀 리더만 상단 팀명을 수정할 수 있습니다' : '승인코드로 팀 리더 로그인 후 상단 팀명을 수정할 수 있습니다');
+
+    // Step 2 팀명 입력칸도 팀 리더만 수정 가능 (팀원은 읽기 전용)
+    var lockMvpTeamName = session.loggedIn && !editable;
+    $('mTeamName').disabled = lockMvpTeamName;
+    $('mTeamNameHint').textContent = lockMvpTeamName
+      ? '(팀 리더만 수정 가능)'
+      : (editable ? '(리더 수정 시 상단 배지 연동)' : '');
+
+    var memberCount = session.loggedIn ? session.members.length : 0;
+    $('btnOpenTeamModal').textContent = session.loggedIn ? ('팀 관리 (' + memberCount + '/5)') : '팀 관리 (0/5)';
+    $('teamCodeText').textContent = '공유코드: ' + (session.shareCode || '미발급');
+    $('btnCopyTeamUrlBar').hidden = !session.shareCode;
+    $('btnSyncNow').hidden = !isSessionActive();
+    $('syncStatusText').hidden = !session.loggedIn;
+
+    var expTs = session.expiresAt ? new Date(session.expiresAt).getTime() : 0;
+    var expired = session.loggedIn && (!expTs || Date.now() >= expTs);
+    var alertBar = $('sessionAlertBar');
+
+    if (!session.loggedIn) {
+      $('authStatusTag').textContent = '체험 모드';
+      $('authStatusTag').style.borderColor = 'var(--line-strong)';
+      $('authStatusTag').style.color = 'var(--ink-2)';
+      $('authExpiryText').textContent = '승인코드로 팀을 만들거나 공유코드로 합류하면 팀원(최대 5명)과 공동 작업이 저장됩니다.';
+      $('roleBadgeText').textContent = '역할: 미인증';
+      $('btnOpenAuthModal').textContent = '로그인 · 승인코드';
+      alertBar.hidden = true;
+    } else if (session.reason === 'member_removed' || session.reason === 'team_not_found') {
+      $('authStatusTag').textContent = '접근 해제됨';
+      $('authStatusTag').style.borderColor = 'var(--danger)';
+      $('authStatusTag').style.color = 'var(--danger)';
+      $('authExpiryText').textContent = '팀에서 제외되었거나 팀이 삭제되었습니다. 다시 인증해 주세요.';
+      $('roleBadgeText').textContent = '역할: 해제됨';
+      $('btnOpenAuthModal').textContent = '재인증 필요';
+      $('sessionAlertText').textContent = '팀 구성원 정보가 변경되었습니다. 다시 인증하거나 새 팀으로 접속해 주세요.';
+      alertBar.hidden = false;
+    } else if (session.isBlocked) {
+      $('authStatusTag').textContent = '팀 차단됨';
+      $('authStatusTag').style.borderColor = 'var(--danger)';
+      $('authStatusTag').style.color = 'var(--danger)';
+      $('authExpiryText').textContent = '운영자에 의해 접근이 차단된 팀입니다.';
+      $('roleBadgeText').textContent = '역할: ' + (session.role === 'leader' ? '팀 리더' : '팀원');
+      $('btnOpenAuthModal').textContent = '접근 차단됨';
+      $('sessionAlertText').textContent = '현재 팀이 운영자에 의해 차단되어 공동 저장이 중지되었습니다.';
+      alertBar.hidden = false;
+    } else if (session.isRevoked) {
+      $('authStatusTag').textContent = '승인코드 폐기됨';
+      $('authStatusTag').style.borderColor = 'var(--danger)';
+      $('authStatusTag').style.color = 'var(--danger)';
+      $('authExpiryText').textContent = '승인코드(' + session.approvalCode + ')가 폐기되었습니다.';
+      $('roleBadgeText').textContent = '역할: ' + (session.role === 'leader' ? '팀 리더' : '팀원');
+      $('btnOpenAuthModal').textContent = '재인증 필요';
+      $('sessionAlertText').textContent = '승인코드(' + session.approvalCode + ')가 폐기되었습니다. 운영자에게 새 코드를 발급받아 주세요.';
+      alertBar.hidden = false;
+    } else if (expired) {
+      $('authStatusTag').textContent = '승인 만료됨';
+      $('authStatusTag').style.borderColor = 'var(--danger)';
+      $('authStatusTag').style.color = 'var(--danger)';
+      $('authExpiryText').textContent = '승인코드(' + session.approvalCode + ') 사용기간이 만료되었습니다.';
+      $('roleBadgeText').textContent = '역할: ' + (session.role === 'leader' ? '팀 리더' : '팀원');
+      $('btnOpenAuthModal').textContent = '재인증 필요';
+      $('sessionAlertText').textContent = '승인코드(' + session.approvalCode + ') 유효기간이 만료되어 자동 차단되었습니다. 연장 또는 새 코드로 재인증해 주세요.';
+      alertBar.hidden = false;
+    } else {
+      var left = Math.max(0, daysLeft(session.expiresAt));
+      $('authStatusTag').textContent = '승인됨 · D-' + left;
+      $('authStatusTag').style.borderColor = 'var(--accent)';
+      $('authStatusTag').style.color = 'var(--accent-ink)';
+      $('authExpiryText').textContent = session.name + ' (' + session.school + ' · ' + session.phone + ') · 만료일 ' + formatDateKR(session.expiresAt);
+      $('roleBadgeText').textContent = '역할: ' + (session.role === 'leader' ? '팀 리더 (팀명 수정 가능)' : '팀원');
+      $('btnOpenAuthModal').textContent = session.name + (session.role === 'leader' ? ' · 리더' : ' · 팀원');
+      alertBar.hidden = true;
+    }
+  }
+
+  function setAuthMode(mode){
+    authMode = mode === 'join' ? 'join' : 'create';
+    $('tabAuthCreate').classList.toggle('is-active', authMode === 'create');
+    $('tabAuthJoin').classList.toggle('is-active', authMode === 'join');
+    $('authCodeField').hidden = authMode !== 'create';
+    $('authTeamNameField').hidden = authMode !== 'create';
+    $('authShareCodeField').hidden = authMode !== 'join';
+    $('btnSubmitAuth').textContent = authMode === 'create' ? '새 팀 만들고 시작' : '공유코드로 팀 합류';
+    $('authError').hidden = true;
+  }
+
+  $('tabAuthCreate').addEventListener('click', function(){ setAuthMode('create'); });
+  $('tabAuthJoin').addEventListener('click', function(){ setAuthMode('join'); });
+
+  function openAuthModal(opts){
+    opts = opts || {};
+    $('authName').value = session.name || '';
+    $('authPhone').value = session.phone || '';
+    $('authSchool').value = session.school || '';
+    $('authCode').value = opts.approvalCode !== undefined ? opts.approvalCode : (session.approvalCode || '');
+    $('authTeamName').value = session.teamName || draft.mvp.teamName || '';
+    $('authShareCode').value = opts.shareCode !== undefined ? opts.shareCode : (session.shareCode || '');
+    $('btnLogout').hidden = !session.loggedIn;
+    $('localDemoHint').hidden = !backend || backend.getMode() !== 'local';
+
+    var banner = $('authInviteBanner');
+    if (opts.bannerText) {
+      banner.textContent = opts.bannerText;
+      banner.classList.toggle('is-warn', Boolean(opts.bannerWarn));
+      banner.hidden = false;
+    } else {
+      banner.hidden = true;
+    }
+
+    setAuthMode(opts.mode || authMode);
+    $('authModalBackdrop').hidden = false;
+  }
+
+  $('btnOpenAuthModal').addEventListener('click', function(){ openAuthModal(); });
+  $('btnReauthFromAlert').addEventListener('click', function(){ openAuthModal(); });
+  $('btnCloseAuthModal').addEventListener('click', function(){ $('authModalBackdrop').hidden = true; });
+  $('authModalBackdrop').addEventListener('click', function(e){ if (e.target === $('authModalBackdrop')) $('authModalBackdrop').hidden = true; });
+
+  $('btnFillDemoCode').addEventListener('click', function(){
+    if (authMode === 'create') {
+      $('authCode').value = 'START-7D-DEMO';
+    } else {
+      $('authShareCode').value = 'TEAM-8K2P';
+    }
+    toast('로컬 데모 코드를 입력했습니다.');
+  });
+
+  $('btnLogout').addEventListener('click', function(){
+    if (unsubscribeTeam) { unsubscribeTeam(); unsubscribeTeam = null; }
+    session = blankSession();
+    lsRemove(K_SESSION);
+    lastSyncedAt = '';
+    $('authModalBackdrop').hidden = true;
+    refreshHeaderAuthTeam();
+    toast('로그아웃했습니다.');
+  });
+
+  $('btnSubmitAuth').addEventListener('click', async function(){
+    var name = cleanText($('authName').value);
+    var phone = cleanText($('authPhone').value);
+    var school = cleanText($('authSchool').value);
+    var err = $('authError');
+
+    if (!name || !phone || !school) {
+      err.textContent = '이름, 전화번호, 학교 3개 항목을 모두 입력해 주세요.';
+      err.hidden = false;
+      return;
+    }
+
+    var btn = $('btnSubmitAuth');
+    var prevText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '확인 중...';
+    err.hidden = true;
+
+    try {
+      var result;
+      if (authMode === 'create') {
+        var code = cleanText($('authCode').value);
+        if (!code) throw new Error('승인코드를 입력해 주세요.');
+        result = await backend.createTeamWithLeader({
+          approvalCode: code,
+          teamName: cleanText($('authTeamName').value),
+          name: name,
+          phone: phone,
+          school: school
+        });
+        applyBackendSessionPayload(result, false);
+        // 기존에 작성 중인 초안이 있다면 팀 DB로 초기 업로드
+        await backend.saveTeamProject(session.teamId, session.memberId, buildSharedPayload());
+        toast('팀 생성 완료! 공유코드(' + session.shareCode + ')를 팀원에게 공유하세요.');
+      } else {
+        var shareCode = cleanText($('authShareCode').value);
+        if (!shareCode) throw new Error('팀 공유코드를 입력해 주세요.');
+        result = await backend.joinTeamByShareCode({
+          shareCode: shareCode,
+          name: name,
+          phone: phone,
+          school: school
+        });
+        applyBackendSessionPayload(result, true);
+        toast('"' + session.teamName + '" 팀에 합류했습니다. (' + (session.role === 'leader' ? '팀 리더' : '팀원') + ')');
+      }
+      startTeamSubscription();
+      updateBrowserTeamUrl(session.shareCode);
+      setSyncLabel('팀 동기화 완료');
+      $('authModalBackdrop').hidden = true;
+    } catch (e) {
+      err.textContent = e.message || '인증에 실패했습니다.';
+      err.hidden = false;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = prevText;
+    }
+  });
+
+  function renderTeamModalState(){
+    var editable = canEditTeamName();
+    var active = isSessionActive();
+
+    $('modalShareCodeValue').textContent = session.shareCode || '로그인 후 발급';
+    $('modalTeamUrlValue').textContent = session.shareCode ? buildTeamUrl(session.shareCode) : '로그인 후 팀별 전용 URL이 생성됩니다.';
+    $('btnCopyShareCode').disabled = !session.shareCode;
+    $('btnCopyTeamUrl').disabled = !session.shareCode;
+
+    $('teamNameInput').value = session.teamName || draft.mvp.teamName || '';
+    $('teamNameInput').disabled = !editable;
+    $('btnSaveTeam').hidden = !editable;
+    $('teamNameRoleHint').textContent = editable
+      ? '(팀 리더 전용 · 수정 가능)'
+      : (session.loggedIn ? '(팀 리더만 수정할 수 있습니다)' : '(승인코드로 팀 리더 로그인 후 수정 가능)');
+
+    $('addMemberSection').hidden = !active;
+    $('btnAddMember').disabled = !active || session.members.length >= 5;
+
+    var wrap = $('teamMemberList'); wrap.textContent = '';
+    if (!session.loggedIn) {
+      var empty = el('div', 'empty-state', '로그인 · 승인코드에서 새 팀을 만들거나 팀 공유코드로 합류해 주세요.');
+      wrap.appendChild(empty);
+      return;
+    }
+
+    session.members.forEach(function(m){
+      var row = el('div', 'member-row');
+      var isMe = m.id === session.memberId;
+      row.appendChild(el('span', '', m.display_name + (isMe ? ' (나)' : '') + ' · ' + (m.phone || '-') + ' · ' + (m.school || '-')));
+      var right = el('div', '');
+      right.style.display = 'flex';
+      right.style.gap = '6px';
+      right.style.alignItems = 'center';
+      if (m.role === 'leader') {
+        right.appendChild(el('span', 'tag tag-region', '팀 리더'));
+      } else {
+        right.appendChild(el('span', 'tag', '팀원'));
+        if (editable) {
+          var del = el('button', 'btn btn-sm btn-ghost', '제외');
+          del.type = 'button';
+          del.addEventListener('click', async function(){
+            try {
+              await backend.removeTeamMember(session.teamId, m.id);
+              await refreshSessionFromBackend(false);
+              toast(m.display_name + '님을 팀에서 제외했습니다.');
+            } catch (e) {
+              toast(e.message || '팀원 제외 실패');
+            }
+          });
+          right.appendChild(del);
+        }
+      }
+      row.appendChild(right);
+      wrap.appendChild(row);
+    });
+  }
+
+  function openTeamModal(){
+    $('teamError').hidden = true;
+    renderTeamModalState();
+    $('teamModalBackdrop').hidden = false;
+    if (isSessionActive()) refreshSessionFromBackend(false);
+  }
+
+  $('btnOpenTeamModal').addEventListener('click', openTeamModal);
+  $('headerTeamBadge').addEventListener('click', function(){
+    if (!session.loggedIn) {
+      toast('승인코드로 팀 리더 로그인 후 상단 팀명을 수정할 수 있습니다.');
+      openAuthModal();
+      return;
+    }
+    if (!canEditTeamName()) {
+      toast('상단 팀명 배지는 팀 리더만 수정할 수 있습니다.');
+      return;
+    }
+    openTeamModal();
+    setTimeout(function(){ $('teamNameInput').focus(); }, 40);
+  });
+  $('btnCloseTeamModal').addEventListener('click', function(){ $('teamModalBackdrop').hidden = true; });
+  $('teamModalBackdrop').addEventListener('click', function(e){ if (e.target === $('teamModalBackdrop')) $('teamModalBackdrop').hidden = true; });
+
+  $('btnAddMember').addEventListener('click', async function(){
+    var nm = cleanText($('newMemberName').value);
+    var ph = cleanText($('newMemberPhone').value);
+    var sc = cleanText($('newMemberSchool').value);
+    var err = $('teamError');
+    if (!isSessionActive()) {
+      err.textContent = '유효한 승인코드로 로그인된 상태에서만 팀원을 추가할 수 있습니다.';
+      err.hidden = false;
+      return;
+    }
+    if (session.members.length >= 5) {
+      err.textContent = '팀원은 리더 포함 최대 5명까지만 등록할 수 있습니다.';
+      err.hidden = false;
+      return;
+    }
+    if (!nm || !ph || !sc) {
+      err.textContent = '이름, 전화번호, 학교 3개 항목을 모두 입력해 주세요.';
+      err.hidden = false;
+      return;
+    }
+    err.hidden = true;
+    try {
+      await backend.addTeamMember(session.teamId, { name: nm, phone: ph, school: sc });
+      $('newMemberName').value = '';
+      $('newMemberPhone').value = '';
+      $('newMemberSchool').value = '';
+      await refreshSessionFromBackend(false);
+      toast(nm + '님을 팀에 추가했습니다. (' + session.members.length + '/5)');
+    } catch (e) {
+      err.textContent = e.message || '팀원 추가에 실패했습니다.';
+      err.hidden = false;
+    }
+  });
+
+  $('btnSaveTeam').addEventListener('click', async function(){
+    var err = $('teamError');
+    if (!canEditTeamName()) {
+      err.textContent = '팀 리더만 팀명을 수정할 수 있습니다.';
+      err.hidden = false;
+      return;
+    }
+    var tName = cleanText($('teamNameInput').value);
+    if (!tName) {
+      err.textContent = '팀명을 입력해 주세요.';
+      err.hidden = false;
+      return;
+    }
+    err.hidden = true;
+    try {
+      await backend.updateTeamName(session.teamId, session.memberId, tName);
+      session.teamName = tName;
+      saveSession();
+      draft.mvp.teamName = tName;
+      $('mTeamName').value = tName;
+      saveDraft();
+      refreshKit();
+      refreshSlidePrompt();
+      refreshHeaderAuthTeam();
+      $('teamModalBackdrop').hidden = true;
+      toast('상단 팀명 배지를 "' + tName + '"으로 변경했습니다.');
+    } catch (e) {
+      err.textContent = e.message || '팀명 수정에 실패했습니다.';
+      err.hidden = false;
+    }
+  });
+
+  $('btnCopyShareCode').addEventListener('click', function(){
+    if (!session.shareCode) {
+      toast('로그인 후 발급된 팀 공유코드가 없습니다.');
+      return;
+    }
+    copyPlainText(session.shareCode, '팀 공유코드(' + session.shareCode + ')를 복사했습니다.');
+  });
+
+  function copyCurrentTeamUrl(){
+    if (!session.shareCode) {
+      toast('로그인 후 발급된 팀별 URL이 없습니다.');
+      return;
+    }
+    copyPlainText(buildTeamUrl(session.shareCode), '팀별 전용 URL을 복사했습니다. 팀원에게 바로 공유하세요!');
+  }
+  $('btnCopyTeamUrl').addEventListener('click', copyCurrentTeamUrl);
+  $('btnCopyTeamUrlBar').addEventListener('click', copyCurrentTeamUrl);
+
+  async function handleIncomingUrlParams(){
+    if (!window.location || !window.URLSearchParams) return;
+    var params = new URLSearchParams(window.location.search);
+    var teamParam = cleanText(params.get('team')).toUpperCase();
+    var codeParam = cleanText(params.get('code')).toUpperCase();
+    var registerParam = cleanText(params.get('register'));
+
+    if (teamParam) {
+      // 이미 해당 팀으로 로그인된 상태면 바로 작업 이어가기
+      if (isSessionActive() && cleanText(session.shareCode).toUpperCase() === teamParam) {
+        return;
+      }
+      var bannerText = '팀 공유코드(' + teamParam + ') 초대 링크로 접속했습니다. 이름 · 전화번호 · 학교를 입력해 합류하세요.';
+      var bannerWarn = false;
+      try {
+        var preview = await backend.getTeamPublicPreview(teamParam);
+        if (!preview || !preview.found) {
+          bannerText = '요청한 팀 공유코드(' + teamParam + ')를 찾을 수 없습니다. 운영자나 팀 리더에게 링크를 확인해 주세요.';
+          bannerWarn = true;
+        } else if (preview.is_blocked) {
+          bannerText = '[' + preview.team_name + '] 현재 접근이 차단된 팀입니다. 운영자에게 문의해 주세요.';
+          bannerWarn = true;
+        } else if (preview.code_status !== 'active') {
+          bannerText = '[' + preview.team_name + '] 이 팀의 승인코드가 만료되었거나 폐기되었습니다.';
+          bannerWarn = true;
+        } else {
+          var schoolInfo = (preview.schools && preview.schools.length) ? (' · ' + preview.schools.join(', ')) : '';
+          var capNote = preview.member_count >= preview.max_members
+            ? ' (정원 5/5명 마감 — 기존 팀원만 재접속 가능)'
+            : ' (' + preview.member_count + '/' + preview.max_members + '명)';
+          bannerText = '[' + preview.team_name + '] 팀 전용 URL' + capNote + schoolInfo + ' — 이름 · 전화번호 · 학교를 입력해 합류하세요.';
+          bannerWarn = preview.member_count >= preview.max_members;
+        }
+      } catch (e) {}
+
+      openAuthModal({
+        mode: 'join',
+        shareCode: teamParam,
+        bannerText: bannerText,
+        bannerWarn: bannerWarn
+      });
+      return;
+    }
+
+    if (codeParam) {
+      if (isSessionActive() && cleanText(session.approvalCode).toUpperCase() === codeParam) {
+        return;
+      }
+      openAuthModal({
+        mode: 'create',
+        approvalCode: codeParam,
+        bannerText: '참가자 등록 URL로 접속했습니다. 승인코드(' + codeParam + ')가 자동 입력되었습니다. 이름 · 전화번호 · 학교와 팀명을 입력해 시작하세요.'
+      });
+      return;
+    }
+
+    if (registerParam === '1' && !isSessionActive()) {
+      openAuthModal({
+        mode: 'create',
+        bannerText: '참가자 등록 화면입니다. 승인코드로 새 팀을 만들거나, 팀 리더에게 받은 공유코드로 합류하세요.'
+      });
+    }
+  }
+
+  $('btnSyncNow').addEventListener('click', async function(){
+    setSyncLabel('동기화 중...');
+    await refreshSessionFromBackend(true);
+    toast('팀 최신 데이터를 불러왔습니다.');
+  });
+
+  // Step 2 팀명 입력 시 팀 리더만 상단 배지와 팀 DB에 동기화
+  $('mTeamName').addEventListener('input', function(){
+    if (canEditTeamName()) {
+      syncLeaderTeamNameFromMvp(this.value);
+    }
+  });
+
+  // 초기화: 백엔드 연결 → 세션 검증 & 실시간 구독 시작
+  async function boot(){
+    if (backend) await backend.init();
+    refreshHeaderAuthTeam();
+    buildRegionChips();
+    renderProblems();
+    syncAllInputs();
+    goToStep(activeStep);
+
+    if (session.loggedIn && session.teamId && session.memberId) {
+      await refreshSessionFromBackend(true);
+      startTeamSubscription();
+    }
+    await handleIncomingUrlParams();
+    // 20초마다 승인코드 만료/폐기 및 팀 변경사항 자동 확인
+    setInterval(function(){
+      if (session.loggedIn) refreshSessionFromBackend(false);
+    }, 20000);
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

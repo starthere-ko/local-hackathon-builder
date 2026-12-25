@@ -1,0 +1,6 @@
+.env
+.env.local
+.wrangler/
+node_modules/
+.DS_Store
+Thumbs.db
