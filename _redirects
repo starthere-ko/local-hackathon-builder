@@ -1,4 +1,5 @@
 /admin /admin.html 301
+/demo /demo.html 301
 /register /?register=1 302
 /join/* /?code=:splat 302
 /team/* /?team=:splat 302

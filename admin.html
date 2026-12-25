@@ -390,7 +390,9 @@
         <button type="button" class="tab" data-tab="sql">Supabase SQL</button>
       </nav>
       <button type="button" class="btn btn-sm" id="btnRefresh">새로고침</button>
-      <a class="btn btn-sm btn-ghost" href="./index.html">참가자 화면 ↗</a>
+      <button type="button" class="btn btn-sm btn-warn" id="btnResetDemo" hidden>데모 초기화</button>
+      <a class="btn btn-sm btn-ghost" id="linkDemoHub" href="./demo.html">데모 체험 ↗</a>
+      <a class="btn btn-sm btn-ghost" id="linkParticipant" href="./index.html">참가자 화면 ↗</a>
     </div>
   </div>
 </header>
@@ -633,10 +635,14 @@
   }
   function buildRegisterUrl(approvalCode){
     var base = getBaseAppUrl();
-    return approvalCode ? (base + '?code=' + encodeURIComponent(approvalCode)) : (base + '?register=1');
+    var demoPrefix = backend.isDemoMode() ? 'demo=1&' : '';
+    return approvalCode
+      ? (base + '?' + demoPrefix + 'code=' + encodeURIComponent(approvalCode))
+      : (base + '?' + demoPrefix + 'register=1');
   }
   function buildTeamUrl(shareCode){
-    return getBaseAppUrl() + '?team=' + encodeURIComponent(shareCode);
+    var demoPrefix = backend.isDemoMode() ? 'demo=1&' : '';
+    return getBaseAppUrl() + '?' + demoPrefix + 'team=' + encodeURIComponent(shareCode);
   }
   function getTeamSchools(t){
     var list = [];
@@ -655,8 +661,20 @@
   function updateModeBadge(){
     var mode = backend.getMode();
     var badge = $('modeBadge');
-    badge.textContent = mode === 'supabase' ? 'Supabase Free Tier 연동됨' : '로컬 데모 모드 (config.js 미설정)';
-    badge.className = 'tag ' + (mode === 'supabase' ? 'tag-ok' : 'tag-warn');
+    if (mode === 'demo') {
+      badge.textContent = '데모 체험 모드 (실제 DB 미영향)';
+      badge.className = 'tag tag-warn';
+      $('btnResetDemo').hidden = false;
+      $('linkDemoHub').textContent = '데모 허브';
+      $('linkParticipant').href = './index.html?demo=1&role=leader';
+      $('linkParticipant').textContent = '참가자 데모 ↗';
+    } else if (mode === 'supabase') {
+      badge.textContent = 'Supabase Free Tier 연동됨';
+      badge.className = 'tag tag-ok';
+    } else {
+      badge.textContent = '로컬 데모 모드 (config.js 미설정)';
+      badge.className = 'tag tag-warn';
+    }
   }
 
   function updateKpis(){
@@ -1160,6 +1178,11 @@
   $('btnRefresh').addEventListener('click', async function(){
     await loadAll();
     toast('최신 데이터를 새로고침했습니다.');
+  });
+  $('btnResetDemo').addEventListener('click', async function(){
+    backend.resetDemoData();
+    await loadAll();
+    toast('데모 샘플 데이터(4개 학교 · 3개 팀 · 승인코드 4종)를 초기화했습니다.');
   });
 
   Array.prototype.slice.call(document.querySelectorAll('.tab')).forEach(function(b){

@@ -890,6 +890,9 @@
         <span id="teamCodeText">공유코드: 미발급</span>
         <button type="button" class="btn btn-sm btn-copy" id="btnCopyTeamUrlBar" hidden style="min-height:26px; padding:0 8px; font-size:11.5px;">팀별 URL 복사</button>
         <button type="button" class="btn btn-sm btn-ghost" id="btnSyncNow" hidden style="min-height:26px; padding:0 8px; font-size:11.5px;">동기화</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btnDemoSwitchRole" hidden style="min-height:26px; padding:0 8px; font-size:11.5px;">리더↔팀원 전환</button>
+        <a class="btn btn-sm btn-ghost" id="linkDemoAdmin" href="./admin.html?demo=1" hidden style="min-height:26px; padding:0 8px; font-size:11.5px;">어드민 데모 ↗</a>
+        <a class="btn btn-sm btn-ghost" id="linkDemoHub" href="./demo.html" hidden style="min-height:26px; padding:0 8px; font-size:11.5px;">데모 허브</a>
       </div>
     </div>
   </div>
@@ -1375,7 +1378,10 @@
 (function(){
   'use strict';
 
-  var PREFIX = 'lhb:v5:';
+  var IS_DEMO = (function(){
+    try { return new URLSearchParams(window.location.search).get('demo') === '1'; } catch (e) { return false; }
+  })();
+  var PREFIX = IS_DEMO ? 'lhb:demo:v5:' : 'lhb:v5:';
   var K_DRAFT = PREFIX + 'draft';
   var K_STEP = PREFIX + 'step';
   var TOOLS = ['general', 'aistudio', 'replit', 'lovable', 'v0'];
@@ -2430,14 +2436,16 @@
   function buildTeamUrl(shareCode){
     var code = cleanText(shareCode).toUpperCase();
     if (!code) return '';
-    return getBaseAppUrl() + '?team=' + encodeURIComponent(code);
+    return getBaseAppUrl() + (IS_DEMO ? '?demo=1&team=' : '?team=') + encodeURIComponent(code);
   }
 
   function updateBrowserTeamUrl(shareCode){
     if (!window.history || typeof window.history.replaceState !== 'function') return;
     if (!window.location || !/^https?:$/i.test(window.location.protocol)) return;
     var code = cleanText(shareCode).toUpperCase();
-    var target = code ? ('?team=' + encodeURIComponent(code)) : window.location.pathname;
+    var target = code
+      ? ((IS_DEMO ? '?demo=1&team=' : '?team=') + encodeURIComponent(code))
+      : (IS_DEMO ? '?demo=1' : window.location.pathname);
     try { window.history.replaceState(null, '', target); } catch (e) {}
   }
 
@@ -2607,9 +2615,23 @@
 
   function refreshHeaderAuthTeam(){
     var mode = backend ? backend.getMode() : 'local';
-    $('backendModeTag').textContent = mode === 'supabase' ? 'Supabase 연동' : '로컬 데모';
-    $('backendModeTag').style.borderColor = mode === 'supabase' ? '#067647' : 'var(--line-strong)';
-    $('backendModeTag').style.color = mode === 'supabase' ? '#067647' : 'var(--muted)';
+    if (mode === 'demo' || IS_DEMO) {
+      $('backendModeTag').textContent = '데모 체험 모드 (실제 DB 미영향)';
+      $('backendModeTag').style.borderColor = '#B54708';
+      $('backendModeTag').style.color = '#B54708';
+      $('backendModeTag').style.background = '#FFFAEB';
+      $('btnDemoSwitchRole').hidden = false;
+      $('linkDemoAdmin').hidden = false;
+      $('linkDemoHub').hidden = false;
+    } else if (mode === 'supabase') {
+      $('backendModeTag').textContent = 'Supabase 연동';
+      $('backendModeTag').style.borderColor = '#067647';
+      $('backendModeTag').style.color = '#067647';
+    } else {
+      $('backendModeTag').textContent = '로컬 데모';
+      $('backendModeTag').style.borderColor = 'var(--line-strong)';
+      $('backendModeTag').style.color = 'var(--muted)';
+    }
 
     var tName = cleanText(session.teamName) || cleanText(draft.mvp.teamName) || '팀명 미지정';
     $('headerTeamName').textContent = tName;
@@ -2718,7 +2740,7 @@
     $('authTeamName').value = session.teamName || draft.mvp.teamName || '';
     $('authShareCode').value = opts.shareCode !== undefined ? opts.shareCode : (session.shareCode || '');
     $('btnLogout').hidden = !session.loggedIn;
-    $('localDemoHint').hidden = !backend || backend.getMode() !== 'local';
+    $('localDemoHint').hidden = !backend || backend.getMode() === 'supabase';
 
     var banner = $('authInviteBanner');
     if (opts.bannerText) {
@@ -2982,12 +3004,45 @@
   $('btnCopyTeamUrl').addEventListener('click', copyCurrentTeamUrl);
   $('btnCopyTeamUrlBar').addEventListener('click', copyCurrentTeamUrl);
 
+  async function loginDemoPreset(roleWanted, teamShareWanted){
+    if (!IS_DEMO || !backend) return;
+    var share = cleanText(teamShareWanted).toUpperCase() || 'TEAM-8K2P';
+    var all = await backend.adminListAll();
+    var team = (all.teams || []).find(function(t){ return t.share_code.toUpperCase() === share; }) || (all.teams || [])[0];
+    if (!team || !team.members || !team.members.length) return;
+    var targetMember = roleWanted === 'member'
+      ? (team.members.find(function(m){ return m.role !== 'leader'; }) || team.members[0])
+      : (team.members.find(function(m){ return m.role === 'leader'; }) || team.members[0]);
+    var result = await backend.joinTeamByShareCode({
+      shareCode: team.share_code,
+      name: targetMember.display_name,
+      phone: targetMember.phone,
+      school: targetMember.school
+    });
+    applyBackendSessionPayload(result, true);
+    startTeamSubscription();
+    updateBrowserTeamUrl(session.shareCode);
+    setSyncLabel('데모 동기화됨');
+    toast('데모 체험: [' + session.teamName + '] ' + session.name + ' (' + (session.role === 'leader' ? '팀 리더 · 팀명 수정 가능' : '팀원 · 팀명 읽기 전용') + ')');
+  }
+
+  $('btnDemoSwitchRole').addEventListener('click', async function(){
+    var nextRole = session.role === 'leader' ? 'member' : 'leader';
+    await loginDemoPreset(nextRole, session.shareCode || 'TEAM-8K2P');
+  });
+
   async function handleIncomingUrlParams(){
     if (!window.location || !window.URLSearchParams) return;
     var params = new URLSearchParams(window.location.search);
     var teamParam = cleanText(params.get('team')).toUpperCase();
     var codeParam = cleanText(params.get('code')).toUpperCase();
     var registerParam = cleanText(params.get('register'));
+    var roleParam = cleanText(params.get('role')).toLowerCase();
+
+    if (IS_DEMO && (roleParam === 'leader' || roleParam === 'member')) {
+      await loginDemoPreset(roleParam, teamParam || 'TEAM-8K2P');
+      return;
+    }
 
     if (teamParam) {
       // 이미 해당 팀으로 로그인된 상태면 바로 작업 이어가기

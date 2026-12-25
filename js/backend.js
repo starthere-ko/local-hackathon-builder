@@ -6,16 +6,31 @@
 (function (global) {
   'use strict';
 
-  var LS_CODES = 'lhb_shared_codes_v1';
-  var LS_TEAMS = 'lhb_shared_teams_v1';
+  var LS_CODES_BASE = 'lhb_shared_codes_v1';
+  var LS_TEAMS_BASE = 'lhb_shared_teams_v1';
+  var LS_CODES_DEMO = 'lhb_demo_codes_v1';
+  var LS_TEAMS_DEMO = 'lhb_demo_teams_v1';
   var memFallback = {};
+
+  function isDemoModeRequested() {
+    try {
+      if (!global.location || !global.URLSearchParams) return false;
+      return new global.URLSearchParams(global.location.search).get('demo') === '1';
+    } catch (e) {
+      return false;
+    }
+  }
 
   var state = {
     initialized: false,
-    mode: 'local', // 'supabase' | 'local'
+    demo: isDemoModeRequested(),
+    mode: 'local', // 'supabase' | 'demo' | 'local'
     client: null,
     config: { SUPABASE_URL: '', SUPABASE_ANON_KEY: '' }
   };
+
+  function codesKey() { return state.demo ? LS_CODES_DEMO : LS_CODES_BASE; }
+  function teamsKey() { return state.demo ? LS_TEAMS_DEMO : LS_TEAMS_BASE; }
 
   function clean(v) {
     return String(v === undefined || v === null ? '' : v).trim();
@@ -62,95 +77,226 @@
     });
   }
 
-  function seedLocalDataIfNeeded() {
-    if (!lsGet(LS_CODES)) {
-      var now = Date.now();
-      var defaultCodes = [
-        {
-          id: uuidLike('code'),
-          code: 'START-7D-DEMO',
-          memo: '2026 로컬 해커톤 기본 승인코드 (7일)',
-          expires_at: new Date(now + 7 * 86400000).toISOString(),
-          is_revoked: false,
-          created_at: new Date(now).toISOString()
-        },
-        {
-          id: uuidLike('code'),
-          code: 'START-30D-EDU1',
-          memo: '대학 정규 창업교육 (30일)',
-          expires_at: new Date(now + 30 * 86400000).toISOString(),
-          is_revoked: false,
-          created_at: new Date(now - 3600000).toISOString()
-        },
-        {
-          id: uuidLike('code'),
-          code: 'START-1D-OLD9',
-          memo: '만료 테스트용 코드',
-          expires_at: new Date(now - 86400000).toISOString(),
-          is_revoked: false,
-          created_at: new Date(now - 2 * 86400000).toISOString()
-        }
-      ];
-      lsSet(LS_CODES, JSON.stringify(defaultCodes));
-    }
+  function buildSeedCodes() {
+    var now = Date.now();
+    return [
+      {
+        id: 'demo-code-1',
+        code: 'START-7D-DEMO',
+        memo: '2026 충남·대전 연합 로컬 해커톤 (7일)',
+        expires_at: new Date(now + 7 * 86400000).toISOString(),
+        is_revoked: false,
+        created_at: new Date(now).toISOString()
+      },
+      {
+        id: 'demo-code-2',
+        code: 'KYU-30D-LOCAL',
+        memo: '건양대학교 창업실전 트랙 (30일)',
+        expires_at: new Date(now + 30 * 86400000).toISOString(),
+        is_revoked: false,
+        created_at: new Date(now - 3600000).toISOString()
+      },
+      {
+        id: 'demo-code-3',
+        code: 'START-1D-EXPIRED',
+        memo: '만료 자동 차단 체험용 코드',
+        expires_at: new Date(now - 86400000).toISOString(),
+        is_revoked: false,
+        created_at: new Date(now - 2 * 86400000).toISOString()
+      },
+      {
+        id: 'demo-code-4',
+        code: 'START-7D-REVOKED',
+        memo: '폐기 차단 체험용 코드',
+        expires_at: new Date(now + 14 * 86400000).toISOString(),
+        is_revoked: true,
+        created_at: new Date(now - 7200000).toISOString()
+      }
+    ];
+  }
 
-    if (!lsGet(LS_TEAMS)) {
-      var nowIso = new Date().toISOString();
-      var m1Id = uuidLike('mem');
-      var m4Id = uuidLike('mem');
-      var defaultTeams = [
-        {
-          id: uuidLike('team'),
-          name: '궁동레이더',
-          share_code: 'TEAM-8K2P',
-          approval_code: 'START-7D-DEMO',
-          leader_member_id: m1Id,
-          is_blocked: false,
-          project_data: {},
-          created_at: nowIso,
-          updated_at: nowIso,
-          members: [
-            { id: m1Id, display_name: '김민수', phone: '010-1234-5678', school: '충남대학교', role: 'leader', joined_at: nowIso },
-            { id: uuidLike('mem'), display_name: '이서연', phone: '010-2345-6789', school: '충남대학교', role: 'member', joined_at: nowIso },
-            { id: uuidLike('mem'), display_name: '박지훈', phone: '010-3456-7890', school: 'KAIST', role: 'member', joined_at: nowIso }
-          ]
+  function buildSeedTeams() {
+    var nowIso = new Date().toISOString();
+    return [
+      {
+        id: 'demo-team-1',
+        name: '궁동레이더',
+        share_code: 'TEAM-8K2P',
+        approval_code: 'START-7D-DEMO',
+        leader_member_id: 'demo-mem-1',
+        is_blocked: false,
+        project_data: {
+          problem: {
+            id: 'scout-1',
+            source: 'live',
+            title: '눈오는날에 자전거를 타면 위험하다.',
+            region: '대전광역시 유성구 궁동·어은동',
+            body: '눈 오는 날 어은동·궁동 일대에서 자전거 이용 시 미끄럼 사고 위험이 높다. 안전한 우회 경로 안내나 결빙 주의 구간 공유가 부족한 상황이다.',
+            tags: '#어은동 #궁동 #자전거 #겨울안전',
+            url: 'https://scoutedu.kr/localHeroes/map',
+            author: '김세훈',
+            date: '2026.10.26'
+          },
+          startcheck: {
+            memos: {
+              real: '눈 오는 날 궁동·어은동 언덕과 이면도로에서 자전거 미끄럼 사고 위험이 반복됨',
+              target: '궁동·어은동 거주 대학생 및 공용자전거(타슈) 통학 이용자',
+              access: '충남대·KAIST 인근 자전거 거치대와 교내 커뮤니티에서 즉시 인터뷰 가능',
+              scope: '결빙 주의 구간 원클릭 제보 + 안전 우회 경로 보기',
+              sustain: '대학 학생회·지자체 겨울철 안전 캠페인 연동 및 제설 우선 구역 데이터 제공'
+            },
+            hypothesis: '결빙 위험 구간을 지도에서 미리 보고 우회하면 눈 오는 날 자전거 이용자의 미끄럼 불안이 줄어들 것이다.',
+            question: '최근 눈 온 날 자전거를 타다가 위험하다고 느낀 구간이 어디였고, 그때 어떻게 대처하셨나요?'
+          },
+          mvp: {
+            teamName: '궁동레이더',
+            solTitle: '눈 오는 날 자전거 안전 우회 지도',
+            target: '궁동·어은동 거주 대학생 및 공용자전거(타슈) 통학 이용자',
+            approach: '이용자가 미끄러운 결빙 구간을 핀으로 제보하면 다른 이용자가 안전한 우회 경로를 바로 확인한다.',
+            f1: '결빙 주의 구간 원클릭 제보',
+            f2: '안전 우회 경로·위험 구간 필터 보기',
+            f3: '제설 완료 체크 및 한 줄 후기',
+            model: '지자체 안전 캠페인 제휴 및 대학 커뮤니티 홍보',
+            tool: 'aistudio'
+          },
+          slide: { designId: 'editorial', refUrl: '', contentStyle: 'text' }
         },
-        {
-          id: uuidLike('team'),
-          name: '딸기시계',
-          share_code: 'TEAM-3M9R',
-          approval_code: 'START-30D-EDU1',
-          leader_member_id: m4Id,
-          is_blocked: false,
-          project_data: {},
-          created_at: nowIso,
-          updated_at: nowIso,
-          members: [
-            { id: m4Id, display_name: '최유진', phone: '010-4567-8901', school: '건양대학교', role: 'leader', joined_at: nowIso },
-            { id: uuidLike('mem'), display_name: '정우성', phone: '010-5678-9012', school: '건양대학교', role: 'member', joined_at: nowIso }
-          ]
-        }
-      ];
-      lsSet(LS_TEAMS, JSON.stringify(defaultTeams));
+        created_at: nowIso,
+        updated_at: nowIso,
+        members: [
+          { id: 'demo-mem-1', display_name: '김민수', phone: '010-1234-5678', school: '충남대학교', role: 'leader', joined_at: nowIso },
+          { id: 'demo-mem-2', display_name: '이서연', phone: '010-2345-6789', school: '충남대학교', role: 'member', joined_at: nowIso },
+          { id: 'demo-mem-3', display_name: '박지훈', phone: '010-3456-7890', school: 'KAIST', role: 'member', joined_at: nowIso }
+        ]
+      },
+      {
+        id: 'demo-team-2',
+        name: '딸기시계',
+        share_code: 'TEAM-3M9R',
+        approval_code: 'KYU-30D-LOCAL',
+        leader_member_id: 'demo-mem-4',
+        is_blocked: false,
+        project_data: {
+          problem: {
+            id: 'sample-1',
+            source: 'sample',
+            title: '끝물 딸기 수확 일손 부족과 청년 놀거리 부족',
+            region: '충청남도 논산시',
+            body: '논산은 청년이 즐길 거리가 부족하고, 딸기 농가는 끝물 딸기를 싸게 넘기면서도 수확에 계속 일손을 들여야 한다.',
+            tags: '#논산 #딸기 #농촌일손 #청년',
+            url: 'https://scoutedu.kr/localHeroes/map',
+            author: '대표 사례',
+            date: '사례'
+          },
+          startcheck: {
+            memos: {
+              real: '끝물 딸기는 단가가 낮아도 수확 일손이 필요하고, 지역 청년은 즐길 거리가 부족함',
+              target: '주말에 논산을 찾는 2030 청년과 일손이 부족한 딸기 농가',
+              access: '논산 딸기 농가 2~3곳과 대학 청년 커뮤니티에서 바로 확인 가능',
+              scope: '주말 수확 체험 예약 + 농가별 남은 일손 현황 보기',
+              sustain: '농가 홍보·체험 프로그램 수수료(청년은 무료 예약)'
+            },
+            hypothesis: '수확을 주말 체험으로 바꾸면 농가 일손과 청년 놀거리 문제가 동시에 풀릴 것이다.',
+            question: '주말에 농촌 체험을 예약한다면 시간·가격·혜택 중 무엇이 가장 중요하신가요?'
+          },
+          mvp: {
+            teamName: '딸기시계',
+            solTitle: '끝물 딸기 주말 수확 체험 예약',
+            target: '주말에 논산을 찾는 2030 청년과 일손이 부족한 딸기 농가',
+            approach: '청년이 주말 체험을 예약하면 농가의 남은 일손 수요와 자동으로 연결한다.',
+            f1: '주말 수확 체험 날짜·인원 예약',
+            f2: '농가별 남은 일손 현황 보기',
+            f3: '수확 인증샷 및 후기 공유',
+            model: '농가 홍보·체험 프로그램 수수료(청년 무료)',
+            tool: 'lovable'
+          },
+          slide: { designId: 'local-warm', refUrl: '', contentStyle: 'image' }
+        },
+        created_at: nowIso,
+        updated_at: nowIso,
+        members: [
+          { id: 'demo-mem-4', display_name: '최유진', phone: '010-4567-8901', school: '건양대학교', role: 'leader', joined_at: nowIso },
+          { id: 'demo-mem-5', display_name: '정우성', phone: '010-5678-9012', school: '건양대학교', role: 'member', joined_at: nowIso }
+        ]
+      },
+      {
+        id: 'demo-team-3',
+        name: '배터리링크',
+        share_code: 'TEAM-5N7Q',
+        approval_code: 'START-7D-DEMO',
+        leader_member_id: 'demo-mem-6',
+        is_blocked: false,
+        project_data: {
+          problem: {
+            id: 'scout-7',
+            source: 'live',
+            title: '대학가 외부 활동 중 스마트폰 배터리 부족 시 즉시 충전할 곳을 찾기 어렵다.',
+            region: '대전광역시 유성구 궁동·어은동',
+            body: '궁동·어은동 대학가에서 학생들이 외부 활동 중 배터리가 부족해졌을 때 필요한 순간에 간편히 충전할 거점 파악이 어렵다.',
+            tags: '#궁동 #어은동 #충전 #대학생활',
+            url: 'https://scoutedu.kr/localHeroes/map',
+            author: '하재민',
+            date: '2026.10.19'
+          },
+          mvp: {
+            teamName: '배터리링크',
+            solTitle: '대학가 1분 무료 충전·콘센트 지도',
+            target: '궁동·어은동에서 장시간 머무는 대학생 및 방문객',
+            approach: '현재 위치 기준 콘센트·보조배터리 대여 가능 카페와 학생회관을 실시간 표시한다.',
+            f1: '내 주변 충전 가능 거점 필터',
+            f2: '콘센트 좌석 혼잡도 제보',
+            f3: '제휴 카페 음료 할인 쿠폰',
+            model: '제휴 카페 노출·방문 유도 쿠폰 연동',
+            tool: 'general'
+          },
+          slide: { designId: 'card-grid', refUrl: '', contentStyle: 'text' }
+        },
+        created_at: nowIso,
+        updated_at: nowIso,
+        members: [
+          { id: 'demo-mem-6', display_name: '강도윤', phone: '010-6789-0123', school: '한밭대학교', role: 'leader', joined_at: nowIso },
+          { id: 'demo-mem-7', display_name: '윤하은', phone: '010-7890-1234', school: '한밭대학교', role: 'member', joined_at: nowIso },
+          { id: 'demo-mem-8', display_name: '서준호', phone: '010-8901-2345', school: '충남대학교', role: 'member', joined_at: nowIso },
+          { id: 'demo-mem-9', display_name: '임지아', phone: '010-9012-3456', school: 'KAIST', role: 'member', joined_at: nowIso },
+          { id: 'demo-mem-10', display_name: '한승우', phone: '010-9123-4567', school: '한밭대학교', role: 'member', joined_at: nowIso }
+        ]
+      }
+    ];
+  }
+
+  function seedLocalDataIfNeeded(force) {
+    if (force || !lsGet(codesKey())) {
+      lsSet(codesKey(), JSON.stringify(buildSeedCodes()));
     }
+    if (force || !lsGet(teamsKey())) {
+      lsSet(teamsKey(), JSON.stringify(buildSeedTeams()));
+    }
+  }
+
+  function resetDemoData() {
+    var prev = state.demo;
+    state.demo = true;
+    seedLocalDataIfNeeded(true);
+    state.demo = prev;
+    return true;
   }
 
   function readLocalCodes() {
-    seedLocalDataIfNeeded();
-    try { return JSON.parse(lsGet(LS_CODES) || '[]'); } catch (e) { return []; }
+    seedLocalDataIfNeeded(false);
+    try { return JSON.parse(lsGet(codesKey()) || '[]'); } catch (e) { return []; }
   }
 
   function writeLocalCodes(list) {
-    lsSet(LS_CODES, JSON.stringify(list));
+    lsSet(codesKey(), JSON.stringify(list));
   }
 
   function readLocalTeams() {
-    seedLocalDataIfNeeded();
-    try { return JSON.parse(lsGet(LS_TEAMS) || '[]'); } catch (e) { return []; }
+    seedLocalDataIfNeeded(false);
+    try { return JSON.parse(lsGet(teamsKey()) || '[]'); } catch (e) { return []; }
   }
 
   function writeLocalTeams(list) {
-    lsSet(LS_TEAMS, JSON.stringify(list));
+    lsSet(teamsKey(), JSON.stringify(list));
   }
 
   async function loadRuntimeConfig() {
@@ -179,7 +325,17 @@
   }
 
   async function init() {
-    if (state.initialized) return { mode: state.mode, config: state.config };
+    if (state.initialized) return { mode: state.mode, demo: state.demo, config: state.config };
+    state.demo = isDemoModeRequested();
+
+    if (state.demo) {
+      state.client = null;
+      state.mode = 'demo';
+      seedLocalDataIfNeeded(false);
+      state.initialized = true;
+      return { mode: state.mode, demo: true, config: state.config };
+    }
+
     var cfg = await loadRuntimeConfig();
     state.config = cfg;
 
@@ -191,11 +347,11 @@
     } else {
       state.client = null;
       state.mode = 'local';
-      seedLocalDataIfNeeded();
+      seedLocalDataIfNeeded(false);
     }
 
     state.initialized = true;
-    return { mode: state.mode, config: state.config };
+    return { mode: state.mode, demo: false, config: state.config };
   }
 
   function errMsg(err, fallback) {
@@ -588,7 +744,7 @@
     }
 
     var handler = function (e) {
-      if (e.key === LS_TEAMS || e.key === LS_CODES) onChange();
+      if (e.key === teamsKey() || e.key === codesKey()) onChange();
     };
     global.addEventListener('storage', handler);
     return function () {
@@ -819,6 +975,8 @@
   global.HackathonBackend = {
     init: init,
     getMode: function () { return state.mode; },
+    isDemoMode: function () { return Boolean(state.demo); },
+    resetDemoData: resetDemoData,
     codeStatus: codeStatus,
     // Participant
     createTeamWithLeader: createTeamWithLeader,
