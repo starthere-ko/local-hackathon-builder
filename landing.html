@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FAFAF8">
+<title>Starthere × StartCheck · 로컬 해커톤 빌더 전체 URL 포털</title>
+<style>
+  :root{
+    --paper:#FAFAF8;
+    --surface:#FFFFFF;
+    --surface-soft:#F4F5F2;
+    --ink:#11151C;
+    --ink-2:#39414D;
+    --muted:#5C6470;
+    --line:#DADDD7;
+    --line-strong:#B9BEB7;
+    --accent:#1D4ED8;
+    --accent-ink:#163EB0;
+    --accent-soft:#EEF2FF;
+    --ok:#067647;
+    --ok-soft:#ECFDF3;
+    --warn:#B54708;
+    --warn-soft:#FFFAEB;
+    --danger:#B42318;
+    --danger-soft:#FDECEA;
+    --sans:'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  *, *::before, *::after{box-sizing:border-box;}
+  [hidden]{display:none !important;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:14.5px;
+    line-height:1.55;
+  }
+  h1, h2, h3, p{margin:0;}
+  a{color:inherit; text-decoration:none;}
+  button, input{font:inherit; color:inherit;}
+  button{cursor:pointer;}
+
+  .header{
+    position:sticky;
+    top:0;
+    z-index:20;
+    background:var(--paper);
+    border-bottom:1px solid var(--line-strong);
+  }
+  .header-inner{
+    max-width:1120px;
+    margin:0 auto;
+    padding:13px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .brand-mark{
+    padding:5px 10px;
+    border-radius:2px;
+    background:var(--ink);
+    color:var(--paper);
+    font-size:12px;
+    font-weight:800;
+  }
+  .brand h1{font-size:17px; font-weight:800; letter-spacing:-.02em;}
+  .header-actions{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+
+  .tag{
+    display:inline-flex;
+    align-items:center;
+    min-height:23px;
+    padding:0 8px;
+    border-radius:2px;
+    font-size:11.5px;
+    font-weight:700;
+    border:1px solid var(--line-strong);
+    background:var(--surface);
+    white-space:nowrap;
+  }
+  .tag-ok{background:var(--ok-soft); border-color:#ABEFC6; color:var(--ok);}
+  .tag-warn{background:var(--warn-soft); border-color:#FEC84B; color:var(--warn);}
+  .tag-danger{background:var(--danger-soft); border-color:#FECDCA; color:var(--danger);}
+  .tag-accent{background:var(--accent-soft); border-color:#84ADFF; color:var(--accent-ink);}
+  .tag-dark{background:var(--ink); border-color:var(--ink); color:var(--paper);}
+
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    min-height:36px;
+    padding:0 12px;
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--surface);
+    color:var(--ink);
+    font-size:12.5px;
+    font-weight:700;
+    white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--ink);}
+  .btn-primary{background:var(--accent); border-color:var(--accent); color:#FFFFFF;}
+  .btn-primary:hover{background:var(--accent-ink);}
+  .btn-ink{background:var(--ink); border-color:var(--ink); color:var(--paper);}
+  .btn-copy{border-color:var(--accent); color:var(--accent); background:var(--surface);}
+  .btn-copy:hover{background:var(--accent-soft);}
+  .btn-ghost{background:transparent; border-color:var(--line-strong); color:var(--ink-2);}
+  .btn-sm{min-height:30px; padding:0 9px; font-size:11.5px;}
+
+  .main{max-width:1120px; margin:0 auto; padding:26px 24px 64px;}
+
+  .hero{
+    border:1px solid var(--ink);
+    border-radius:3px;
+    background:var(--surface);
+    padding:24px 26px;
+    margin-bottom:24px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:18px;
+    flex-wrap:wrap;
+  }
+  .hero-left{max-width:680px;}
+  .hero h2{margin-top:10px; font-size:24px; font-weight:800; letter-spacing:-.025em; line-height:1.3;}
+  .hero p{margin-top:8px; font-size:14px; color:var(--ink-2);}
+  .hero-stats{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .stat-pill{
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--surface-soft);
+    padding:10px 14px;
+    min-width:110px;
+  }
+  .stat-label{font-size:11px; font-weight:700; color:var(--muted);}
+  .stat-num{margin-top:2px; font-family:var(--mono); font-size:20px; font-weight:800;}
+
+  .section{margin-bottom:26px;}
+  .section-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:12px;
+    padding-bottom:8px;
+    border-bottom:2px solid var(--ink);
+  }
+  .section-head h3{font-size:17px; font-weight:800; display:flex; align-items:center; gap:8px;}
+  .section-sub{font-size:12.5px; color:var(--muted);}
+
+  .url-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:12px;
+  }
+  .url-card{
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--surface);
+    padding:16px;
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+  }
+  .url-card.is-highlight{
+    border-color:var(--accent);
+    box-shadow:inset 0 0 0 1px var(--accent);
+    background:#FAFBFD;
+  }
+  .url-card-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .url-card h4{font-size:15.5px; font-weight:800;}
+  .url-card p{font-size:13px; color:var(--ink-2); flex:1 1 auto;}
+  .url-pill{
+    padding:8px 10px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:var(--surface-soft);
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:var(--accent-ink);
+    word-break:break-all;
+    line-height:1.45;
+  }
+  .url-actions{display:flex; gap:6px; flex-wrap:wrap;}
+
+  .builder-card{
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--surface);
+    padding:16px;
+    margin-bottom:14px;
+  }
+  .builder-row{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:14px;
+  }
+  .builder-box{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+  }
+  .builder-box label{font-size:12.5px; font-weight:800; color:var(--ink-2);}
+  .builder-inline{display:flex; gap:6px; flex-wrap:wrap;}
+  .input{
+    flex:1 1 160px;
+    min-height:36px;
+    padding:0 10px;
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--surface);
+    font-size:13px;
+  }
+
+  .table-card{
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--surface);
+    overflow:hidden;
+  }
+  .table-wrap{overflow-x:auto;}
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th, td{padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; white-space:nowrap;}
+  th{background:var(--surface-soft); font-size:12px; font-weight:800; color:var(--ink-2);}
+  .mono{font-family:var(--mono); font-weight:700;}
+  .empty-row{padding:20px; text-align:center; color:var(--muted); font-size:13px;}
+
+  .footer{
+    border-top:1px solid var(--line);
+    padding:18px 24px 28px;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .footer-inner{
+    max-width:1120px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:22px;
+    transform:translate(-50%, 8px);
+    z-index:100;
+    padding:10px 16px;
+    border-radius:3px;
+    background:var(--ink);
+    color:var(--paper);
+    font-size:13px;
+    font-weight:700;
+    opacity:0;
+    visibility:hidden;
+    transition:opacity .16s ease, transform .16s ease, visibility .16s ease;
+  }
+  .toast.is-visible{opacity:1; visibility:visible; transform:translate(-50%, 0);}
+
+  @media (max-width: 820px){
+    .url-grid, .builder-row{grid-template-columns:minmax(0, 1fr);}
+    .header-inner, .main{padding-left:16px; padding-right:16px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark">Starthere × StartCheck</span>
+      <h1>로컬 해커톤 빌더 · 전체 URL 포털</h1>
+      <span class="tag" id="dbStatusBadge">DB 상태 확인 중</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-primary btn-sm" id="btnCopyAllUrls">핵심 URL 전체 복사</button>
+      <a class="btn btn-sm" href="./admin.html">관리자 어드민 ↗</a>
+      <a class="btn btn-sm btn-ink" href="./demo.html">데모 체험 허브 ↗</a>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <section class="hero">
+    <div class="hero-left">
+      <span class="tag tag-accent">여러 학교 · 여러 팀 동시 출전 지원</span>
+      <h2>실서비스 URL과 데모 체험 URL을 한 페이지에서 바로 관리·배포하세요</h2>
+      <p>
+        참가자는 <strong>이름 / 전화번호 / 학교</strong> 3개 항목만으로 등록하며, 팀당 <strong>리더 1명 + 최대 5명</strong>이 공유코드·팀별 URL로 공동 작업합니다.
+        아래의 모든 링크는 클릭 한 번으로 복사하거나 새 창으로 열 수 있습니다.
+      </p>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-pill">
+        <div class="stat-label">실서비스 등록 팀</div>
+        <div class="stat-num" id="statLiveTeams">-</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label">참여 학교</div>
+        <div class="stat-num" id="statLiveSchools">-</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label">사용 가능 승인코드</div>
+        <div class="stat-num" id="statLiveCodes">-</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. 실서비스 핵심 URL -->
+  <section class="section">
+    <div class="section-head">
+      <h3><span class="tag tag-ok">LIVE</span> 1. 실서비스 운영 URL (Supabase 실제 DB 연동)</h3>
+      <span class="section-sub">실제 행사 참가자 및 운영자에게 전달하는 공식 주소</span>
+    </div>
+    <div class="url-grid" id="liveCoreGrid"></div>
+  </section>
+
+  <!-- 2. 실시간 등록 팀별 URL & 승인코드별 등록 URL -->
+  <section class="section">
+    <div class="section-head">
+      <h3><span class="tag tag-accent">DYNAMIC</span> 2. 팀별 전용 URL &amp; 학교/승인코드별 등록 URL</h3>
+      <button type="button" class="btn btn-sm" id="btnRefreshLive">실시간 목록 새로고침</button>
+    </div>
+
+    <!-- 빠른 링크 생성기 -->
+    <div class="builder-card">
+      <div class="builder-row">
+        <div class="builder-box">
+          <label for="quickTeamCode">팀 공유코드로 팀별 URL 바로 만들기</label>
+          <div class="builder-inline">
+            <input class="input mono" id="quickTeamCode" type="text" placeholder="예: TEAM-8K2P">
+            <button type="button" class="btn btn-copy btn-sm" id="btnCopyQuickTeam">URL 복사</button>
+            <button type="button" class="btn btn-ink btn-sm" id="btnOpenQuickTeam">열기 ↗</button>
+          </div>
+          <div class="url-pill" id="quickTeamPreview">-</div>
+        </div>
+        <div class="builder-box">
+          <label for="quickApprovalCode">승인코드로 참가자 등록 URL 바로 만들기</label>
+          <div class="builder-inline">
+            <input class="input mono" id="quickApprovalCode" type="text" placeholder="예: START-7D-DEMO">
+            <button type="button" class="btn btn-copy btn-sm" id="btnCopyQuickCode">URL 복사</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnOpenQuickCode">열기 ↗</button>
+          </div>
+          <div class="url-pill" id="quickCodePreview">-</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="url-grid">
+      <div class="table-card">
+        <div style="padding:11px 14px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between;">
+          <strong style="font-size:13.5px;">실서비스 등록 팀별 URL</strong>
+          <span class="tag" id="liveTeamCountTag">0팀</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>팀명 / 학교</th>
+                <th>인원</th>
+                <th>공유코드</th>
+                <th>팀별 URL</th>
+              </tr>
+            </thead>
+            <tbody id="liveTeamsTbody">
+              <tr><td colspan="4" class="empty-row">실시간 팀 목록을 불러오는 중...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div style="padding:11px 14px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between;">
+          <strong style="font-size:13.5px;">실서비스 승인코드별 등록 URL</strong>
+          <span class="tag" id="liveCodeCountTag">0개</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>승인코드</th>
+                <th>상태</th>
+                <th>메모</th>
+                <th>등록 URL</th>
+              </tr>
+            </thead>
+            <tbody id="liveCodesTbody">
+              <tr><td colspan="4" class="empty-row">승인코드 목록을 불러오는 중...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 데모 체험 URL -->
+  <section class="section">
+    <div class="section-head">
+      <h3><span class="tag tag-warn">DEMO</span> 3. 데모 체험 URL (독립 샌드박스 · 실제 DB 미영향)</h3>
+      <span class="section-sub">사전 시연, 학교 담당자 안내, 기능 테스트용</span>
+    </div>
+    <div class="url-grid" id="demoGrid"></div>
+  </section>
+
+  <!-- 4. 운영 문서 및 소스 저장소 -->
+  <section class="section">
+    <div class="section-head">
+      <h3><span class="tag tag-dark">DOCS</span> 4. 소스 저장소 · DB 스키마 · 운영 문서</h3>
+      <span class="section-sub">배포 설정 및 참가자 매뉴얼</span>
+    </div>
+    <div class="url-grid" id="docsGrid"></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <span><strong>Starthere × StartCheck</strong> · 로컬 해커톤 빌더 전체 URL 포털</span>
+    <span id="baseOriginText"></span>
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script src="./config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./js/backend.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  var backend = window.HackathonBackend;
+  var REPO_URL = 'https://github.com/starthere-ko/local-hackathon-builder';
+
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, txt){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt !== undefined && txt !== null) n.textContent = txt;
+    return n;
+  }
+  function toast(msg){
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('is-visible');
+    setTimeout(function(){ t.classList.remove('is-visible'); }, 2300);
+  }
+  function copyText(txt, msg){
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    toast(msg || 'URL을 복사했습니다.');
+  }
+
+  function getBaseDirUrl(){
+    if (!window.location || !/^https?:$/i.test(window.location.protocol)) {
+      return window.location ? window.location.href.replace(/landing\.html(\?.*)?$/i, '') : './';
+    }
+    var p = window.location.pathname || '/';
+    p = p.replace(/landing(\.html)?$/i, '');
+    if (!p.endsWith('/')) p += '/';
+    return window.location.origin + p;
+  }
+
+  var BASE = getBaseDirUrl();
+  $('baseOriginText').textContent = '기준 도메인: ' + BASE;
+
+  var LIVE_CORE_URLS = [
+    {
+      badge: 'ADMIN',
+      badgeCls: 'tag-dark',
+      title: '관리자 대시보드 URL',
+      desc: '여러 학교·팀 카드 관리, 승인코드 발급·연장·만료·폐기, 팀별 URL 복사, CSV 내보내기',
+      url: BASE + 'admin.html',
+      highlight: true,
+      primaryBtn: '관리자 열기 ↗'
+    },
+    {
+      badge: 'REGISTER',
+      badgeCls: 'tag-ok',
+      title: '참가자 등록 URL (공통)',
+      desc: '모든 학교·팀이 동시에 접속해 승인코드로 새 팀을 만들거나 공유코드로 합류하는 공식 등록 페이지',
+      url: BASE + '?register=1',
+      highlight: true,
+      primaryBtn: '등록 화면 열기 ↗'
+    },
+    {
+      badge: 'CODE PREFILL',
+      badgeCls: 'tag-accent',
+      title: '초기 승인코드 자동입력 등록 URL',
+      desc: '초기 7일 승인코드(START-7D-DEMO)가 자동 입력되어 이름/전화번호/학교만 적으면 바로 시작',
+      url: BASE + '?code=START-7D-DEMO',
+      primaryBtn: '코드 자동입력 열기 ↗'
+    },
+    {
+      badge: 'APP HOME',
+      badgeCls: '',
+      title: '참가자 4단계 빌더 홈',
+      desc: '문제 정의 → 기획 고도화(StartCheck) → 바이브 코딩 → 슬라이드 제작 메인 화면',
+      url: BASE,
+      primaryBtn: '빌더 홈 열기 ↗'
+    }
+  ];
+
+  var DEMO_URLS = [
+    {
+      badge: 'DEMO HUB',
+      badgeCls: 'tag-warn',
+      title: '데모 체험 허브 (전체 시나리오)',
+      desc: '실제 DB를 건드리지 않는 독립 샌드박스 안내 페이지 + 데모 데이터 초기화 기능',
+      url: BASE + 'demo.html',
+      highlight: true,
+      primaryBtn: '데모 허브 열기 ↗'
+    },
+    {
+      badge: 'ADMIN DEMO',
+      badgeCls: 'tag-warn',
+      title: '운영자 어드민 데모',
+      desc: '4개 학교(충남대·KAIST·건양대·한밭대)·3개 팀·승인코드 4종이 미리 채워진 어드민 체험',
+      url: BASE + 'admin.html?demo=1',
+      primaryBtn: '어드민 데모 열기 ↗'
+    },
+    {
+      badge: 'LEADER DEMO',
+      badgeCls: 'tag-accent',
+      title: '팀 리더 즉시 체험 (팀명 수정 가능)',
+      desc: '궁동레이더 리더(김민수)로 자동 로그인 — 상단 TEAM 배지 수정 및 리더↔팀원 전환 지원',
+      url: BASE + 'index.html?demo=1&role=leader',
+      primaryBtn: '리더로 체험 ↗'
+    },
+    {
+      badge: 'MEMBER DEMO',
+      badgeCls: '',
+      title: '팀원 즉시 체험 (팀명 읽기 전용)',
+      desc: '궁동레이더 팀원(이서연)으로 자동 로그인 — 리더 전용 팀명 수정 제한 및 공동 작업 동기화 확인',
+      url: BASE + 'index.html?demo=1&role=member',
+      primaryBtn: '팀원으로 체험 ↗'
+    },
+    {
+      badge: 'INVITE DEMO',
+      badgeCls: 'tag-ok',
+      title: '팀별 초대 URL 데모 (딸기시계 2/5명)',
+      desc: '건양대학교 딸기시계 팀 초대 링크 접속 시 공개 요약 배너와 3항목 합류 흐름 체험',
+      url: BASE + 'index.html?demo=1&team=TEAM-3M9R',
+      primaryBtn: '초대 링크 체험 ↗'
+    },
+    {
+      badge: 'LIMIT TEST',
+      badgeCls: 'tag-danger',
+      title: '정원 마감(5/5명) · 만료 차단 테스트',
+      desc: '배터리링크(5/5명 마감) 6번째 팀원 자동 차단 체험 (만료 코드: ?demo=1&code=START-1D-EXPIRED)',
+      url: BASE + 'index.html?demo=1&team=TEAM-5N7Q',
+      primaryBtn: '정원마감 테스트 ↗'
+    }
+  ];
+
+  var DOCS_URLS = [
+    {
+      badge: 'GITHUB',
+      badgeCls: 'tag-dark',
+      title: 'GitHub 소스 저장소',
+      desc: '전체 정적 웹 소스, Cloudflare Pages 설정, Pages Function(/api/config) 코드',
+      url: REPO_URL,
+      primaryBtn: 'GitHub 열기 ↗'
+    },
+    {
+      badge: 'SQL SCHEMA',
+      badgeCls: 'tag-accent',
+      title: 'Supabase Free Tier SQL 스키마',
+      desc: '테이블 3종, 최대 5명 트리거, 리더 1명 인덱스, 승인코드 자동 만료 및 리더 권한 RPC 전체 SQL',
+      url: BASE + 'supabase/schema.sql',
+      primaryBtn: 'schema.sql 보기 ↗'
+    },
+    {
+      badge: 'DEPLOY GUIDE',
+      badgeCls: '',
+      title: 'README 배포 및 환경변수 가이드',
+      desc: 'SUPABASE_URL, SUPABASE_ANON_KEY 설정 및 Cloudflare Pages 배포 3가지 방법 안내',
+      url: REPO_URL + '/blob/main/README.md',
+      primaryBtn: 'README 보기 ↗'
+    },
+    {
+      badge: 'MANUAL',
+      badgeCls: '',
+      title: '참가자 가입 및 사용 매뉴얼',
+      desc: '행사 당일 참가자에게 바로 배포할 수 있는 가입·공유코드 합류·4단계 진행 안내서',
+      url: REPO_URL + '/blob/main/MANUAL.md',
+      primaryBtn: '매뉴얼 보기 ↗'
+    }
+  ];
+
+  function renderCardGrid(containerId, items){
+    var wrap = $(containerId);
+    wrap.textContent = '';
+    items.forEach(function(item){
+      var card = el('article', 'url-card' + (item.highlight ? ' is-highlight' : ''));
+      var top = el('div', 'url-card-top');
+      top.appendChild(el('h4', '', item.title));
+      top.appendChild(el('span', 'tag ' + (item.badgeCls || ''), item.badge));
+      card.appendChild(top);
+      card.appendChild(el('p', '', item.desc));
+      card.appendChild(el('div', 'url-pill', item.url));
+
+      var acts = el('div', 'url-actions');
+      var bCopy = el('button', 'btn btn-copy btn-sm', 'URL 복사');
+      bCopy.type = 'button';
+      bCopy.addEventListener('click', function(){ copyText(item.url, item.title + ' URL 복사됨'); });
+
+      var aOpen = el('a', 'btn btn-sm ' + (item.highlight ? 'btn-primary' : 'btn-ink'), item.primaryBtn || '열기 ↗');
+      aOpen.href = item.url;
+      aOpen.target = '_blank';
+      aOpen.rel = 'noopener';
+
+      acts.appendChild(bCopy);
+      acts.appendChild(aOpen);
+      card.appendChild(acts);
+      wrap.appendChild(card);
+    });
+  }
+
+  function updateQuickBuilders(){
+    var tc = ($('quickTeamCode').value || '').trim().toUpperCase() || 'TEAM-XXXX';
+    var ac = ($('quickApprovalCode').value || '').trim().toUpperCase() || 'START-7D-DEMO';
+    $('quickTeamPreview').textContent = BASE + '?team=' + encodeURIComponent(tc);
+    $('quickCodePreview').textContent = BASE + '?code=' + encodeURIComponent(ac);
+  }
+
+  $('quickTeamCode').addEventListener('input', updateQuickBuilders);
+  $('quickApprovalCode').addEventListener('input', updateQuickBuilders);
+  $('btnCopyQuickTeam').addEventListener('click', function(){
+    var tc = ($('quickTeamCode').value || '').trim().toUpperCase();
+    if (!tc) { toast('팀 공유코드를 먼저 입력해 주세요.'); $('quickTeamCode').focus(); return; }
+    copyText(BASE + '?team=' + encodeURIComponent(tc), tc + ' 팀별 URL을 복사했습니다.');
+  });
+  $('btnOpenQuickTeam').addEventListener('click', function(){
+    var tc = ($('quickTeamCode').value || '').trim().toUpperCase();
+    if (!tc) { toast('팀 공유코드를 먼저 입력해 주세요.'); $('quickTeamCode').focus(); return; }
+    window.open(BASE + '?team=' + encodeURIComponent(tc), '_blank', 'noopener');
+  });
+  $('btnCopyQuickCode').addEventListener('click', function(){
+    var ac = ($('quickApprovalCode').value || '').trim().toUpperCase();
+    if (!ac) { toast('승인코드를 먼저 입력해 주세요.'); $('quickApprovalCode').focus(); return; }
+    copyText(BASE + '?code=' + encodeURIComponent(ac), ac + ' 참가자 등록 URL을 복사했습니다.');
+  });
+  $('btnOpenQuickCode').addEventListener('click', function(){
+    var ac = ($('quickApprovalCode').value || '').trim().toUpperCase();
+    if (!ac) { toast('승인코드를 먼저 입력해 주세요.'); $('quickApprovalCode').focus(); return; }
+    window.open(BASE + '?code=' + encodeURIComponent(ac), '_blank', 'noopener');
+  });
+
+  $('btnCopyAllUrls').addEventListener('click', function(){
+    var text = [
+      '[Starthere × StartCheck 로컬 해커톤 빌더 URL 안내]',
+      '',
+      '■ 실서비스 URL (Supabase 실제 DB 연동)',
+      '- 전체 URL 포털: ' + BASE + 'landing.html',
+      '- 관리자 어드민: ' + BASE + 'admin.html',
+      '- 참가자 등록 (공통): ' + BASE + '?register=1',
+      '- 초기 승인코드 등록 (START-7D-DEMO): ' + BASE + '?code=START-7D-DEMO',
+      '- 팀별 전용 URL 형식: ' + BASE + '?team=<팀공유코드>',
+      '',
+      '■ 데모 체험 URL (실제 DB 미영향)',
+      '- 데모 체험 허브: ' + BASE + 'demo.html',
+      '- 어드민 데모: ' + BASE + 'admin.html?demo=1',
+      '- 팀 리더 체험: ' + BASE + 'index.html?demo=1&role=leader',
+      '- 팀원 체험: ' + BASE + 'index.html?demo=1&role=member'
+    ].join('\n');
+    copyText(text, '핵심 URL 전체 목록을 클립보드에 복사했습니다.');
+  });
+
+  async function loadLiveDirectory(){
+    try {
+      await backend.init();
+      var mode = backend.getMode();
+      var badge = $('dbStatusBadge');
+      badge.textContent = mode === 'supabase' ? 'Supabase 실서비스 연동됨' : '로컬 폴백 모드';
+      badge.className = 'tag ' + (mode === 'supabase' ? 'tag-ok' : 'tag-warn');
+
+      var data = await backend.adminListAll();
+      var teams = data.teams || [];
+      var codes = data.codes || [];
+      var schoolSet = {};
+      teams.forEach(function(t){
+        (t.members || []).forEach(function(m){
+          var s = (m.school || '').trim();
+          if (s) schoolSet[s] = true;
+        });
+      });
+      var activeCodes = codes.filter(function(c){ return backend.codeStatus(c) === 'active'; });
+
+      $('statLiveTeams').textContent = teams.length;
+      $('statLiveSchools').textContent = Object.keys(schoolSet).length;
+      $('statLiveCodes').textContent = activeCodes.length;
+      $('liveTeamCountTag').textContent = teams.length + '팀';
+      $('liveCodeCountTag').textContent = codes.length + '개';
+
+      var tBody = $('liveTeamsTbody');
+      tBody.textContent = '';
+      if (!teams.length) {
+        var trE = el('tr');
+        var tdE = el('td', 'empty-row', '아직 등록된 실서비스 팀이 없습니다. 어드민이나 등록 URL에서 팀을 생성하면 여기에 팀별 URL이 자동 표시됩니다.');
+        tdE.colSpan = 4;
+        trE.appendChild(tdE);
+        tBody.appendChild(trE);
+      } else {
+        teams.forEach(function(t){
+          var tr = el('tr');
+          var schools = [];
+          (t.members || []).forEach(function(m){ if (m.school && schools.indexOf(m.school) < 0) schools.push(m.school); });
+          var tdName = el('td');
+          tdName.appendChild(el('strong', '', t.name));
+          if (schools.length) {
+            tdName.appendChild(el('div', '', schools.join(' · '))).style.fontSize = '11.5px';
+          }
+          tr.appendChild(tdName);
+          tr.appendChild(el('td', 'mono', (t.members || []).length + '/5명'));
+          tr.appendChild(el('td', 'mono', t.share_code));
+
+          var tdAct = el('td');
+          var url = BASE + '?team=' + encodeURIComponent(t.share_code);
+          var wrap = el('div', 'url-actions');
+          var bC = el('button', 'btn btn-copy btn-sm', '복사');
+          bC.type = 'button';
+          bC.addEventListener('click', function(){ copyText(url, t.name + ' 팀별 URL 복사됨'); });
+          var aO = el('a', 'btn btn-sm', '열기 ↗');
+          aO.href = url; aO.target = '_blank'; aO.rel = 'noopener';
+          wrap.appendChild(bC); wrap.appendChild(aO);
+          tdAct.appendChild(wrap);
+          tr.appendChild(tdAct);
+          tBody.appendChild(tr);
+        });
+      }
+
+      var cBody = $('liveCodesTbody');
+      cBody.textContent = '';
+      if (!codes.length) {
+        var trCE = el('tr');
+        var tdCE = el('td', 'empty-row', '발급된 승인코드가 없습니다.');
+        tdCE.colSpan = 4;
+        trCE.appendChild(tdCE);
+        cBody.appendChild(trCE);
+      } else {
+        codes.forEach(function(c){
+          var st = backend.codeStatus(c);
+          var tr = el('tr');
+          tr.appendChild(el('td', 'mono', c.code));
+          var tdSt = el('td');
+          tdSt.appendChild(el('span', 'tag ' + (st === 'active' ? 'tag-ok' : st === 'expired' ? 'tag-warn' : 'tag-danger'),
+            st === 'active' ? '사용가능' : st === 'expired' ? '만료' : '폐기'));
+          tr.appendChild(tdSt);
+          tr.appendChild(el('td', '', c.memo || '-'));
+
+          var tdAct = el('td');
+          var url = BASE + '?code=' + encodeURIComponent(c.code);
+          var wrap = el('div', 'url-actions');
+          var bC = el('button', 'btn btn-copy btn-sm', '복사');
+          bC.type = 'button';
+          bC.addEventListener('click', function(){ copyText(url, c.code + ' 등록 URL 복사됨'); });
+          var aO = el('a', 'btn btn-sm', '열기 ↗');
+          aO.href = url; aO.target = '_blank'; aO.rel = 'noopener';
+          wrap.appendChild(bC); wrap.appendChild(aO);
+          tdAct.appendChild(wrap);
+          tr.appendChild(tdAct);
+          cBody.appendChild(tr);
+        });
+      }
+    } catch (e) {
+      $('dbStatusBadge').textContent = '목록 조회 오류';
+      $('dbStatusBadge').className = 'tag tag-danger';
+    }
+  }
+
+  $('btnRefreshLive').addEventListener('click', async function(){
+    await loadLiveDirectory();
+    toast('실서비스 팀 및 승인코드 URL 목록을 새로고침했습니다.');
+  });
+
+  renderCardGrid('liveCoreGrid', LIVE_CORE_URLS);
+  renderCardGrid('demoGrid', DEMO_URLS);
+  renderCardGrid('docsGrid', DOCS_URLS);
+  updateQuickBuilders();
+  loadLiveDirectory();
+})();
+</script>
+</body>
+</html>
