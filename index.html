@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FAFAF8">
-<title>로컬 해커톤 빌더 · 4단계</title>
+<title>StartCheck · 4단계</title>
 <style>
   :root{
     --paper:#FAFAF8;
@@ -114,13 +114,34 @@
     display:inline-flex;
     align-items:center;
     height:30px;
-    padding:0 10px;
+    padding:0 11px;
     border-radius:2px;
     background:var(--ink);
     color:var(--paper);
-    font-size:12px;
+    font-size:12.5px;
     font-weight:800;
+    letter-spacing:-.01em;
     white-space:nowrap;
+  }
+  .school-slot{
+    display:inline-flex;
+    align-items:center;
+    height:30px;
+    padding:0 11px;
+    border:1px dashed var(--line-strong);
+    border-radius:2px;
+    background:var(--surface-soft);
+    color:var(--muted);
+    font-size:12.5px;
+    font-weight:700;
+    white-space:nowrap;
+  }
+  .school-slot.is-filled{
+    border-style:solid;
+    border-color:var(--ink);
+    background:var(--surface);
+    color:var(--ink);
+    font-weight:800;
   }
   .team-hero-badge{
     display:inline-flex;
@@ -826,6 +847,92 @@
     border-radius:3px;
     background:var(--surface);
   }
+  .modal.modal-wide{max-width:720px;}
+  .manual-section{
+    margin-top:16px;
+    padding-top:14px;
+    border-top:1px solid var(--line);
+  }
+  .manual-section h3{
+    font-size:14.5px;
+    font-weight:800;
+    color:var(--ink);
+    margin-bottom:8px;
+    display:flex;
+    align-items:center;
+    gap:7px;
+  }
+  .manual-step-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:22px;
+    height:22px;
+    padding:0 6px;
+    border-radius:2px;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--mono);
+    font-size:11px;
+    font-weight:800;
+  }
+  .manual-list{
+    margin:0;
+    padding-left:18px;
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+    font-size:13.5px;
+    color:var(--ink-2);
+    line-height:1.55;
+  }
+  .manual-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:10px;
+    margin-top:8px;
+  }
+  .manual-box{
+    padding:11px 12px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:var(--paper);
+    font-size:13px;
+    color:var(--ink-2);
+    line-height:1.5;
+  }
+  .manual-box strong{display:block; color:var(--ink); margin-bottom:3px; font-size:13.5px;}
+  .manual-faq{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .manual-faq-item{
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:var(--surface-soft);
+    font-size:13px;
+    color:var(--ink-2);
+  }
+  .manual-faq-item strong{display:block; color:var(--ink); margin-bottom:2px;}
+  .team-meta-strip{
+    margin-top:10px;
+    padding:8px 10px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:var(--surface-soft);
+    font-size:12px;
+    color:var(--ink-2);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  @media (max-width: 680px){
+    .manual-grid{grid-template-columns:minmax(0, 1fr);}
+  }
   .modal h2{font-size:18px; font-weight:800;}
   .modal-body{margin-top:10px; font-size:13.5px; line-height:1.6; color:var(--ink-2); white-space:pre-line;}
   .modal-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:18px;}
@@ -846,8 +953,8 @@
 <header class="site-header">
   <div class="header-inner">
     <div class="brand">
-      <span class="brand-mark">Starthere × StartCheck</span>
-      <span class="brand-title">로컬 해커톤 빌더</span>
+      <span class="brand-mark">StartCheck</span>
+      <span class="school-slot" id="headerSchoolSlot" title="공급 학교명 표시 영역">입력 예정</span>
       <button type="button" class="team-hero-badge" id="headerTeamBadge" title="팀 리더만 상단 팀명을 수정할 수 있습니다">
         <span class="leader-tag">TEAM</span>
         <span id="headerTeamName">팀명 미지정</span>
@@ -856,7 +963,8 @@
     </div>
 
     <div class="header-right">
-      <button type="button" class="btn btn-sm btn-ghost" id="btnOpenTeamModal">팀 관리 (1/5)</button>
+      <button type="button" class="btn btn-sm btn-ghost" id="btnOpenManualModal">이용 매뉴얼</button>
+      <button type="button" class="btn btn-sm btn-ghost" id="btnOpenTeamModal">팀 관리 (0/5)</button>
       <button type="button" class="btn btn-sm btn-ink" id="btnOpenAuthModal">로그인 · 승인코드</button>
     </div>
 
@@ -876,23 +984,16 @@
     </nav>
   </div>
 
-  <!-- 승인코드 만료 & 팀 세션 표시 바 -->
-  <div class="session-bar" id="sessionBar">
+  <!-- 데모 체험 모드(?demo=1)에서만 표시되는 전용 컨트롤 바 -->
+  <div class="session-bar" id="demoBar" hidden>
     <div class="session-bar-inner">
       <div class="session-info">
-        <span class="tag" id="backendModeTag">연결 확인 중</span>
-        <span class="tag" id="authStatusTag">체험 모드</span>
-        <span id="authExpiryText">로그인 후 승인코드 또는 팀 공유코드를 입력하면 공동 작업이 시작됩니다.</span>
+        <span class="tag" style="border-color:#B54708; color:#B54708; background:#FFFAEB;">데모 체험 모드 (실제 DB 미영향)</span>
       </div>
       <div class="session-info">
-        <span id="syncStatusText" hidden>동기화됨</span>
-        <span id="roleBadgeText">역할: 미인증</span>
-        <span id="teamCodeText">공유코드: 미발급</span>
-        <button type="button" class="btn btn-sm btn-copy" id="btnCopyTeamUrlBar" hidden style="min-height:26px; padding:0 8px; font-size:11.5px;">팀별 URL 복사</button>
-        <button type="button" class="btn btn-sm btn-ghost" id="btnSyncNow" hidden style="min-height:26px; padding:0 8px; font-size:11.5px;">동기화</button>
-        <button type="button" class="btn btn-sm btn-primary" id="btnDemoSwitchRole" hidden style="min-height:26px; padding:0 8px; font-size:11.5px;">리더↔팀원 전환</button>
-        <a class="btn btn-sm btn-ghost" id="linkDemoAdmin" href="./admin.html?demo=1" hidden style="min-height:26px; padding:0 8px; font-size:11.5px;">어드민 데모 ↗</a>
-        <a class="btn btn-sm btn-ghost" id="linkDemoHub" href="./demo.html" hidden style="min-height:26px; padding:0 8px; font-size:11.5px;">데모 허브</a>
+        <button type="button" class="btn btn-sm btn-primary" id="btnDemoSwitchRole" style="min-height:26px; padding:0 8px; font-size:11.5px;">리더↔팀원 전환</button>
+        <a class="btn btn-sm btn-ghost" id="linkDemoAdmin" href="./admin.html?demo=1" style="min-height:26px; padding:0 8px; font-size:11.5px;">어드민 데모 ↗</a>
+        <a class="btn btn-sm btn-ghost" id="linkDemoHub" href="./demo.html" style="min-height:26px; padding:0 8px; font-size:11.5px;">데모 허브</a>
       </div>
     </div>
   </div>
@@ -1258,8 +1359,8 @@
 
 <footer class="site-footer">
   <div class="footer-inner">
-    <span class="footer-brand">Starthere × StartCheck</span>
-    <span>문제 정의 → 기획 고도화 → 바이브 코딩 → 슬라이드 제작 · 브라우저에 자동 저장됩니다.</span>
+    <span class="footer-brand">StartCheck</span>
+    <span>문제 정의 → 기획 고도화 → 바이브 코딩 → 슬라이드 제작 · 브라우저 및 팀 프로젝트에 자동 저장됩니다.</span>
   </div>
 </footer>
 
@@ -1347,6 +1448,11 @@
       </div>
     </div>
 
+    <div class="team-meta-strip" id="teamSessionMeta" hidden>
+      <span id="teamSessionMetaText">역할 및 만료 정보</span>
+      <button type="button" class="btn btn-sm btn-ghost" id="btnSyncNow" style="min-height:26px; padding:0 8px; font-size:11.5px;">최신 동기화</button>
+    </div>
+
     <div class="form-grid" style="margin-top:14px;">
       <div class="field span-2">
         <label for="teamNameInput">상단 표시 팀명 <span class="field-hint" id="teamNameRoleHint">(팀 리더 전용)</span></label>
@@ -1367,6 +1473,83 @@
     <div class="modal-actions" style="justify-content:flex-end;">
       <button type="button" class="btn btn-ghost" id="btnCloseTeamModal">닫기</button>
       <button type="button" class="btn btn-primary" id="btnSaveTeam">팀명 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 이용 매뉴얼 모달 -->
+<div id="manualModalBackdrop" class="modal-backdrop" hidden>
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="manualModalTitle">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+      <div>
+        <span class="tag tag-region">USER GUIDE</span>
+        <h2 id="manualModalTitle" style="margin-top:6px;">StartCheck 4단계 이용 매뉴얼</h2>
+      </div>
+      <a class="btn btn-sm btn-ghost" href="./manual.html" target="_blank" rel="noopener">새 창 / 인쇄 ↗</a>
+    </div>
+    <p class="modal-body" style="margin-top:8px;">지역 문제 발굴부터 StartCheck 기획 검증, AI 바이브 코딩, 7장 발표 슬라이드 제작까지 팀원(최대 5명)과 함께 완성하는 안내서입니다.</p>
+
+    <div class="manual-section">
+      <h3><span class="manual-step-badge">START</span> 1. 로그인 · 팀 생성 및 합류 (입력은 단 3가지)</h3>
+      <ul class="manual-list">
+        <li>참가자 정보는 <strong>이름 / 전화번호 / 학교</strong> 3개 항목만 입력합니다.</li>
+        <li><strong>팀 리더 (새 팀 만들기):</strong> 상단 <strong>로그인 · 승인코드</strong>에서 운영자에게 받은 <strong>승인코드</strong>를 입력해 팀을 생성합니다. 생성 즉시 <strong>팀 공유코드(TEAM-XXXX)</strong>와 <strong>팀별 전용 URL</strong>이 발급됩니다.</li>
+        <li><strong>팀원 (기존 팀 합류):</strong> 팀 리더에게 받은 <strong>팀별 전용 URL</strong>을 열거나 <strong>기존 팀 합류(공유코드)</strong> 탭에서 공유코드를 입력하면 같은 팀 프로젝트로 합류합니다. (리더 포함 <strong>최대 5명</strong>)</li>
+        <li><strong>다시 접속할 때:</strong> 기존에 등록한 <strong>이름 + 전화번호</strong>로 팀 공유코드에 접속하면 원래 역할(리더 포함)과 작업 내용이 그대로 복원됩니다.</li>
+      </ul>
+    </div>
+
+    <div class="manual-section">
+      <h3><span class="manual-step-badge">TEAM</span> 2. 팀명 배지 수정 및 공동 작업 규칙</h3>
+      <ul class="manual-list">
+        <li><strong>상단 TEAM 배지 수정:</strong> 팀 당 <strong>리더 1명만</strong> 상단 팀명 배지를 클릭해 팀명을 수정할 수 있습니다. (팀원은 읽기 전용)</li>
+        <li><strong>팀원 초대:</strong> 상단 <strong>팀 관리</strong>에서 <strong>팀별 URL 복사</strong> 또는 <strong>공유코드 복사</strong>를 눌러 팀원에게 전달하세요.</li>
+        <li><strong>자동 저장 &amp; 유효기간:</strong> 1~4단계 작업 내용은 팀 프로젝트로 자동 저장·동기화되며, 승인코드 유효기간이 지나면 자동 만료됩니다.</li>
+      </ul>
+    </div>
+
+    <div class="manual-section">
+      <h3><span class="manual-step-badge">4 STEP</span> 3. 4단계 진행 방법</h3>
+      <div class="manual-grid">
+        <div class="manual-box">
+          <strong>1단계 · 문제 정의</strong>
+          로컬실록지리지에서 지역·키워드로 문제를 검색해 선택하거나, 하단 <em>직접 입력하기</em>로 우리 팀만의 지역 문제를 등록합니다.
+        </div>
+        <div class="manual-box">
+          <strong>2단계 · 기획 고도화</strong>
+          StartCheck 5가지 확인(<em>예시 자동 채우기</em> 활용), 추천 가설, 추천 MVP와 핵심 기능 3개를 정리하고 AI 검증 프롬프트를 복사해 점검합니다.
+        </div>
+        <div class="manual-box">
+          <strong>3단계 · 바이브 코딩</strong>
+          사용할 AI 코딩 툴(AI Studio·Replit·Lovable·v0 등)을 고른 뒤 자동 생성된 <em>STEP 1 → STEP 2 → STEP 3</em> 프롬프트를 순서대로 붙여넣어 MVP를 제작합니다.
+        </div>
+        <div class="manual-box">
+          <strong>4단계 · 슬라이드 제작</strong>
+          6종 디자인 스타일과 <em>텍스트 위주 / 이미지 위주</em>를 고르고 MVP 기능 화면·인터뷰 사진을 첨부해 7장(16:9) 발표자료 프롬프트를 복사합니다.
+        </div>
+      </div>
+    </div>
+
+    <div class="manual-section">
+      <h3><span class="manual-step-badge">FAQ</span> 4. 자주 묻는 질문</h3>
+      <div class="manual-faq">
+        <div class="manual-faq-item">
+          <strong>Q. 상단 팀명을 수정할 수 없어요.</strong>
+          상단 TEAM 배지 팀명 수정은 팀 리더 1명에게만 허용됩니다. 리더 변경이 필요하면 운영자(어드민)에게 요청하세요.
+        </div>
+        <div class="manual-faq-item">
+          <strong>Q. 팀원이 합류할 때 정원이 찼다고 나와요.</strong>
+          한 팀은 리더 포함 최대 5명까지만 등록할 수 있습니다. 잘못 등록된 인원이 있다면 팀 리더가 <em>팀 관리</em>에서 제외할 수 있습니다.
+        </div>
+        <div class="manual-faq-item">
+          <strong>Q. 승인코드가 만료되었다는 경고가 떠요.</strong>
+          승인코드는 설정된 유효기간이 지나면 자동 차단됩니다. 행사 운영자에게 승인코드 연장 또는 새 코드 발급을 요청해 주세요.
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" id="btnCloseManualModal">닫기</button>
     </div>
   </div>
 </div>
@@ -2539,10 +2722,11 @@
   }
 
   function setSyncLabel(text){
-    var elSync = $('syncStatusText');
-    if (!elSync) return;
-    elSync.hidden = !session.loggedIn;
-    elSync.textContent = text;
+    var elSync = $('teamSessionMetaText');
+    if (!elSync || !session.loggedIn) return;
+    var left = session.expiresAt ? Math.max(0, daysLeft(session.expiresAt)) : 0;
+    var roleTxt = session.role === 'leader' ? '팀 리더' : '팀원';
+    elSync.textContent = roleTxt + ' · ' + (session.expiresAt ? ('만료 D-' + left + ' (' + formatDateKR(session.expiresAt) + ')') : '') + (text ? (' · ' + text) : '');
   }
 
   function scheduleProjectSync(){
@@ -2613,24 +2797,31 @@
     });
   }
 
-  function refreshHeaderAuthTeam(){
-    var mode = backend ? backend.getMode() : 'local';
-    if (mode === 'demo' || IS_DEMO) {
-      $('backendModeTag').textContent = '데모 체험 모드 (실제 DB 미영향)';
-      $('backendModeTag').style.borderColor = '#B54708';
-      $('backendModeTag').style.color = '#B54708';
-      $('backendModeTag').style.background = '#FFFAEB';
-      $('btnDemoSwitchRole').hidden = false;
-      $('linkDemoAdmin').hidden = false;
-      $('linkDemoHub').hidden = false;
-    } else if (mode === 'supabase') {
-      $('backendModeTag').textContent = 'Supabase 연동';
-      $('backendModeTag').style.borderColor = '#067647';
-      $('backendModeTag').style.color = '#067647';
+  function updateSchoolSlot(){
+    var slot = $('headerSchoolSlot');
+    if (!slot) return;
+    var urlSchool = '';
+    try {
+      urlSchool = cleanText(new URLSearchParams(window.location.search).get('school'));
+    } catch (e) {}
+    var cfgSchool = cleanText(window.APP_CONFIG && window.APP_CONFIG.SCHOOL_NAME);
+    var schoolName = urlSchool || cfgSchool;
+    if (schoolName) {
+      slot.textContent = schoolName;
+      slot.classList.add('is-filled');
+      slot.title = '공급 학교: ' + schoolName;
     } else {
-      $('backendModeTag').textContent = '로컬 데모';
-      $('backendModeTag').style.borderColor = 'var(--line-strong)';
-      $('backendModeTag').style.color = 'var(--muted)';
+      slot.textContent = '입력 예정';
+      slot.classList.remove('is-filled');
+      slot.title = '공급 학교명 입력 예정 (config.js의 SCHOOL_NAME 또는 ?school=학교명 으로 설정)';
+    }
+  }
+
+  function refreshHeaderAuthTeam(){
+    updateSchoolSlot();
+    var mode = backend ? backend.getMode() : 'local';
+    if ($('demoBar')) {
+      $('demoBar').hidden = !(mode === 'demo' || IS_DEMO);
     }
 
     var tName = cleanText(session.teamName) || cleanText(draft.mvp.teamName) || '팀명 미지정';
@@ -2652,68 +2843,34 @@
 
     var memberCount = session.loggedIn ? session.members.length : 0;
     $('btnOpenTeamModal').textContent = session.loggedIn ? ('팀 관리 (' + memberCount + '/5)') : '팀 관리 (0/5)';
-    $('teamCodeText').textContent = '공유코드: ' + (session.shareCode || '미발급');
-    $('btnCopyTeamUrlBar').hidden = !session.shareCode;
-    $('btnSyncNow').hidden = !isSessionActive();
-    $('syncStatusText').hidden = !session.loggedIn;
 
     var expTs = session.expiresAt ? new Date(session.expiresAt).getTime() : 0;
     var expired = session.loggedIn && (!expTs || Date.now() >= expTs);
     var alertBar = $('sessionAlertBar');
 
     if (!session.loggedIn) {
-      $('authStatusTag').textContent = '체험 모드';
-      $('authStatusTag').style.borderColor = 'var(--line-strong)';
-      $('authStatusTag').style.color = 'var(--ink-2)';
-      $('authExpiryText').textContent = '승인코드로 팀을 만들거나 공유코드로 합류하면 팀원(최대 5명)과 공동 작업이 저장됩니다.';
-      $('roleBadgeText').textContent = '역할: 미인증';
       $('btnOpenAuthModal').textContent = '로그인 · 승인코드';
       alertBar.hidden = true;
     } else if (session.reason === 'member_removed' || session.reason === 'team_not_found') {
-      $('authStatusTag').textContent = '접근 해제됨';
-      $('authStatusTag').style.borderColor = 'var(--danger)';
-      $('authStatusTag').style.color = 'var(--danger)';
-      $('authExpiryText').textContent = '팀에서 제외되었거나 팀이 삭제되었습니다. 다시 인증해 주세요.';
-      $('roleBadgeText').textContent = '역할: 해제됨';
       $('btnOpenAuthModal').textContent = '재인증 필요';
       $('sessionAlertText').textContent = '팀 구성원 정보가 변경되었습니다. 다시 인증하거나 새 팀으로 접속해 주세요.';
       alertBar.hidden = false;
     } else if (session.isBlocked) {
-      $('authStatusTag').textContent = '팀 차단됨';
-      $('authStatusTag').style.borderColor = 'var(--danger)';
-      $('authStatusTag').style.color = 'var(--danger)';
-      $('authExpiryText').textContent = '운영자에 의해 접근이 차단된 팀입니다.';
-      $('roleBadgeText').textContent = '역할: ' + (session.role === 'leader' ? '팀 리더' : '팀원');
       $('btnOpenAuthModal').textContent = '접근 차단됨';
       $('sessionAlertText').textContent = '현재 팀이 운영자에 의해 차단되어 공동 저장이 중지되었습니다.';
       alertBar.hidden = false;
     } else if (session.isRevoked) {
-      $('authStatusTag').textContent = '승인코드 폐기됨';
-      $('authStatusTag').style.borderColor = 'var(--danger)';
-      $('authStatusTag').style.color = 'var(--danger)';
-      $('authExpiryText').textContent = '승인코드(' + session.approvalCode + ')가 폐기되었습니다.';
-      $('roleBadgeText').textContent = '역할: ' + (session.role === 'leader' ? '팀 리더' : '팀원');
       $('btnOpenAuthModal').textContent = '재인증 필요';
       $('sessionAlertText').textContent = '승인코드(' + session.approvalCode + ')가 폐기되었습니다. 운영자에게 새 코드를 발급받아 주세요.';
       alertBar.hidden = false;
     } else if (expired) {
-      $('authStatusTag').textContent = '승인 만료됨';
-      $('authStatusTag').style.borderColor = 'var(--danger)';
-      $('authStatusTag').style.color = 'var(--danger)';
-      $('authExpiryText').textContent = '승인코드(' + session.approvalCode + ') 사용기간이 만료되었습니다.';
-      $('roleBadgeText').textContent = '역할: ' + (session.role === 'leader' ? '팀 리더' : '팀원');
       $('btnOpenAuthModal').textContent = '재인증 필요';
       $('sessionAlertText').textContent = '승인코드(' + session.approvalCode + ') 유효기간이 만료되어 자동 차단되었습니다. 연장 또는 새 코드로 재인증해 주세요.';
       alertBar.hidden = false;
     } else {
-      var left = Math.max(0, daysLeft(session.expiresAt));
-      $('authStatusTag').textContent = '승인됨 · D-' + left;
-      $('authStatusTag').style.borderColor = 'var(--accent)';
-      $('authStatusTag').style.color = 'var(--accent-ink)';
-      $('authExpiryText').textContent = session.name + ' (' + session.school + ' · ' + session.phone + ') · 만료일 ' + formatDateKR(session.expiresAt);
-      $('roleBadgeText').textContent = '역할: ' + (session.role === 'leader' ? '팀 리더 (팀명 수정 가능)' : '팀원');
       $('btnOpenAuthModal').textContent = session.name + (session.role === 'leader' ? ' · 리더' : ' · 팀원');
       alertBar.hidden = true;
+      setSyncLabel('동기화됨');
     }
   }
 
@@ -2846,6 +3003,10 @@
     $('modalTeamUrlValue').textContent = session.shareCode ? buildTeamUrl(session.shareCode) : '로그인 후 팀별 전용 URL이 생성됩니다.';
     $('btnCopyShareCode').disabled = !session.shareCode;
     $('btnCopyTeamUrl').disabled = !session.shareCode;
+    if ($('teamSessionMeta')) {
+      $('teamSessionMeta').hidden = !session.loggedIn;
+      if (session.loggedIn) setSyncLabel('동기화됨');
+    }
 
     $('teamNameInput').value = session.teamName || draft.mvp.teamName || '';
     $('teamNameInput').disabled = !editable;
@@ -3002,7 +3163,19 @@
     copyPlainText(buildTeamUrl(session.shareCode), '팀별 전용 URL을 복사했습니다. 팀원에게 바로 공유하세요!');
   }
   $('btnCopyTeamUrl').addEventListener('click', copyCurrentTeamUrl);
-  $('btnCopyTeamUrlBar').addEventListener('click', copyCurrentTeamUrl);
+
+  $('btnOpenManualModal').addEventListener('click', function(){
+    $('manualModalBackdrop').hidden = false;
+  });
+  $('btnCloseManualModal').addEventListener('click', function(){
+    $('manualModalBackdrop').hidden = true;
+  });
+  $('manualModalBackdrop').addEventListener('click', function(e){
+    if (e.target === $('manualModalBackdrop')) $('manualModalBackdrop').hidden = true;
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !$('manualModalBackdrop').hidden) $('manualModalBackdrop').hidden = true;
+  });
 
   async function loginDemoPreset(roleWanted, teamShareWanted){
     if (!IS_DEMO || !backend) return;

@@ -1,6 +1,7 @@
 /admin /admin.html 301
 /demo /demo.html 301
 /landing /landing.html 301
+/manual /manual.html 301
 /register /?register=1 302
 /join/* /?code=:splat 302
 /team/* /?team=:splat 302
