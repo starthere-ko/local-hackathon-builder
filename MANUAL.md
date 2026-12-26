@@ -2,6 +2,13 @@
 
 우리 동네 문제 고르기부터 아이디어 정리, AI로 만들기, 발표자료 만들기까지 팀원(**리더 포함 최대 5명**)과 함께 안전하게 완성하는 안내서입니다.
 
+### 역할별 상세 매뉴얼 바로가기
+| 대상 | 로컬 마크다운 파일 | 웹 매뉴얼 (인쇄/PDF 지원) |
+| --- | --- | --- |
+| **관리자용 (운영자·기관 담당자)** | [`docs/manuals/01-admin-manual.md`](./docs/manuals/01-admin-manual.md) | `manual.html?role=admin` |
+| **팀리더 · 교사용** | [`docs/manuals/02-leader-teacher-manual.md`](./docs/manuals/02-leader-teacher-manual.md) | `manual.html?role=leader` |
+| **팀원용 (학생)** | [`docs/manuals/03-member-manual.md`](./docs/manuals/03-member-manual.md) | `manual.html?role=member` |
+
 ---
 
 ## 1. 시작하기 · 팀 만들기 및 합류 (PIN 4자리 인증)

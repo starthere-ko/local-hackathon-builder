@@ -24,6 +24,7 @@
     --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   *, *::before, *::after{box-sizing:border-box;}
+  [hidden]{display:none !important;}
   body{
     margin:0;
     background:var(--paper);
@@ -35,6 +36,14 @@
   h1, h2, h3, p{margin:0;}
   a{color:inherit; text-decoration:none;}
   button{font:inherit; cursor:pointer;}
+  code{
+    padding:1px 5px;
+    border-radius:2px;
+    background:var(--surface-soft);
+    border:1px solid var(--line);
+    font-family:var(--mono);
+    font-size:12.5px;
+  }
 
   .header{
     position:sticky;
@@ -44,7 +53,7 @@
     border-bottom:1px solid var(--line-strong);
   }
   .header-inner{
-    max-width:920px;
+    max-width:940px;
     margin:0 auto;
     padding:12px 24px;
     display:flex;
@@ -82,6 +91,7 @@
     display:inline-flex;
     align-items:center;
     justify-content:center;
+    gap:5px;
     min-height:34px;
     padding:0 12px;
     border:1px solid var(--line-strong);
@@ -90,12 +100,47 @@
     color:var(--ink);
     font-size:12.5px;
     font-weight:700;
+    white-space:nowrap;
   }
   .btn:hover{border-color:var(--ink);}
   .btn-primary{background:var(--accent); border-color:var(--accent); color:#FFFFFF;}
   .btn-primary:hover{background:var(--accent-ink);}
 
-  .main{max-width:920px; margin:0 auto; padding:28px 24px 64px;}
+  .role-bar{
+    border-bottom:1px solid var(--line);
+    background:var(--surface);
+  }
+  .role-bar-inner{
+    max-width:940px;
+    margin:0 auto;
+    padding:10px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .role-tabs{display:flex; gap:6px; flex-wrap:wrap;}
+  .role-tab{
+    min-height:36px;
+    padding:0 14px;
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--paper);
+    color:var(--ink-2);
+    font-size:13px;
+    font-weight:700;
+  }
+  .role-tab:hover{border-color:var(--ink); color:var(--ink);}
+  .role-tab.is-active{background:var(--ink); border-color:var(--ink); color:var(--paper);}
+  .md-download-link{
+    font-size:12px;
+    font-weight:700;
+    color:var(--accent-ink);
+    text-decoration:underline;
+  }
+
+  .main{max-width:940px; margin:0 auto; padding:26px 24px 64px;}
 
   .hero{
     border:1px solid var(--ink);
@@ -106,6 +151,12 @@
   }
   .hero h1{font-size:24px; font-weight:800; letter-spacing:-.025em; margin-top:8px;}
   .hero p{margin-top:8px; color:var(--ink-2); font-size:14.5px;}
+  .quick-links{
+    margin-top:12px;
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
   .flow-bar{
     margin-top:16px;
     display:grid;
@@ -151,6 +202,7 @@
     font-size:11px;
     font-weight:800;
   }
+  .badge-accent{background:var(--accent); color:#FFFFFF;}
   ul, ol{margin:0; padding-left:20px; display:flex; flex-direction:column; gap:7px; color:var(--ink-2);}
   .grid-2{
     display:grid;
@@ -193,9 +245,28 @@
   .faq-item strong{display:block; margin-bottom:3px; color:var(--ink);}
   .faq-item p{font-size:13.5px; color:var(--ink-2);}
 
+  .table-wrap{overflow-x:auto;}
+  table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  th, td{padding:9px 11px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top;}
+  th{background:var(--surface-soft); font-size:12.5px; font-weight:800; color:var(--ink-2); white-space:nowrap;}
+  .check-list{list-style:none; padding-left:0;}
+  .check-list li{display:flex; align-items:flex-start; gap:8px;}
+  .check-box{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:18px;
+    height:18px;
+    margin-top:3px;
+    border:1.5px solid var(--ink);
+    border-radius:2px;
+    font-size:11px;
+    flex:0 0 auto;
+  }
+
   @media (max-width: 720px){
     .flow-bar, .grid-2{grid-template-columns:minmax(0, 1fr);}
-    .header-inner, .main{padding-left:16px; padding-right:16px;}
+    .header-inner, .role-bar-inner, .main{padding-left:16px; padding-right:16px;}
   }
   @media print{
     .header{position:static;}
@@ -215,129 +286,364 @@
       <span style="font-size:14px; font-weight:800;">이용 매뉴얼</span>
     </div>
     <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button type="button" class="btn btn-primary" id="btnPrint">인쇄 / PDF 저장</button>
+      <button type="button" class="btn btn-primary" id="btnPrint">현재 매뉴얼 인쇄 / PDF</button>
       <a class="btn" href="./index.html">작업 화면으로 돌아가기</a>
     </div>
   </div>
 </header>
 
+<div class="role-bar no-print">
+  <div class="role-bar-inner">
+    <nav class="role-tabs" role="tablist" aria-label="역할별 이용 매뉴얼">
+      <button type="button" class="role-tab is-active" data-role="common">공통 요약</button>
+      <button type="button" class="role-tab" data-role="member">팀원용</button>
+      <button type="button" class="role-tab" data-role="leader">팀리더 · 교사용</button>
+      <button type="button" class="role-tab" data-role="admin">관리자용</button>
+    </nav>
+    <a class="md-download-link" id="mdDownloadLink" href="./MANUAL.md" download>현재 매뉴얼 마크다운(.md) 내려받기</a>
+  </div>
+</div>
+
 <main class="main">
-  <section class="hero">
-    <span class="badge">USER MANUAL</span>
-    <h1>StartCheck 4단계 이용 매뉴얼</h1>
-    <p>
-      우리 동네 문제 고르기부터 아이디어 정리, AI로 만들기, 발표자료 만들기까지
-      팀원(<strong>리더 포함 최대 5명</strong>)과 함께 안전하게 완성하는 안내서입니다.
-    </p>
-    <div class="flow-bar">
-      <div class="flow-step">
-        <div class="flow-num">STEP 1</div>
-        <div class="flow-name">문제 고르기</div>
-        <div class="flow-desc">대표 사례 선택 또는 3가지 체크 후 직접 입력</div>
-      </div>
-      <div class="flow-step">
-        <div class="flow-num">STEP 2</div>
-        <div class="flow-name">아이디어 정리</div>
-        <div class="flow-desc">5가지 점검 · 현장 확인 · 기능 3개 · AI 도구 선택</div>
-      </div>
-      <div class="flow-step">
-        <div class="flow-num">STEP 3</div>
-        <div class="flow-name">AI로 만들기</div>
-        <div class="flow-desc">첫 화면 → 핵심 기능 → 발표용 다듬기 순서대로 제작</div>
-      </div>
-      <div class="flow-step">
-        <div class="flow-num">STEP 4</div>
-        <div class="flow-name">발표자료 만들기</div>
-        <div class="flow-desc">디자인·스타일 선택 + 사진 체크리스트 → 7장 발표안</div>
-      </div>
-    </div>
-  </section>
 
-  <section class="card">
-    <h2><span class="badge">01</span> 시작하기 · 팀 만들기 · 공유코드로 합류 (PIN 4자리 인증)</h2>
-    <p style="margin-bottom:10px; color:var(--ink-2);">
-      모든 참가자는 <strong>이름 · 학교 · 학번(또는 닉네임, 행사 설정 시 전화번호) · 개인 PIN 4자리</strong>를 입력하고
-      <strong>개인정보 수집·이용 본인 동의</strong>를 체크한 뒤 참여합니다.
-    </p>
-    <div class="grid-2">
-      <div class="sub-box">
-        <h3>A. 팀 리더 — 새 팀 만들기</h3>
-        <ol>
-          <li>운영자에게 받은 <strong>참가자 등록 URL</strong> 또는 <strong>승인코드</strong>를 준비합니다.</li>
-          <li>상단 <strong>로그인 · 승인코드</strong> → <strong>새 팀 만들기</strong> 탭에서 이름·학번(또는 닉네임)·학교·개인 PIN 4자리·승인코드·초기 팀명을 입력하고 본인 동의 후 시작합니다.</li>
-          <li>팀이 만들어지면 <strong>팀 공유코드(TEAM-XXXX)</strong>와 <strong>팀별 전용 URL</strong>이 발급됩니다.</li>
-        </ol>
+  <!-- ==================== 0. 공통 요약 ==================== -->
+  <div class="role-panel" id="panel-common">
+    <section class="hero">
+      <span class="badge">USER MANUAL · 공통 요약</span>
+      <h1>StartCheck 4단계 이용 매뉴얼</h1>
+      <p>
+        우리 동네 문제 고르기부터 아이디어 정리, AI로 만들기, 발표자료 만들기까지
+        팀원(<strong>리더 포함 최대 5명</strong>)과 함께 안전하게 완성하는 안내서입니다.
+      </p>
+      <div class="flow-bar">
+        <div class="flow-step">
+          <div class="flow-num">STEP 1</div>
+          <div class="flow-name">문제 고르기</div>
+          <div class="flow-desc">대표 사례 선택 또는 3가지 체크 후 직접 입력</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">STEP 2</div>
+          <div class="flow-name">아이디어 정리</div>
+          <div class="flow-desc">5가지 점검 · 현장 확인 · 기능 3개 · AI 도구 선택</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">STEP 3</div>
+          <div class="flow-name">AI로 만들기</div>
+          <div class="flow-desc">첫 화면 → 핵심 기능 → 발표용 다듬기 순서대로 제작</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">STEP 4</div>
+          <div class="flow-name">발표자료 만들기</div>
+          <div class="flow-desc">디자인·스타일 선택 + 사진 체크리스트 → 7장 발표안</div>
+        </div>
       </div>
-      <div class="sub-box">
-        <h3>B. 팀원 — 공유코드로 합류 (리더 포함 최대 5명)</h3>
-        <ol>
-          <li>팀 리더에게 받은 <strong>팀별 전용 URL</strong>을 열거나 <strong>기존 팀 합류</strong> 탭을 선택합니다. (대리 등록 불가, 본인 동의 필수)</li>
-          <li><strong>이름 · 학번(또는 닉네임) · 학교 · 개인 PIN 4자리</strong>를 입력하고 본인 동의 후 합류합니다.</li>
-          <li>비로그인 상태에서 적어 둔 초안이 있으면 <strong>[팀 DB 내용 불러오기 (권장)]</strong> 또는 <strong>[빈 섹션에만 내 초안 채우기]</strong> 중 선택할 수 있습니다.</li>
-          <li>다시 접속할 때는 <strong>이름 + 학번(또는 닉네임) + PIN 4자리</strong>가 일치해야 기존 역할(리더 포함)과 세션이 복원됩니다.</li>
-        </ol>
-      </div>
-    </div>
-    <div class="tip">
-      팀명 수정 단일 진입점: 팀 생성 시 초기 팀명을 1회 입력하며, 이후 상단 TEAM 배지와 2단계 팀명 칸은 읽기 전용으로 동기화됩니다. 팀명 변경은 <strong>팀 리더만 [팀 관리] 모달</strong>에서 할 수 있습니다.
-    </div>
-  </section>
+    </section>
 
-  <section class="card">
-    <h2><span class="badge">02</span> 4단계 상세 진행 가이드</h2>
-    <div class="grid-2">
-      <div class="sub-box">
-        <h3>1단계 · 문제 고르기</h3>
-        <p>대표 사례 13건을 지역·키워드로 살펴보거나, 로컬실록지리지에서 찾은 우리 동네 문제를 하단 <strong>+ 직접 입력하기</strong>로 등록합니다. 직접 입력 시 <strong>① 누가/대상 ② 어떤 불편 ③ 언제·어디서 발생</strong> 3가지 최소 요건을 확인합니다.</p>
+    <section class="card">
+      <h2><span class="badge">01</span> 시작하기 · 팀 만들기 · 공유코드로 합류 (PIN 4자리 인증)</h2>
+      <p style="margin-bottom:10px; color:var(--ink-2);">
+        모든 참가자는 <strong>이름 · 학교 · 학번(또는 닉네임, 행사 설정 시 전화번호) · 개인 PIN 4자리</strong>를 입력하고
+        <strong>개인정보 수집·이용 본인 동의</strong>를 체크한 뒤 참여합니다.
+      </p>
+      <div class="grid-2">
+        <div class="sub-box">
+          <h3>A. 팀 리더 — 새 팀 만들기</h3>
+          <ol>
+            <li>운영자에게 받은 <strong>참가자 등록 URL</strong> 또는 <strong>승인코드</strong>를 준비합니다.</li>
+            <li>상단 <strong>로그인 · 승인코드</strong> → <strong>새 팀 만들기</strong> 탭에서 이름·학번(또는 닉네임)·학교·개인 PIN 4자리·승인코드·초기 팀명을 입력하고 본인 동의 후 시작합니다.</li>
+            <li>팀이 만들어지면 <strong>팀 공유코드(TEAM-XXXX)</strong>와 <strong>팀별 전용 URL</strong>이 발급됩니다.</li>
+          </ol>
+        </div>
+        <div class="sub-box">
+          <h3>B. 팀원 — 공유코드로 합류 (리더 포함 최대 5명)</h3>
+          <ol>
+            <li>팀 리더에게 받은 <strong>팀별 전용 URL</strong>을 열거나 <strong>기존 팀 합류</strong> 탭을 선택합니다. (대리 등록 불가, 본인 동의 필수)</li>
+            <li><strong>이름 · 학번(또는 닉네임) · 학교 · 개인 PIN 4자리</strong>를 입력하고 본인 동의 후 합류합니다.</li>
+            <li>비로그인 상태에서 적어 둔 초안이 있으면 <strong>[팀 DB 내용 불러오기 (권장)]</strong> 또는 <strong>[빈 섹션에만 내 초안 채우기]</strong> 중 선택할 수 있습니다.</li>
+            <li>다시 접속할 때는 <strong>이름 + 학번(또는 닉네임) + PIN 4자리</strong>가 일치해야 기존 역할(리더 포함)과 세션이 복원됩니다.</li>
+          </ol>
+        </div>
       </div>
-      <div class="sub-box">
-        <h3>2단계 · 아이디어 정리</h3>
-        <p>5가지 점검(<em>1. 실제로 겪는 불편인가요? / 2. 누가 가장 먼저 쓸까요? / 3. 어디서 직접 물어볼 수 있나요? / 4. 오늘 꼭 만들 핵심 기능은? / 5. 앞으로 어떻게 계속 운영할까요?</em>)을 채우고, <strong>누가 쓰나요? (주 사용자) · 기대하는 변화 (1문장)</strong>와 <strong>실제로 확인한 반응 · 확인 후 바뀐 점</strong>을 적습니다. <strong>서비스 이름·한 줄 소개 · 계속 운영하는 방법 · 꼭 넣을 기능 3개 · 만들 때 쓸 AI 도구</strong>를 정한 뒤 <strong>AI에게 아이디어 점검받기</strong>(ChatGPT / Gemini)로 보완하세요.</p>
+      <div class="tip">
+        팀명 수정 단일 진입점: 팀 생성 시 초기 팀명을 1회 입력하며, 이후 상단 TEAM 배지와 2단계 팀명 칸은 읽기 전용으로 동기화됩니다. 팀명 변경은 <strong>팀 리더만 [팀 관리] 모달</strong>에서 할 수 있습니다.
       </div>
-      <div class="sub-box">
-        <h3>3단계 · AI로 만들기</h3>
-        <p>2단계에서 고른 AI 도구(기본·AI Studio·Replit·Lovable·v0)에 맞춰 요청 글이 자동으로 달라집니다. <strong>1. 첫 화면 만들기 → 2. 핵심 기능 넣고 실제로 동작하게 만들기 → 3. 오류 고치고 발표용으로 깔끔하게 다듬기</strong> 순서대로 한 번에 하나씩 복사해 붙여넣으세요. 오늘 만드는 <em>시연용 범위(브라우저 localStorage 저장)</em>와 <em>실제 계속 운영하는 방법(DB·로그인·관리자·외부 API)</em>을 구분해 안내합니다.</p>
-      </div>
-      <div class="sub-box">
-        <h3>4단계 · 발표자료 만들기</h3>
-        <p><strong>깔끔한 보고서 · 어두운 무대 발표 · 강조형 심플 · 카드 정리 · 활기찬 포인트 스타일</strong> 등 6가지 디자인과 <strong>글·표 중심 / 사진·화면 중심</strong>을 고릅니다. 복사 버튼은 글만 복사하므로 <strong>외부 AI에 직접 첨부할 사진 체크리스트</strong>(문제 현장 사진·인터뷰 사진·만든 화면 캡처 등 최대 6장 자동 압축)의 사진을 슬라이드 번호에 맞춰 AI 대화창에 직접 올려 주세요. <strong>[첨부 사진 일괄 다운로드]</strong>와 오프라인에서도 사진이 안 깨지는 <strong>[사진 포함 발표 요약 HTML 내려받기]</strong>를 지원합니다.</p>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="card">
-    <h2><span class="badge">03</span> 동시편집 보호 · 만료 전 백업 &amp; 30일 파기 정책</h2>
-    <ul>
-      <li><strong>단계별 동시편집 보호:</strong> 1~4단계 작업 내용은 섹션별(문제·아이디어·서비스·발표자료)로 나누어 저장되며, 8초 간격 자동 동기화와 포커스 복귀 즉시 동기화를 지원합니다. 입력 중인 칸은 덮어쓰지 않으며, 같은 단계를 팀원이 먼저 수정하면 <strong>[최신 내용 불러오기] / [내 내용 유지]</strong> 배너가 표시됩니다.</li>
-      <li><strong>만료 24시간 전(D-1) 백업 경고:</strong> 승인코드 만료까지 24시간 이내로 남으면 화면 상단에 경고 배너와 <strong>[지금 백업하기]</strong> 버튼이 나타납니다.</li>
-      <li><strong>우리 팀 전체 작업 내보내기:</strong> 상단 <strong>[전체 백업]</strong> 또는 팀 관리 모달의 <strong>[우리 팀 전체 작업 내보내기]</strong>에서 JSON 백업, 제출용 Markdown, 사진이 인라인 포함된 HTML 요약을 언제든 내려받을 수 있습니다.</li>
-    </ul>
-    <div class="warn-tip">
-      개인정보 보관 및 파기 정책: 수집된 개인정보와 팀 작업·첨부 사진은 <strong>승인코드 만료 후 30일간 보관한 뒤 운영자가 CSV 백업 후 DB와 첨부 사진을 일괄 파기</strong>합니다. 제3자 제공은 없으며, 만료 전 반드시 우리 팀 작업을 백업해 두세요.
-    </div>
-  </section>
+    <section class="card">
+      <h2><span class="badge">02</span> 4단계 상세 진행 가이드</h2>
+      <div class="grid-2">
+        <div class="sub-box">
+          <h3>1단계 · 문제 고르기</h3>
+          <p>대표 사례 13건을 지역·키워드로 살펴보거나, 로컬실록지리지에서 찾은 우리 동네 문제를 하단 <strong>+ 직접 입력하기</strong>로 등록합니다. 직접 입력 시 <strong>① 누가/대상 ② 어떤 불편 ③ 언제·어디서 발생</strong> 3가지 최소 요건을 확인합니다.</p>
+        </div>
+        <div class="sub-box">
+          <h3>2단계 · 아이디어 정리</h3>
+          <p>5가지 점검(<em>1. 실제로 겪는 불편인가요? / 2. 누가 가장 먼저 쓸까요? / 3. 어디서 직접 물어볼 수 있나요? / 4. 오늘 꼭 만들 핵심 기능은? / 5. 앞으로 어떻게 계속 운영할까요?</em>)을 채우고, <strong>누가 쓰나요? (주 사용자) · 기대하는 변화 (1문장)</strong>와 <strong>실제로 확인한 반응 · 확인 후 바뀐 점</strong>을 적습니다. <strong>서비스 이름·한 줄 소개 · 계속 운영하는 방법 · 꼭 넣을 기능 3개 · 만들 때 쓸 AI 도구</strong>를 정한 뒤 <strong>AI에게 아이디어 점검받기</strong>(ChatGPT / Gemini)로 보완하세요.</p>
+        </div>
+        <div class="sub-box">
+          <h3>3단계 · AI로 만들기</h3>
+          <p>2단계에서 고른 AI 도구(기본·AI Studio·Replit·Lovable·v0)에 맞춰 요청 글이 자동으로 달라집니다. <strong>1. 첫 화면 만들기 → 2. 핵심 기능 넣고 실제로 동작하게 만들기 → 3. 오류 고치고 발표용으로 깔끔하게 다듬기</strong> 순서대로 한 번에 하나씩 복사해 붙여넣으세요. 오늘 만드는 <em>시연용 범위(브라우저 localStorage 저장)</em>와 <em>실제 계속 운영하는 방법(DB·로그인·관리자·외부 API)</em>을 구분해 안내합니다.</p>
+        </div>
+        <div class="sub-box">
+          <h3>4단계 · 발표자료 만들기</h3>
+          <p><strong>깔끔한 보고서 · 어두운 무대 발표 · 강조형 심플 · 카드 정리 · 활기찬 포인트 스타일</strong> 등 6가지 디자인과 <strong>글·표 중심 / 사진·화면 중심</strong>을 고릅니다. 복사 버튼은 글만 복사하므로 <strong>외부 AI에 직접 첨부할 사진 체크리스트</strong>(문제 현장 사진·인터뷰 사진·만든 화면 캡처 등 최대 6장 자동 압축)의 사진을 슬라이드 번호에 맞춰 AI 대화창에 직접 올려 주세요. <strong>[첨부 사진 일괄 다운로드]</strong>와 오프라인에서도 사진이 안 깨지는 <strong>[사진 포함 발표 요약 HTML 내려받기]</strong>를 지원합니다.</p>
+        </div>
+      </div>
+    </section>
 
-  <section class="card">
-    <h2><span class="badge">04</span> 자주 묻는 질문 (FAQ)</h2>
-    <div class="faq-list">
-      <div class="faq-item">
-        <strong>Q1. 상단 팀명이나 2단계 팀명을 수정할 수 없어요.</strong>
-        <p>팀명 수정 진입점은 <strong>[팀 관리] 모달</strong> 한 곳으로 통일되어 있으며, <strong>팀 리더 1명만</strong> 수정할 수 있습니다. 리더 변경(위임)이 필요하면 운영자에게 요청하세요.</p>
+    <section class="card">
+      <h2><span class="badge">03</span> 동시편집 보호 · 만료 전 백업 &amp; 30일 파기 정책</h2>
+      <ul>
+        <li><strong>단계별 동시편집 보호:</strong> 1~4단계 작업 내용은 섹션별(문제·아이디어·서비스·발표자료)로 나누어 저장되며, 8초 간격 자동 동기화와 포커스 복귀 즉시 동기화를 지원합니다. 입력 중인 칸은 덮어쓰지 않으며, 같은 단계를 팀원이 먼저 수정하면 <strong>[최신 내용 불러오기] / [내 내용 유지]</strong> 배너가 표시됩니다.</li>
+        <li><strong>만료 24시간 전(D-1) 백업 경고:</strong> 승인코드 만료까지 24시간 이내로 남으면 화면 상단에 경고 배너와 <strong>[지금 백업하기]</strong> 버튼이 나타납니다.</li>
+        <li><strong>우리 팀 전체 작업 내보내기:</strong> 상단 <strong>[전체 백업]</strong> 또는 팀 관리 모달의 <strong>[우리 팀 전체 작업 내보내기]</strong>에서 JSON 백업, 제출용 Markdown, 사진이 인라인 포함된 HTML 요약을 언제든 내려받을 수 있습니다.</li>
+      </ul>
+      <div class="warn-tip">
+        개인정보 보관 및 파기 정책: 수집된 개인정보와 팀 작업·첨부 사진은 <strong>승인코드 만료 후 30일간 보관한 뒤 운영자가 CSV 백업 후 DB와 첨부 사진을 일괄 파기</strong>합니다. 제3자 제공은 없으며, 만료 전 반드시 우리 팀 작업을 백업해 두세요.
       </div>
-      <div class="faq-item">
-        <strong>Q2. 개인 PIN 4자리를 잊어버렸거나 5회 틀려 잠겼어요.</strong>
-        <p>PIN을 5회 연속 잘못 입력하면 보안을 위해 5분간 자동 잠금됩니다. 5분 뒤 다시 시도하거나 행사 운영자(어드민)에게 <strong>PIN 초기화</strong>를 요청하면 다음 접속 시 새 PIN 4자리를 설정할 수 있습니다.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="badge">04</span> 자주 묻는 질문 (FAQ)</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <strong>Q1. 상단 팀명이나 2단계 팀명을 수정할 수 없어요.</strong>
+          <p>팀명 수정 진입점은 <strong>[팀 관리] 모달</strong> 한 곳으로 통일되어 있으며, <strong>팀 리더 1명만</strong> 수정할 수 있습니다. 리더 변경(위임)이 필요하면 운영자에게 요청하세요.</p>
+        </div>
+        <div class="faq-item">
+          <strong>Q2. 개인 PIN 4자리를 잊어버렸거나 5회 틀려 잠겼어요.</strong>
+          <p>PIN을 5회 연속 잘못 입력하면 보안을 위해 5분간 자동 잠금됩니다. 5분 뒤 다시 시도하거나 행사 운영자(어드민)에게 <strong>PIN 초기화</strong>를 요청하면 다음 접속 시 새 PIN 4자리를 설정할 수 있습니다.</p>
+        </div>
+        <div class="faq-item">
+          <strong>Q3. 팀원이 5명을 넘어 합류할 수 있나요?</strong>
+          <p>아니요. 한 팀은 <strong>리더 포함 최대 5명</strong>까지만 등록할 수 있습니다. 잘못 등록된 팀원이 있으면 리더가 [팀 관리]에서 제외할 수 있습니다.</p>
+        </div>
+        <div class="faq-item">
+          <strong>Q4. 체험 모드(?demo=1)에서는 다른 문제를 고를 수 없나요?</strong>
+          <p>체험 모드는 1개의 대표 고정 아이디어로 1~4단계 흐름을 빠르게 체험하도록 제한되어 있습니다. 운영자에게 정식 승인코드를 받아 시작하면 모든 지역 문제 선택과 직접 입력이 열립니다.</p>
+        </div>
       </div>
-      <div class="faq-item">
-        <strong>Q3. 팀원이 5명을 넘어 합류할 수 있나요?</strong>
-        <p>아니요. 한 팀은 <strong>리더 포함 최대 5명</strong>까지만 등록할 수 있습니다. 잘못 등록된 팀원이 있으면 리더가 [팀 관리]에서 제외할 수 있습니다.</p>
+    </section>
+  </div>
+
+  <!-- ==================== 1. 팀원용 매뉴얼 (03-member-manual.md) ==================== -->
+  <div class="role-panel" id="panel-member" hidden>
+    <section class="hero">
+      <span class="badge badge-accent">ROLE 3 · 팀원용 매뉴얼</span>
+      <h1>팀 공유코드·초대 링크로 합류하는 팀원 가이드</h1>
+      <p>팀 리더에게 받은 초대 링크나 공유코드로 합류해 4단계를 함께 완성하고, 내 작업을 안전하게 지키는 방법입니다.</p>
+      <div class="quick-links no-print">
+        <a class="btn btn-primary" href="./?register=1">기존 팀 합류 열기 ↗</a>
+        <a class="btn" href="./index.html">빌더 홈 ↗</a>
+        <a class="btn" href="./?demo=1&role=leader">사전 연습 데모 ↗</a>
       </div>
-      <div class="faq-item">
-        <strong>Q4. 체험 모드(?demo=1)에서는 다른 문제를 고를 수 없나요?</strong>
-        <p>체험 모드는 1개의 대표 고정 아이디어로 1~4단계 흐름을 빠르게 체험하도록 제한되어 있습니다. 운영자에게 정식 승인코드를 받아 시작하면 모든 지역 문제 선택과 직접 입력이 열립니다.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="badge">01</span> 팀에 합류하는 방법</h2>
+      <ol>
+        <li>팀 리더에게 받은 <strong>팀별 전용 초대 링크</strong>를 열거나, <strong>참가자 등록</strong>(<code>?register=1</code>) → <strong>기존 팀 합류 (공유코드)</strong> 탭을 선택합니다.</li>
+        <li>아래 정보를 <strong>본인이 직접</strong> 입력합니다.
+          <ul>
+            <li><strong>이름 · 학교 · 학번(또는 닉네임, 행사 설정 시 전화번호)</strong></li>
+            <li><strong>개인 PIN 4자리</strong> <em>(내가 다시 들어올 때 쓸 나만의 숫자 4자리! 꼭 기억하세요)</em></li>
+            <li><strong>팀 공유코드</strong> (<code>TEAM-XXXX</code>) — 전용 링크로 열면 자동 입력됩니다.</li>
+          </ul>
+        </li>
+        <li><strong>개인정보 수집·이용 본인 동의</strong> 체크박스를 체크하고 합류합니다. (한 팀은 <strong>리더 포함 최대 5명</strong>까지 합류 가능)</li>
+        <li>미리 써 둔 초안이 있으면 <strong>[팀 DB 내용 불러오기 (권장)]</strong> 또는 <strong>[빈 섹션에만 내 초안 채우기]</strong> 중 고르세요.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2><span class="badge">02</span> 다시 접속할 때 &amp; 주의할 점</h2>
+      <ul>
+        <li>브라우저를 닫았거나 다른 기기에서 열 때도 <strong>기존 팀 합류</strong>에서 <strong>같은 이름 + 학번(또는 닉네임) + 내 PIN 4자리</strong>를 입력하면 내 작업과 역할이 그대로 복원됩니다.</li>
+        <li><strong>PIN을 5번 연속 틀리면 5분간 잠깁니다.</strong> 잊어버렸다면 팀리더(선생님)나 운영자에게 <strong>PIN 초기화</strong>를 요청하세요.</li>
+        <li><strong>팀명 수정</strong>은 팀리더만 <strong>[팀 관리]</strong>에서 할 수 있습니다. 상단 TEAM 배지와 2단계 팀명 칸은 팀원에게는 읽기 전용으로 보입니다.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2><span class="badge">03</span> 팀원과 나눠서 작업하는 팁</h2>
+      <div class="grid-2">
+        <div class="sub-box">
+          <h3>1단계 · 문제 고르기</h3>
+          <p>우리 동네 문제를 찾거나 <em>로컬실록지리지</em>에서 사례를 골라 <strong>① 누가 ② 어떤 불편 ③ 언제·어디서</strong>를 정리합니다.</p>
+        </div>
+        <div class="sub-box">
+          <h3>2단계 · 아이디어 정리</h3>
+          <p>역할을 나눠 <strong>5가지 점검</strong>, <strong>인터뷰 질문·실제 확인 반응·바뀐 점</strong>, <strong>핵심 기능 3개</strong>를 채웁니다. <strong>AI에게 아이디어 점검받기</strong>를 복사해 ChatGPT·Gemini 피드백도 반영해 보세요.</p>
+        </div>
+        <div class="sub-box">
+          <h3>3단계 · AI로 만들기</h3>
+          <p>1번(<strong>첫 화면 만들기</strong>) → 2번(<strong>핵심 기능</strong>) → 3번(<strong>오류 수정</strong>) 순서대로 <strong>한 번에 하나씩 복사해 AI 도구에 붙여넣기</strong> 합니다. 완성 화면은 꼭 캡처해 두세요!</p>
+        </div>
+        <div class="sub-box">
+          <h3>4단계 · 발표자료 만들기</h3>
+          <p>디자인·스타일을 고르고 <strong>외부 AI에 직접 첨부할 사진 체크리스트</strong>에 캡처·현장 사진을 올립니다. <strong>[복사]는 글만 복사</strong>되므로 Gamma·Claude·ChatGPT·미리캔버스 AI 대화창에 체크리스트 사진을 <strong>직접 끌어다 올려</strong> 마무리하세요.</p>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <section class="card">
+      <h2><span class="badge">04</span> 내 작업이 날아가지 않게 쓰는 법</h2>
+      <ul>
+        <li>작업 내용은 <strong>8초마다 자동으로 저장</strong>되고, 다른 창에서 돌아오면 바로 맞춰집니다.</li>
+        <li><strong>지금 내가 쓰고 있는 칸은 다른 팀원이 절대 덮어쓰지 않습니다.</strong></li>
+        <li>같은 단계를 친구가 먼저 고쳤으면 상단 알림에서 친구 수정본을 쓸 때 <strong>[최신 내용 불러오기]</strong>, 내 수정본을 남길 때 <strong>[내 내용 유지]</strong>를 고르세요.</li>
+        <li>승인코드 만료 24시간 전(D-1)부터 상단에 경고 배너가 뜹니다. 발표가 끝나면 <strong>[전체 백업]</strong>이나 <strong>[사진 포함 발표 요약 HTML 내려받기]</strong>로 우리 팀 결과물을 꼭 저장해 두세요.</li>
+      </ul>
+      <div class="warn-tip">승인코드 만료 후 30일이 지나면 서버 데이터와 첨부 사진이 모두 삭제되므로 만료 전 반드시 백업하세요.</div>
+    </section>
+  </div>
+
+  <!-- ==================== 2. 팀리더 · 교사용 매뉴얼 (02-leader-teacher-manual.md) ==================== -->
+  <div class="role-panel" id="panel-leader" hidden>
+    <section class="hero">
+      <span class="badge badge-accent">ROLE 2 · 팀리더 · 교사용 매뉴얼</span>
+      <h1>팀 생성 · 팀원 초대 · 4단계 지도 가이드</h1>
+      <p>팀장 학생 또는 팀을 생성·지도하는 담당 교사가 승인코드로 팀을 만들고 1~4단계를 이끄는 실무 안내서입니다.</p>
+      <div class="quick-links no-print">
+        <a class="btn btn-primary" href="./?register=1">새 팀 만들기 (승인코드) ↗</a>
+        <a class="btn" href="./index.html">빌더 홈 ↗</a>
+        <a class="btn" href="./?demo=1&role=leader">리더 사전 연습 데모 ↗</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="badge">01</span> 시작 전 준비물 &amp; 새 팀 만들기</h2>
+      <ol>
+        <li>운영자에게 받은 <strong>승인코드</strong>(유효기간 내)와 <strong>이름 / 학교 / 학번(또는 닉네임) / 개인 PIN 4자리</strong>를 준비합니다.</li>
+        <li><strong>참가자 등록</strong>(<code>?register=1</code>) 또는 상단 <strong>로그인 · 승인코드 → 새 팀 만들기 (승인코드)</strong> 탭을 선택합니다.</li>
+        <li>이름·학교·학번(또는 닉네임)·<strong>개인 PIN 4자리</strong>·승인코드·<strong>초기 팀명(1회 입력)</strong>을 적고 <strong>개인정보 수집·이용 본인 동의</strong> 후 시작합니다.</li>
+        <li>생성 즉시 <strong>팀 공유코드(TEAM-XXXX)</strong>와 <strong>팀별 전용 URL</strong>이 발급됩니다. 상단 <strong>팀 관리 (1/5)</strong>에서 <strong>팀 전용 초대 링크 복사</strong>를 눌러 팀원에게 전달하세요.</li>
+      </ol>
+      <div class="tip">한 팀은 <strong>리더 포함 최대 5명</strong>까지 합류할 수 있으며, 팀원 본인이 직접 동의·PIN 설정 후 합류해야 합니다 (대리 등록 불가).</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="badge">02</span> 팀리더 / 담당 교사 권한 규칙</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>항목</th><th>규칙</th></tr></thead>
+          <tbody>
+            <tr><td><strong>팀명 수정</strong></td><td><strong>팀리더 1명만</strong>, <strong>[팀 관리] 모달</strong> 한 곳에서만 수정 가능 <em>(상단 TEAM 배지와 2단계 팀명 칸은 읽기 전용 자동 동기화)</em></td></tr>
+            <tr><td><strong>팀원 제외</strong></td><td>잘못 들어온 팀원이 있으면 <strong>[팀 관리]</strong>에서 제외 가능</td></tr>
+            <tr><td><strong>리더 변경(위임)</strong></td><td>교사가 팀을 만든 뒤 학생에게 리더를 넘기거나 리더 결석 시 변경해야 하면 <strong>운영자(어드민)에게 요청</strong></td></tr>
+            <tr><td><strong>PIN 분실·잠금</strong></td><td>5회 연속 틀리면 <strong>5분 자동 잠금</strong> → 5분 뒤 재시도하거나 운영자에게 <strong>PIN 초기화</strong> 요청</td></tr>
+            <tr><td><strong>재접속 방법</strong></td><td><code>이름 + 학번(또는 닉네임) + 개인 PIN 4자리</code>가 모두 일치해야 리더 권한과 작업이 그대로 복원됨</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="badge">03</span> 4단계 팀 진행 · 지도 포인트</h2>
+      <div class="grid-2">
+        <div class="sub-box">
+          <h3>1단계 · 문제 고르기</h3>
+          <p>대표 사례 13건을 탐색하거나 <strong>로컬실록지리지</strong>에서 찾은 문제를 하단 <strong>+ 직접 입력하기</strong>로 등록합니다. 직접 입력 시 <strong>① 누가/대상 ② 어떤 불편 ③ 언제·어디서 발생</strong> 3가지가 모두 들어갔는지 확인해 주세요.</p>
+        </div>
+        <div class="sub-box">
+          <h3>2단계 · 아이디어 정리</h3>
+          <p><strong>5가지 점검</strong>은 <code>[예시 자동 채우기]</code>로 뼈대를 잡은 뒤 반드시 현장 내용으로 고치게 하세요. 특히 <strong>실제로 확인한 반응</strong>과 <strong>확인 후 바뀐 점</strong>을 1~2줄 적게 하고, <strong>AI에게 아이디어 점검받기</strong> 피드백 1~2개를 반영합니다.</p>
+        </div>
+        <div class="sub-box">
+          <h3>3단계 · AI로 만들기</h3>
+          <p>선택한 AI 도구별 프롬프트를 <strong>1. 첫 화면 → 2. 핵심 기능 → 3. 발표용 다듬기</strong> 순서대로 한 번에 하나씩 실행합니다. 오늘 만든 <em>시연용 범위(localStorage)</em>와 <em>실제 계속 운영할 방안(DB·로그인·관리자·외부 API)</em>을 구분해 발표하도록 지도하세요.</p>
+        </div>
+        <div class="sub-box">
+          <h3>4단계 · 발표자료 만들기</h3>
+          <p><strong>외부 AI에 직접 첨부할 사진 체크리스트</strong>(최대 6장 자동 압축)에 문제 현장·인터뷰·앱 캡처 사진을 올립니다. <strong>[복사] 버튼은 글만 복사</strong>되므로 외부 AI 대화창에 사진을 직접 끌어다 올리도록 안내하세요.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="badge">04</span> 동시편집 보호 &amp; 마감 전 백업</h2>
+      <ul>
+        <li>1~4단계는 섹션별 8초 자동 동기화 + 창 복귀 즉시 동기화를 지원하며, 입력 중인 칸은 덮어쓰지 않습니다. 충돌 시 <strong>[최신 내용 불러오기] / [내 내용 유지]</strong> 배너로 선택합니다.</li>
+        <li>승인코드 만료 24시간 전(D-1) 상단에 <strong>[지금 백업하기]</strong> 경고가 뜹니다. 최종 제출 전 <strong>[전체 백업]</strong> 또는 <strong>[팀 관리 → 우리 팀 전체 작업 내보내기]</strong>(JSON · Markdown · 사진 포함 HTML)를 꼭 내려받아 두세요.</li>
+        <li>승인코드 만료 후 <strong>30일간 보관 뒤 DB와 첨부 사진이 일괄 파기</strong>됩니다.</li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- ==================== 3. 관리자용 매뉴얼 (01-admin-manual.md) ==================== -->
+  <div class="role-panel" id="panel-admin" hidden>
+    <section class="hero">
+      <span class="badge badge-accent">ROLE 1 · 관리자용 매뉴얼</span>
+      <h1>행사 운영자 · 기관 담당자 어드민 가이드</h1>
+      <p>Supabase Auth 관리자 로그인, 승인코드 발급·관리, 현장 문제 대응(PIN 초기화·리더 위임), 행사 종료 후 백업·파기 절차를 안내합니다.</p>
+      <div class="quick-links no-print">
+        <a class="btn btn-primary" href="./admin.html">관리자 어드민 열기 ↗</a>
+        <a class="btn" href="./admin.html?demo=1">어드민 데모 (실 DB 미연결) ↗</a>
+        <a class="btn" href="./?register=1">참가자 등록 URL ↗</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="badge">01</span> 로그인 및 보안 유의사항</h2>
+      <ul>
+        <li><strong>관리자 계정 (ID):</strong> <code>startherebolg@gmail.com</code> <em>(비밀번호는 문서에 기재하지 않고 별도 안전 채널로만 관리)</em></li>
+        <li><code>admin.html</code>은 <strong>Supabase Auth(이메일/비밀번호) + <code>admin_users</code> 화이트리스트</strong>로 보호됩니다. 비로그인 상태에서는 팀 목록·승인코드·학생 개인정보가 전혀 보이지 않습니다.</li>
+        <li><strong>외부 시연 주의:</strong> 사전 영업·기관 시연에는 반드시 실 DB와 분리된 <strong><code>admin.html?demo=1</code></strong> 및 <strong><code>?demo=1&amp;role=leader</code></strong>를 사용하세요.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2><span class="badge">02</span> 상단 메뉴 구성 &amp; 행사 전 준비</h2>
+      <div class="table-wrap" style="margin-bottom:14px;">
+        <table>
+          <thead><tr><th>탭 / 버튼</th><th>기능</th></tr></thead>
+          <tbody>
+            <tr><td><strong>팀별 관리</strong></td><td>생성된 팀·팀원 현황 조회, 팀 차단/해제, <strong>리더 지정(위임)</strong>, <strong>PIN 초기화</strong>, 팀원 제외, 팀별 CSV 내보내기, 만료 팀 일괄 삭제</td></tr>
+            <tr><td><strong>승인코드 관리</strong></td><td>새 승인코드 발급, 등록 URL 복사, <code>+7일 연장</code>, 즉시 만료, 폐기/복원, 승인코드 CSV 내보내기</td></tr>
+            <tr><td><strong>Supabase SQL</strong></td><td>v5 마이그레이션 SQL(<code>supabase_migration_v5.sql</code>) 확인·복사</td></tr>
+            <tr><td><strong>새로고침 / 로그아웃</strong></td><td>최신 DB 상태 반영 · 공용 PC 사용 후 반드시 로그아웃</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ol>
+        <li><strong>승인코드 관리</strong> 탭에서 행사명·학교 메모, 유효기간(일), 발급 수량을 입력하고 <strong>+ 코드 발급</strong>을 클릭합니다.</li>
+        <li>코드 옆 <strong>등록 URL 복사</strong>를 눌러 팀리더/담당 교사에게 <strong>승인코드 + 참가자 등록 URL</strong>을 함께 전달합니다.</li>
+        <li>필요 시 <strong>승인코드 CSV 내보내기</strong>로 배포 명부를 저장합니다.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2><span class="badge">03</span> 행사 중 현장 대응 (`팀별 관리` / `승인코드 관리`)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>현장 상황</th><th>관리자 처리 방법</th></tr></thead>
+          <tbody>
+            <tr><td><strong>리더 결석 / 오등록으로 리더 변경</strong></td><td>해당 팀원 옆 <strong>리더 지정</strong> 클릭 (팀명 수정·팀원 제외 권한 즉시 위임)</td></tr>
+            <tr><td><strong>PIN 4자리 분실 또는 5회 오류 잠금(5분)</strong></td><td>해당 팀원 옆 <strong>PIN 초기화</strong> 클릭 → 다음 접속 시 새 PIN 4자리 재설정 가능</td></tr>
+            <tr><td><strong>잘못 등록된 팀원 삭제</strong></td><td>팀원 옆 <strong>제외</strong> 클릭 <em>(팀은 리더 포함 최대 5명)</em></td></tr>
+            <tr><td><strong>오용 팀 즉시 중지</strong></td><td>해당 팀 <strong>팀 차단</strong> 클릭 (해제 시 복구)</td></tr>
+            <tr><td><strong>행사 기간 연장 / 코드 유출 차단</strong></td><td><code>승인코드 관리</code> → <strong>+7일 연장</strong> 또는 <strong>폐기 / 즉시 만료</strong> 클릭</td></tr>
+            <tr><td><strong>진행 현황 보고·출석 취합</strong></td><td><strong>팀별 CSV 내보내기</strong> 클릭</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="badge">04</span> 행사 종료 후 백업·파기 &amp; 체크리스트</h2>
+      <p style="color:var(--ink-2); margin-bottom:10px;">
+        승인코드 만료 후 <strong>30일간 보관</strong> 뒤, 상단의 <strong>[만료 경과 팀 CSV 백업 후 일괄 삭제]</strong> 버튼으로 CSV 백업을 먼저 내려받고 DB 행과 첨부 사진(<code>team-slide-photos</code>)을 함께 삭제합니다. (제3자 제공 없음)
+      </p>
+      <ul class="check-list">
+        <li><span class="check-box"></span><span>공용 노트북·교탁 PC에서 사용 후 반드시 <strong>로그아웃</strong></span></li>
+        <li><span class="check-box"></span><span>외부 시연 시 <strong><code>admin.html?demo=1</code></strong> 사용 (실 DB 노출 방지)</span></li>
+        <li><span class="check-box"></span><span>행사 전 승인코드 유효기간·수량 확인 + <strong>등록 URL</strong> 전달</span></li>
+        <li><span class="check-box"></span><span>행사 중 <code>PIN 초기화</code> · <code>리더 지정</code> · <code>+7일 연장</code> 요청 즉시 대응</span></li>
+        <li><span class="check-box"></span><span>행사 종료 후 만료 <strong>30일 경과 시 CSV 백업 후 일괄 삭제</strong> 실행</span></li>
+      </ul>
+    </section>
+  </div>
+
 </main>
 
 <script src="./config.js"></script>
@@ -345,14 +651,57 @@
 (function(){
   'use strict';
   var slot = document.getElementById('manualSchoolSlot');
-  var urlSchool = '';
-  try { urlSchool = (new URLSearchParams(window.location.search).get('school') || '').trim(); } catch (e) {}
+  var params = null;
+  try { params = new URLSearchParams(window.location.search); } catch (e) {}
+  var urlSchool = params ? (params.get('school') || '').trim() : '';
   var cfgSchool = (window.APP_CONFIG && window.APP_CONFIG.SCHOOL_NAME || '').trim();
   var name = urlSchool || cfgSchool;
   if (name && slot) {
     slot.textContent = name;
     slot.classList.add('is-filled');
   }
+
+  var MD_MAP = {
+    common: { href: './MANUAL.md', label: '공통 요약 마크다운(.md) 내려받기' },
+    member: { href: './docs/manuals/03-member-manual.md', label: '팀원용 매뉴얼(.md) 내려받기' },
+    leader: { href: './docs/manuals/02-leader-teacher-manual.md', label: '팀리더·교사용 매뉴얼(.md) 내려받기' },
+    admin:  { href: './docs/manuals/01-admin-manual.md', label: '관리자용 매뉴얼(.md) 내려받기' }
+  };
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.role-tab'));
+  var panels = {
+    common: document.getElementById('panel-common'),
+    member: document.getElementById('panel-member'),
+    leader: document.getElementById('panel-leader'),
+    admin:  document.getElementById('panel-admin')
+  };
+  var dlLink = document.getElementById('mdDownloadLink');
+
+  function setRole(role, updateUrl){
+    var key = panels[role] ? role : 'common';
+    tabs.forEach(function(b){ b.classList.toggle('is-active', b.getAttribute('data-role') === key); });
+    Object.keys(panels).forEach(function(k){ panels[k].hidden = k !== key; });
+    if (dlLink && MD_MAP[key]) {
+      dlLink.href = MD_MAP[key].href;
+      dlLink.textContent = MD_MAP[key].label;
+    }
+    if (updateUrl && window.history && window.history.replaceState) {
+      try {
+        var u = new URL(window.location.href);
+        if (key === 'common') u.searchParams.delete('role');
+        else u.searchParams.set('role', key);
+        window.history.replaceState(null, '', u.toString());
+      } catch (e) {}
+    }
+  }
+
+  tabs.forEach(function(b){
+    b.addEventListener('click', function(){ setRole(b.getAttribute('data-role'), true); });
+  });
+
+  var initRole = params ? (params.get('role') || 'common').trim().toLowerCase() : 'common';
+  setRole(initRole, false);
+
   document.getElementById('btnPrint').addEventListener('click', function(){ window.print(); });
 })();
 </script>
