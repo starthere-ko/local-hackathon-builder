@@ -977,6 +977,40 @@
     padding:20px;
     background:rgba(17,21,28,.55);
   }
+  .modal-backdrop.is-mandatory-gate{
+    background:rgba(17,21,28,.72);
+  }
+  body.is-auth-locked{overflow:hidden;}
+  body.is-auth-locked #siteHeader,
+  body.is-auth-locked #appMain,
+  body.is-auth-locked #siteFooter{
+    pointer-events:none;
+    user-select:none;
+    filter:blur(2px);
+  }
+  .modal-head-row{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .modal-close-x{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:30px;
+    height:30px;
+    padding:0;
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--surface);
+    color:var(--ink-2);
+    font-size:16px;
+    font-weight:700;
+    line-height:1;
+    flex:0 0 auto;
+  }
+  .modal-close-x:hover:not(:disabled){border-color:var(--ink); color:var(--ink);}
   .modal{
     width:100%;
     max-width:480px;
@@ -1090,7 +1124,7 @@
 </head>
 <body>
 
-<header class="site-header">
+<header class="site-header" id="siteHeader">
   <div class="header-inner">
     <div class="brand">
       <span class="brand-mark">StartCheck</span>
@@ -1176,7 +1210,7 @@
   </div>
 </header>
 
-<main class="main">
+<main class="main" id="appMain">
 
   <!-- ==================== 1. 문제 고르기 ==================== -->
   <section class="panel" id="step-1" role="tabpanel">
@@ -1570,7 +1604,7 @@
 
 </main>
 
-<footer class="site-footer">
+<footer class="site-footer" id="siteFooter">
   <div class="footer-inner">
     <span class="footer-brand">StartCheck</span>
     <span>문제 고르기 → 아이디어 정리 → AI로 만들기 → 발표자료 만들기 · 내용이 자동으로 저장됩니다.</span>
@@ -1589,7 +1623,10 @@
 
 <div id="authModalBackdrop" class="modal-backdrop" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
-    <h2 id="authModalTitle">팀 시작하기 · 팀 합류하기</h2>
+    <div class="modal-head-row">
+      <h2 id="authModalTitle">팀 시작하기 · 팀 합류하기</h2>
+      <button type="button" class="modal-close-x" id="btnCloseAuthModalX" aria-label="닫기" title="닫기">×</button>
+    </div>
     <p class="usage-guide" style="margin-top:8px;">리더는 승인코드로 새 팀을 만들고, 팀원은 리더에게 받은 공유코드(또는 팀별 URL)로 본인이 직접 합류합니다. (리더 포함 최대 5명)</p>
 
     <div class="mode-tabs" role="tablist" aria-label="인증 방식">
@@ -1653,10 +1690,10 @@
     <div class="modal-actions" style="justify-content:space-between; flex-wrap:wrap;">
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button type="button" class="btn btn-danger btn-sm" id="btnLogout" hidden>로그아웃</button>
-        <a class="btn btn-sm btn-ghost" id="btnTryDemoMode" href="./?demo=1&role=leader" hidden>체험 모드로 먼저 둘러보기</a>
+        <a class="btn btn-sm btn-ghost" id="btnTryDemoMode" href="./?demo=1" hidden>데모체험 (고정사례)</a>
       </div>
       <div style="display:flex; gap:8px; margin-left:auto; flex-wrap:wrap;">
-        <button type="button" class="btn btn-ghost" id="btnCloseAuthModal">로그인 없이 둘러보기 (팀 저장 안 됨)</button>
+        <button type="button" class="btn btn-ghost" id="btnCloseAuthModal">닫기</button>
         <button type="button" class="btn btn-primary" id="btnSubmitAuth">새 팀 만들고 시작</button>
       </div>
     </div>
@@ -3566,10 +3603,19 @@
     try {
       var res = await backend.getTeamData(session.teamId, session.memberId, session.sessionToken);
       if (!res || res.reason === 'team_not_found' || res.reason === 'member_removed' || res.reason === 'session_invalid') {
-        session.valid = false;
-        session.reason = (res && res.reason) || 'session_invalid';
-        saveSession();
+        if (unsubscribeTeam) { unsubscribeTeam(); unsubscribeTeam = null; }
+        var expiredReason = (res && res.reason) || 'session_invalid';
+        session = blankSession();
+        session.reason = expiredReason;
+        lsRemove(K_SESSION);
         refreshHeaderAuthTeam();
+        if (isAuthGateRequired()) {
+          openAuthModal({
+            mode: 'join',
+            bannerText: '이전 로그인 세션이 만료되었거나 구성원 정보가 변경되었습니다. 이름 · 개인 PIN 4자리로 다시 로그인해 주세요.',
+            bannerWarn: true
+          });
+        }
         return;
       }
 
@@ -3712,6 +3758,59 @@
       }
       setSyncLabel('동기화됨');
     }
+    if (!isAuthGateRequired()) {
+      setAppBackgroundLocked(false);
+    }
+  }
+
+  function isAuthGateRequired(){
+    return !IS_DEMO && !session.loggedIn;
+  }
+
+  function setAppBackgroundLocked(locked){
+    var on = Boolean(locked);
+    document.body.classList.toggle('is-auth-locked', on);
+    ['siteHeader', 'appMain', 'siteFooter'].forEach(function(id){
+      var node = $(id);
+      if (!node) return;
+      if (on) {
+        node.setAttribute('aria-hidden', 'true');
+        node.setAttribute('inert', '');
+        node.inert = true;
+      } else {
+        node.removeAttribute('aria-hidden');
+        node.removeAttribute('inert');
+        node.inert = false;
+      }
+    });
+  }
+
+  function syncAuthGateControls(){
+    var gate = isAuthGateRequired();
+    $('authModalBackdrop').classList.toggle('is-mandatory-gate', gate);
+    $('btnCloseAuthModal').hidden = gate;
+    $('btnCloseAuthModal').disabled = gate;
+    $('btnCloseAuthModalX').hidden = gate;
+    $('btnCloseAuthModalX').disabled = gate;
+    $('btnCloseAuthModal').textContent = session.loggedIn ? '닫기' : '체험 모드로 닫기';
+    $('btnLogout').hidden = !session.loggedIn;
+    $('btnTryDemoMode').hidden = IS_DEMO || session.loggedIn;
+    if (gate && !$('authModalBackdrop').hidden) {
+      setAppBackgroundLocked(true);
+    } else if (!gate) {
+      setAppBackgroundLocked(false);
+    }
+  }
+
+  function closeAuthModal(force){
+    if (!force && isAuthGateRequired()) {
+      toast('승인코드 또는 팀 공유코드로 로그인해야 이용할 수 있습니다. 둘러보기는 하단 [데모체험 (고정사례)]를 이용해 주세요.');
+      return false;
+    }
+    $('authModalBackdrop').hidden = true;
+    $('authModalBackdrop').classList.remove('is-mandatory-gate');
+    setAppBackgroundLocked(false);
+    return true;
   }
 
   function applyIdentifierFieldMeta(){
@@ -3747,9 +3846,6 @@
     $('authTeamName').value = session.teamName || '';
     $('authShareCode').value = opts.shareCode !== undefined ? opts.shareCode : (session.shareCode || '');
     $('authPrivacyAgree').checked = false;
-    $('btnLogout').hidden = !session.loggedIn;
-    $('btnTryDemoMode').hidden = IS_DEMO || session.loggedIn;
-    $('btnCloseAuthModal').textContent = session.loggedIn ? '닫기' : '로그인 없이 둘러보기 (팀 저장 안 됨)';
     $('localDemoHint').hidden = !IS_DEMO;
 
     var banner = $('authInviteBanner');
@@ -3763,12 +3859,14 @@
 
     setAuthMode(opts.mode || authMode);
     $('authModalBackdrop').hidden = false;
+    syncAuthGateControls();
   }
 
   $('btnOpenAuthModal').addEventListener('click', function(){ openAuthModal(); });
   $('btnReauthFromAlert').addEventListener('click', function(){ openAuthModal({ mode: session.shareCode ? 'join' : 'create', shareCode: session.shareCode || '' }); });
-  $('btnCloseAuthModal').addEventListener('click', function(){ $('authModalBackdrop').hidden = true; });
-  $('authModalBackdrop').addEventListener('click', function(e){ if (e.target === $('authModalBackdrop')) $('authModalBackdrop').hidden = true; });
+  $('btnCloseAuthModal').addEventListener('click', function(){ closeAuthModal(false); });
+  $('btnCloseAuthModalX').addEventListener('click', function(){ closeAuthModal(false); });
+  $('authModalBackdrop').addEventListener('click', function(e){ if (e.target === $('authModalBackdrop')) closeAuthModal(false); });
 
   $('btnFillDemoCode').addEventListener('click', function(){
     if (!IS_DEMO) return;
@@ -3788,9 +3886,16 @@
     sectionUpdatedAt = {};
     hideConflictBanner();
     lsRemove(K_SESSION);
-    $('authModalBackdrop').hidden = true;
     refreshHeaderAuthTeam();
     toast('로그아웃했습니다.');
+    if (isAuthGateRequired()) {
+      openAuthModal({
+        mode: 'create',
+        bannerText: '로그아웃되었습니다. 승인코드로 새 팀을 만들거나 공유코드로 다시 로그인해 주세요.'
+      });
+    } else {
+      closeAuthModal(true);
+    }
   });
 
   async function finalizeJoinWithDraftChoice(result, hadLocalDraft, localSnapshot){
@@ -3801,7 +3906,7 @@
       await applyBackendSessionPayload(result, false);
       startTeamSubscription();
       updateBrowserTeamUrl(session.shareCode);
-      $('authModalBackdrop').hidden = true;
+      closeAuthModal(true);
 
       openModal({
         title: '기존에 작성 중이던 초안이 있습니다',
@@ -3850,7 +3955,7 @@
     startTeamSubscription();
     updateBrowserTeamUrl(session.shareCode);
     setSyncLabel('팀 동기화 완료');
-    $('authModalBackdrop').hidden = true;
+    closeAuthModal(true);
     toast('"' + session.teamName + '" 팀에 합류했습니다. (' + (session.role === 'leader' ? '팀 리더' : '팀원') + ')');
   }
 
@@ -3921,7 +4026,7 @@
         startTeamSubscription();
         updateBrowserTeamUrl(session.shareCode);
         setSyncLabel('팀 동기화 완료');
-        $('authModalBackdrop').hidden = true;
+        closeAuthModal(true);
         toast('팀 생성 완료! 공유코드(' + session.shareCode + ')를 팀원에게 공유하세요.');
       } else {
         var shareCode = cleanText($('authShareCode').value);
@@ -4076,7 +4181,18 @@
     if (e.target === $('manualModalBackdrop')) $('manualModalBackdrop').hidden = true;
   });
   document.addEventListener('keydown', function(e){
-    if (e.key === 'Escape' && !$('manualModalBackdrop').hidden) $('manualModalBackdrop').hidden = true;
+    if (e.key !== 'Escape') return;
+    if (!$('authModalBackdrop').hidden) {
+      if (isAuthGateRequired()) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      closeAuthModal(false);
+      return;
+    }
+    if (!$('teamModalBackdrop').hidden) { $('teamModalBackdrop').hidden = true; return; }
+    if (!$('manualModalBackdrop').hidden) { $('manualModalBackdrop').hidden = true; return; }
   });
 
   async function loginDemoPreset(roleWanted, teamShareWanted){
@@ -4123,6 +4239,11 @@
 
     if (IS_DEMO && (roleParam === 'leader' || roleParam === 'member')) {
       await loginDemoPreset(roleParam, teamParam || 'TEAM-8K2P');
+      return;
+    }
+
+    if (IS_DEMO && !teamParam && !codeParam && !session.loggedIn) {
+      await loginDemoPreset('leader', 'TEAM-8K2P');
       return;
     }
 
@@ -4180,6 +4301,14 @@
         mode: 'create',
         bannerText: '참가자 등록 화면입니다. 승인코드로 새 팀을 만들거나, 팀 리더에게 받은 공유코드로 직접 합류하세요. (리더 포함 최대 5명)'
       });
+      return;
+    }
+
+    if (isAuthGateRequired()) {
+      openAuthModal({
+        mode: 'create',
+        bannerText: '정식 서비스는 승인코드로 새 팀을 만들거나, 팀 리더에게 받은 공유코드로 합류해야 이용할 수 있습니다. 승인코드가 없다면 하단 [데모체험 (고정사례)]를 이용해 주세요.'
+      });
     }
   }
 
@@ -4191,6 +4320,10 @@
 
   // 초기화: 백엔드 연결 → 세션 검증 & 8초 폴링(포커스 복귀 동기화) 시작
   async function boot(){
+    if (isAuthGateRequired()) {
+      // 초기 로딩 중 뒤쪽 본문 깜빡임/조작 방지
+      setAppBackgroundLocked(true);
+    }
     if (backend) await backend.init();
     if (IS_DEMO) {
       // 체험 모드는 고정 아이디어 1건으로 초기화 보장
