@@ -143,6 +143,146 @@
     color:var(--ink);
     font-weight:800;
   }
+  .usage-guide{
+    margin:0 0 12px;
+    padding:8px 11px;
+    border-left:3px solid var(--accent);
+    border-radius:0 3px 3px 0;
+    background:var(--accent-soft);
+    color:var(--ink-2);
+    font-size:12.5px;
+    line-height:1.5;
+  }
+  .kit-block .usage-guide{
+    margin:0;
+    border-left:0;
+    border-bottom:1px solid var(--line);
+    border-radius:0;
+    padding:8px 14px;
+    background:#F5F7FF;
+  }
+  .info-banner{
+    margin-bottom:14px;
+    padding:10px 13px;
+    border:1px solid #C7D7FE;
+    border-radius:3px;
+    background:var(--accent-soft);
+    color:var(--accent-ink);
+    font-size:12.5px;
+    font-weight:700;
+    line-height:1.5;
+  }
+  .info-banner.is-warn{
+    border-color:#FEC84B;
+    background:#FFFAEB;
+    color:#B54708;
+  }
+  .expiry-warn-bar{
+    border-top:1px solid #FEC84B;
+    background:#FFFAEB;
+    color:#B54708;
+  }
+  .expiry-warn-inner, .conflict-banner-inner{
+    max-width:1180px;
+    margin:0 auto;
+    padding:8px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    font-size:13px;
+    font-weight:700;
+  }
+  .conflict-banner{
+    border-top:1px solid #84ADFF;
+    background:var(--accent-soft);
+    color:var(--accent-ink);
+  }
+  .problem-card.is-locked{
+    opacity:.55;
+    background:var(--surface-soft);
+    border-style:dashed;
+  }
+  .custom-problem-box.is-locked summary{
+    opacity:.65;
+  }
+  .checklist-3{
+    margin-top:12px;
+    padding:12px 14px;
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--surface-soft);
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+  }
+  .checklist-3-title{
+    font-size:12.5px;
+    font-weight:800;
+    color:var(--ink);
+  }
+  .check-row{
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    font-size:13px;
+    color:var(--ink-2);
+    cursor:pointer;
+  }
+  .check-row input[type="checkbox"]{
+    margin-top:3px;
+    width:16px;
+    height:16px;
+    accent-color:var(--accent);
+    flex:0 0 auto;
+  }
+  .privacy-box{
+    margin-top:12px;
+    padding:10px 12px;
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--surface-soft);
+  }
+  .privacy-detail{
+    margin-top:6px;
+    font-size:11.5px;
+    color:var(--muted);
+    line-height:1.5;
+  }
+  .inline-input-row{
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .inline-input-row .input{flex:1 1 auto; min-width:0;}
+  .photo-toolbar{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:12px;
+    padding-top:12px;
+    border-top:1px solid var(--line);
+  }
+  .upload-controls{
+    display:grid;
+    grid-template-columns:125px 135px minmax(0,1fr) auto;
+    gap:8px;
+    align-items:center;
+    margin-bottom:14px;
+  }
+  .btn-warn{border-color:#F79009; color:#B54708; background:#FFFAEB;}
+  .btn-warn:hover{border-color:#B54708;}
+  .kit-badge-tool{
+    padding:2px 6px;
+    border-radius:2px;
+    border:1px solid #84ADFF;
+    background:var(--accent-soft);
+    color:var(--accent-ink);
+    font-size:11px;
+    font-weight:700;
+  }
   .team-hero-badge{
     display:inline-flex;
     align-items:center;
@@ -954,18 +1094,18 @@
   <div class="header-inner">
     <div class="brand">
       <span class="brand-mark">StartCheck</span>
-      <span class="school-slot" id="headerSchoolSlot" title="공급 학교명 표시 영역">입력 예정</span>
-      <button type="button" class="team-hero-badge" id="headerTeamBadge" title="팀 리더만 상단 팀명을 수정할 수 있습니다">
+      <span class="school-slot" id="headerSchoolSlot" title="공급 학교 또는 체험판 표시">Starthere 체험판</span>
+      <button type="button" class="team-hero-badge is-readonly" id="headerTeamBadge" title="팀명 확인 (수정은 팀 리더만 '팀 관리'에서 가능)">
         <span class="leader-tag">TEAM</span>
         <span id="headerTeamName">팀명 미지정</span>
-        <span class="edit-pill" id="headerTeamEditPill" hidden>수정</span>
       </button>
     </div>
 
     <div class="header-right">
-      <button type="button" class="btn btn-sm btn-ghost" id="btnOpenManualModal">이용 매뉴얼</button>
-      <button type="button" class="btn btn-sm btn-ghost" id="btnOpenTeamModal">팀 관리 (0/5)</button>
-      <button type="button" class="btn btn-sm btn-ink" id="btnOpenAuthModal">로그인 · 승인코드</button>
+      <button type="button" class="btn btn-sm btn-ghost" id="btnOpenManualModal" title="4단계 이용 방법과 팀 규칙 안내">이용 매뉴얼</button>
+      <button type="button" class="btn btn-sm btn-ghost" id="btnExportAllTop" title="우리 팀 전체 작업 내보내기 (JSON 백업 + 제출용 HTML/Markdown)">전체 백업</button>
+      <button type="button" class="btn btn-sm btn-ghost" id="btnOpenTeamModal" title="팀 공유코드·초대 링크 복사, 팀원 확인(리더 포함 최대 5명), 팀명 수정">팀 관리 (0/5)</button>
+      <button type="button" class="btn btn-sm btn-ink" id="btnOpenAuthModal" title="승인코드로 새 팀 만들기 또는 공유코드+PIN 4자리로 합류·로그인">로그인 · 승인코드</button>
     </div>
 
     <nav class="top-nav" role="tablist" aria-label="4단계 진행 메뉴">
@@ -994,6 +1134,25 @@
         <button type="button" class="btn btn-sm btn-primary" id="btnDemoSwitchRole" style="min-height:26px; padding:0 8px; font-size:11.5px;">리더↔팀원 전환</button>
         <a class="btn btn-sm btn-ghost" id="linkDemoAdmin" href="./admin.html?demo=1" style="min-height:26px; padding:0 8px; font-size:11.5px;">어드민 데모 ↗</a>
         <a class="btn btn-sm btn-ghost" id="linkDemoHub" href="./demo.html" style="min-height:26px; padding:0 8px; font-size:11.5px;">데모 허브</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 만료 D-1 (24시간 이내) 백업 경고 바 -->
+  <div class="expiry-warn-bar" id="expiryWarnBar" hidden>
+    <div class="expiry-warn-inner">
+      <span id="expiryWarnText">승인코드 만료가 24시간 이내로 남았습니다. 만료 후 30일 보관 뒤 일괄 삭제되니 지금 작업 내용을 백업해 두세요.</span>
+      <button type="button" class="btn btn-sm btn-warn" id="btnBackupFromWarn">지금 백업하기</button>
+    </div>
+  </div>
+
+  <!-- 동시편집 섹션 충돌 배너 -->
+  <div class="conflict-banner" id="conflictBanner" hidden>
+    <div class="conflict-banner-inner">
+      <span id="conflictBannerText">팀원이 이 단계를 수정했습니다.</span>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn btn-sm btn-primary" id="btnConflictLoadLatest">최신 내용 불러오기</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="btnConflictKeepMine">내 내용 유지</button>
       </div>
     </div>
   </div>
@@ -1028,6 +1187,9 @@
       </div>
       <a class="btn btn-ink" href="https://scoutedu.kr/localHeroes/map" target="_blank" rel="noopener">로컬실록지리지 열기 ↗</a>
     </div>
+
+    <p class="usage-guide">지역·키워드로 문제를 고르거나 [직접 입력]으로 로컬실록지리지 문제를 등록하세요. 선택하면 2단계로 이동합니다.</p>
+    <div class="info-banner" id="sampleCasesNotice">대표 사례 13건 미리보기 · 더 많은 문제는 로컬실록지리지에서 검색 후 하단 '직접 입력'으로 추가하세요.</div>
 
     <div class="filter-bar">
       <div class="filter-row">
@@ -1071,6 +1233,12 @@
             <input class="input" id="cpUrl" type="url" placeholder="https://scoutedu.kr/...">
           </div>
         </div>
+        <div class="checklist-3">
+          <div class="checklist-3-title">직접 입력 전 최소 요건 3가지 확인 (모두 체크해야 시작됩니다)</div>
+          <label class="check-row"><input type="checkbox" id="cpCheckWho"><span>① 누가 겪는 문제인지(대상)가 들어가 있나요?</span></label>
+          <label class="check-row"><input type="checkbox" id="cpCheckPain"><span>② 어떤 불편이 생기는지 구체적으로 적혀 있나요?</span></label>
+          <label class="check-row"><input type="checkbox" id="cpCheckWhenWhere"><span>③ 언제·어디서 발생하는 문제인지 알 수 있나요?</span></label>
+        </div>
         <div class="form-error" id="cpError" hidden></div>
         <div class="form-actions">
           <button type="button" class="btn btn-primary" id="cpStartBtn">이 문제로 아이디어 정리 시작 →</button>
@@ -1100,6 +1268,7 @@
             </div>
             <button type="button" class="btn btn-sm btn-copy" id="btnFillScExamples">예시 자동 채우기</button>
           </div>
+          <p class="usage-guide">5개 질문에 한 줄씩 답하면 빈틈이 보입니다. 막히면 [예시 자동 채우기]로 뼈대를 잡은 뒤 우리 팀 내용으로 고치세요.</p>
           <div class="sc-list" id="scChecklist"></div>
         </div>
 
@@ -1108,6 +1277,7 @@
             <div class="card-head">
               <h3>해결 아이디어 정리</h3>
             </div>
+            <p class="usage-guide">질문 1개를 정해 주변 사람에게 물어보고, 실제 반응과 바뀐 점을 적으면 3·4단계 설득력이 올라갑니다.</p>
             <div class="rec-wrap">
               <div class="rec-label">추천 아이디어 고르기 (누르면 아래 칸과 AI 질문 글에 자동 입력)</div>
               <div class="rec-list" id="hypRecList"></div>
@@ -1125,7 +1295,16 @@
                 <label for="scQuestion">사람들에게 물어볼 질문 1개</label>
                 <input class="input" id="scQuestion" type="text" placeholder="예: 최근에 이 문제를 겪었을 때 어떻게 해결하셨나요?">
               </div>
+              <div class="field span-2">
+                <label for="scValidationResult">실제로 확인한 반응 <span class="field-hint">(인터뷰·설문 결과 1~2줄)</span></label>
+                <textarea class="textarea short" id="scValidationResult" placeholder="예: 학생 5명에게 물어보니 4명이 내리막 결빙 구간을 미리 알면 꼭 쓰겠다고 답함"></textarea>
+              </div>
+              <div class="field span-2">
+                <label for="scValidationPivot">확인 후 바뀐 점 <span class="field-hint">(수정한 아이디어·기능)</span></label>
+                <textarea class="textarea short" id="scValidationPivot" placeholder="예: 전체 지도 대신 가장 위험한 구간 TOP 3 카드를 첫 화면에 먼저 보이기로 수정"></textarea>
+              </div>
             </div>
+            <div class="info-banner is-warn" id="scValidationEmptyBadge" style="margin-top:10px; margin-bottom:0;">아직 직접 물어본 기록이 없습니다. 발표 전 1명 이상 반응을 적어 보세요.</div>
           </div>
 
           <div class="kit-block">
@@ -1133,9 +1312,11 @@
               <div class="kit-title">
                 <span class="kit-chip">AI 점검</span>
                 <h3>AI에게 아이디어 점검받기</h3>
+                <span class="kit-badge-tool">ChatGPT / Gemini</span>
               </div>
               <button type="button" class="btn btn-copy btn-sm copy-btn" data-copy="scPromptText">복사</button>
             </div>
+            <p class="usage-guide">① [복사] 클릭 → ② ChatGPT·Gemini 새 대화창에 붙여넣기 → ③ AI가 짚어준 약점 1~2개를 위 아이디어·기능 칸에 반영하세요.</p>
             <pre class="kit-text" id="scPromptText" tabindex="0"></pre>
           </div>
         </div>
@@ -1147,14 +1328,18 @@
           <div class="card-head">
             <h3>우리 팀이 만들 서비스</h3>
           </div>
+          <p class="usage-guide">여기에 적은 서비스 소개와 해결 방법이 3단계 AI 요청 글의 서비스 설명으로 자동 반영됩니다.</p>
           <div class="rec-wrap">
             <div class="rec-label">추천 서비스 예시 고르기 (누르면 소개·기능 3개가 자동으로 채워져요)</div>
             <div class="rec-list" id="mvpRecList"></div>
           </div>
           <div class="form-grid">
             <div class="field">
-              <label for="mTeamName">팀명 <span class="field-hint" id="mTeamNameHint"></span></label>
-              <input class="input" id="mTeamName" type="text" placeholder="예: 궁동레이더">
+              <label for="mTeamName">팀명 <span class="field-hint" id="mTeamNameHint">(팀 관리에서 변경)</span></label>
+              <div class="inline-input-row">
+                <input class="input" id="mTeamName" type="text" readonly disabled placeholder="팀명 미지정">
+                <button type="button" class="btn btn-sm btn-ghost" id="btnGoTeamModalFromMvp">팀 관리에서 변경</button>
+              </div>
             </div>
             <div class="field">
               <label for="mSolTitle">서비스 이름 / 한 줄 소개</label>
@@ -1176,6 +1361,7 @@
             <div class="card-head">
               <h3>꼭 넣을 기능 3개</h3>
             </div>
+            <p class="usage-guide">여기에 적은 기능 3개가 3단계 [2단계 핵심 기능] 요청 글에 구현 목록으로 자동 반영됩니다.</p>
             <div class="form-grid">
               <div class="field span-2">
                 <label for="mF1">기능 1</label>
@@ -1196,6 +1382,7 @@
             <div class="card-head">
               <h3>만들 때 쓸 AI 도구</h3>
             </div>
+            <p class="usage-guide">선택한 AI 도구에 맞춰 3단계 요청 글의 파일 구조와 기술 안내가 자동으로 바뀝니다.</p>
             <div class="tool-picker" id="toolPicker" role="group" aria-label="만들 때 쓸 AI 도구">
               <button type="button" class="tool-option is-selected" data-tool="general">기본 (어디서나)</button>
               <button type="button" class="tool-option" data-tool="aistudio">AI Studio</button>
@@ -1222,6 +1409,12 @@
         <h2>AI로 만들기</h2>
         <p>앞에서 정리한 내용이 자동으로 들어간 요청 글입니다. 순서대로 복사해서 AI 도구에 붙여넣어 보세요.</p>
       </div>
+      <span class="tag" id="step3ToolTag">선택 도구: 기본 (어디서나)</span>
+    </div>
+
+    <div class="info-banner">
+      <strong>지금 만드는 시연용 범위:</strong> 브라우저 저장(localStorage) 기반 작동 시연 ·
+      <strong>앞으로 실제 운영할 때:</strong> DB(Supabase/Firebase) + 로그인 + 관리자 + 외부 API 연결
     </div>
 
     <div class="kit-list">
@@ -1230,6 +1423,7 @@
           <div class="kit-title"><span class="kit-chip">1단계</span><h3>첫 화면 만들기</h3></div>
           <button type="button" class="btn btn-copy btn-sm copy-btn" data-copy="step1Text">복사</button>
         </header>
+        <p class="usage-guide">① 순서대로 한 번에 하나씩 [복사] → ② 선택한 AI 코딩 도구에 붙여넣기 → ③ 화면·버튼 확인 후 다음 단계로 넘어가세요. 완성 화면은 캡처해 4단계에 등록하세요.</p>
         <pre class="kit-text" id="step1Text" tabindex="0"></pre>
       </article>
 
@@ -1238,6 +1432,7 @@
           <div class="kit-title"><span class="kit-chip">2단계</span><h3>핵심 기능 넣고 실제로 동작하게 만들기</h3></div>
           <button type="button" class="btn btn-copy btn-sm copy-btn" data-copy="step2Text">복사</button>
         </header>
+        <p class="usage-guide">① 1단계 화면이 잘 보이면 이 글을 [복사] → ② 같은 AI 대화창에 이어서 붙여넣기 → ③ 기능 3개가 실제로 눌러지고 저장되는지 확인하세요.</p>
         <pre class="kit-text" id="step2Text" tabindex="0"></pre>
       </article>
 
@@ -1246,6 +1441,7 @@
           <div class="kit-title"><span class="kit-chip">3단계</span><h3>오류 고치고 발표용으로 깔끔하게 다듬기</h3></div>
           <button type="button" class="btn btn-copy btn-sm copy-btn" data-copy="step3Text">복사</button>
         </header>
+        <p class="usage-guide">① 기능이 다 되면 이 글을 [복사] → ② 같은 AI 대화창에 붙여넣기 → ③ 완성된 화면을 캡처해 4단계 사진 체크리스트에 올리세요.</p>
         <pre class="kit-text" id="step3Text" tabindex="0"></pre>
       </article>
 
@@ -1254,6 +1450,7 @@
           <div class="kit-title"><span class="kit-chip">소개글</span><h3>우리 팀 해결 아이디어 정리글</h3></div>
           <button type="button" class="btn btn-copy btn-sm copy-btn" data-copy="quoteText">복사</button>
         </header>
+        <p class="usage-guide">① [복사] 클릭 → ② 로컬실록지리지 문제해결 등록이나 제출 문서에 붙여넣기 → ③ 팀원 이름과 실제 테스트 결과만 보완하세요.</p>
         <pre class="kit-text" id="quoteText" tabindex="0"></pre>
       </article>
     </div>
@@ -1283,6 +1480,7 @@
           </div>
           <span class="tag" id="selectedDesignTag">깔끔한 보고서 스타일</span>
         </div>
+        <p class="usage-guide">① 원하는 분위기 카드를 클릭 → ② 발표자료 요청 글에 색상·배치 규칙이 자동 반영 → ③ 참고 링크가 있으면 아래 칸에 추가하세요.</p>
         <div class="design-grid" id="designGrid"></div>
         <div class="field" style="margin-top:14px;">
           <label for="slideRefUrl">참고하고 싶은 발표자료 링크나 메모 <span class="field-hint">(선택)</span></label>
@@ -1298,6 +1496,7 @@
             <p class="card-sub">우리 팀 발표 방식에 맞는 구성을 고릅니다.</p>
           </div>
         </div>
+        <p class="usage-guide">설명 중심이면 [글·표 중심], 무대 시연 중심이면 [사진·화면 중심]을 선택하세요.</p>
         <div class="style-toggle" id="styleToggle" role="group" aria-label="발표 스타일">
           <button type="button" class="style-option is-selected" data-style="text">
             <strong>글·표 중심</strong>
@@ -1310,17 +1509,25 @@
         </div>
       </div>
 
-      <!-- 3. 꼭 넣을 사진 -->
+      <!-- 3. 외부 AI에 직접 첨부할 사진 체크리스트 -->
       <div class="card">
         <div class="card-head">
           <div>
-            <h3>3. 꼭 넣을 사진 추가하기</h3>
-            <p class="card-sub">만든 화면 캡처, 인터뷰 사진, 문제 현장 사진을 넣으면 슬라이드 배치 안내에 자동 포함됩니다.</p>
+            <h3>3. 외부 AI에 직접 첨부할 사진 체크리스트</h3>
+            <p class="card-sub">최대 6장까지 자동 압축(최대 너비 1200px · 250KB 이하)해 팀원과 함께 관리합니다.</p>
           </div>
-          <span class="tag" id="photoCountTag">첨부 0장</span>
+          <span class="tag" id="photoCountTag">첨부 0 / 6장</span>
         </div>
+        <p class="usage-guide">복사 버튼은 글만 복사합니다. 아래 사진들은 Gamma·ChatGPT·Claude 등 AI 도구 대화창에 직접 끌어다 올려 주세요.</p>
 
         <div class="upload-controls">
+          <select class="select" id="photoSlideNo" aria-label="들어갈 슬라이드 번호">
+            <option value="2장">2장 · 문제 소개</option>
+            <option value="3장">3장 · 아이디어 점검</option>
+            <option value="4장">4장 · 해결 방법</option>
+            <option value="5장" selected>5장 · 핵심 기능/시연</option>
+            <option value="6장">6장 · 운영 계획</option>
+          </select>
           <select class="select" id="photoCategory" aria-label="사진 종류">
             <option value="만든 화면 캡처">만든 화면 캡처</option>
             <option value="인터뷰 사진">인터뷰 사진</option>
@@ -1334,6 +1541,11 @@
 
         <div class="photo-grid" id="photoGrid"></div>
         <div class="empty-state" id="photoEmpty">아직 첨부한 사진이 없습니다. 만든 화면이나 인터뷰 사진을 추가해 보세요.</div>
+
+        <div class="photo-toolbar">
+          <button type="button" class="btn btn-sm" id="btnDownloadAllPhotos">첨부 사진 일괄 다운로드</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnExportSlideHtml">사진 포함 발표 요약 HTML 내려받기</button>
+        </div>
       </div>
 
       <!-- 4. 생성된 발표자료 요청 글 -->
@@ -1345,6 +1557,7 @@
           </div>
           <button type="button" class="btn btn-copy btn-sm copy-btn" data-copy="slidePromptText">요청 글 복사</button>
         </header>
+        <p class="usage-guide">① [요청 글 복사] 클릭 → ② Gamma·Claude·ChatGPT·미리캔버스 AI 등에 붙여넣기 → ③ 체크리스트의 사진들을 슬라이드 번호에 맞춰 직접 첨부하세요.</p>
         <pre class="kit-text" id="slidePromptText" tabindex="0"></pre>
       </article>
     </div>
@@ -1377,11 +1590,11 @@
 <div id="authModalBackdrop" class="modal-backdrop" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
     <h2 id="authModalTitle">팀 시작하기 · 팀 합류하기</h2>
-    <p class="modal-body" style="margin-top:6px;">이름 / 전화번호 / 학교 3가지만 입력하면 됩니다. 승인코드는 정해진 기간이 지나면 자동으로 만료됩니다.</p>
+    <p class="usage-guide" style="margin-top:8px;">리더는 승인코드로 새 팀을 만들고, 팀원은 리더에게 받은 공유코드(또는 팀별 URL)로 본인이 직접 합류합니다. (리더 포함 최대 5명)</p>
 
     <div class="mode-tabs" role="tablist" aria-label="인증 방식">
       <button type="button" class="mode-tab is-active" id="tabAuthCreate" data-auth-mode="create">새 팀 만들기 (승인코드)</button>
-      <button type="button" class="mode-tab" id="tabAuthJoin" data-auth-mode="join">기존 팀 합류 (공유코드)</button>
+      <button type="button" class="mode-tab" id="tabAuthJoin" data-auth-mode="join">기존 팀 합류 · 로그인</button>
     </div>
 
     <div class="invite-banner" id="authInviteBanner" hidden></div>
@@ -1392,39 +1605,58 @@
         <input class="input" id="authName" type="text" placeholder="예: 김민수">
       </div>
       <div class="field">
-        <label for="authPhone">전화번호</label>
-        <input class="input" id="authPhone" type="tel" placeholder="010-1234-5678">
+        <label for="authIdentifier" id="authIdentifierLabel">학번 (또는 닉네임)</label>
+        <input class="input" id="authIdentifier" type="text" placeholder="예: 20260001 또는 민수">
       </div>
-      <div class="field span-2">
+      <div class="field">
         <label for="authSchool">학교</label>
         <input class="input" id="authSchool" type="text" placeholder="예: 충남대학교">
+      </div>
+      <div class="field">
+        <label for="authPin">개인 PIN 4자리 <span class="field-hint">(재접속용)</span></label>
+        <input class="input" id="authPin" type="password" inputmode="numeric" maxlength="4" placeholder="숫자 4자리 (예: 1234)">
       </div>
 
       <div class="field" id="authCodeField">
         <label for="authCode">승인코드</label>
-        <input class="input" id="authCode" type="text" placeholder="예: START-7D-DEMO">
+        <input class="input" id="authCode" type="text" placeholder="예: ABC-0000">
       </div>
       <div class="field" id="authTeamNameField">
-        <label for="authTeamName">팀명 <span class="field-hint">(선택 · 리더 전용)</span></label>
+        <label for="authTeamName">초기 팀명 <span class="field-hint">(생성 후 변경은 팀 관리)</span></label>
         <input class="input" id="authTeamName" type="text" placeholder="예: 궁동레이더">
       </div>
 
       <div class="field span-2" id="authShareCodeField" hidden>
-        <label for="authShareCode">팀 공유코드 <span class="field-hint">(팀 리더에게 받은 코드, 최대 5명)</span></label>
+        <label for="authShareCode">팀 공유코드 <span class="field-hint">(리더 포함 최대 5명 · 재접속 시 동일 PIN 입력)</span></label>
         <input class="input" id="authShareCode" type="text" placeholder="예: TEAM-8K2P">
       </div>
     </div>
 
+    <div class="privacy-box" id="authPrivacyBox">
+      <label class="check-row">
+        <input type="checkbox" id="authPrivacyAgree">
+        <span><strong>개인정보 수집·이용에 동의합니다 (필수)</strong></span>
+      </label>
+      <div class="privacy-detail">
+        · 수집 항목: 이름, 학교, <span id="privacyIdentItem">학번(또는 닉네임)</span><br>
+        · 이용 목적: 팀 구성, 공동 작업 동기화 및 행사 운영 지원<br>
+        · 보관 기간: 승인코드 만료 후 30일 이내 일괄 파기 (제3자 제공 없음)
+      </div>
+    </div>
+
     <div class="demo-hint" id="localDemoHint" hidden>
-      <span>로컬 데모 코드: 승인코드 <strong>START-7D-DEMO</strong> / 공유코드 <strong>TEAM-8K2P</strong></span>
+      <span>체험용 코드: 승인코드 <strong>DEMO-7D-A1B2</strong> / 공유코드 <strong>TEAM-8K2P</strong> / PIN <strong>1234</strong></span>
       <button type="button" class="btn btn-sm btn-ghost" id="btnFillDemoCode">자동 입력</button>
     </div>
 
     <div class="form-error" id="authError" hidden></div>
-    <div class="modal-actions" style="justify-content:space-between;">
-      <button type="button" class="btn btn-danger btn-sm" id="btnLogout" hidden>로그아웃</button>
-      <div style="display:flex; gap:8px; margin-left:auto;">
-        <button type="button" class="btn btn-ghost" id="btnCloseAuthModal">닫기</button>
+    <div class="modal-actions" style="justify-content:space-between; flex-wrap:wrap;">
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-danger btn-sm" id="btnLogout" hidden>로그아웃</button>
+        <a class="btn btn-sm btn-ghost" id="btnTryDemoMode" href="./?demo=1&role=leader" hidden>체험 모드로 먼저 둘러보기</a>
+      </div>
+      <div style="display:flex; gap:8px; margin-left:auto; flex-wrap:wrap;">
+        <button type="button" class="btn btn-ghost" id="btnCloseAuthModal">로그인 없이 둘러보기 (팀 저장 안 됨)</button>
         <button type="button" class="btn btn-primary" id="btnSubmitAuth">새 팀 만들고 시작</button>
       </div>
     </div>
@@ -1433,8 +1665,8 @@
 
 <div id="teamModalBackdrop" class="modal-backdrop" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="teamModalTitle">
-    <h2 id="teamModalTitle">팀 프로젝트 공유 (리더 1명 + 최대 5명)</h2>
-    <p class="modal-body" style="margin-top:6px;">팀 리더 1명만 상단 팀명 배지를 수정할 수 있으며, 최대 5명까지 공유코드로 공동 프로젝트를 함께 편집합니다.</p>
+    <h2 id="teamModalTitle">팀 프로젝트 공유 (리더 포함 최대 5명)</h2>
+    <p class="usage-guide" style="margin-top:8px;">팀명 수정은 팀 리더만 여기서 할 수 있습니다. 팀원 초대는 아래 공유코드·팀별 URL을 전달해 본인이 직접 PIN 설정과 동의 후 합류하도록 안내하세요.</p>
 
     <div class="share-code-box" id="teamShareBox">
       <div style="min-width:0; flex:1 1 auto;">
@@ -1455,24 +1687,20 @@
 
     <div class="form-grid" style="margin-top:14px;">
       <div class="field span-2">
-        <label for="teamNameInput">상단 표시 팀명 <span class="field-hint" id="teamNameRoleHint">(팀 리더 전용)</span></label>
+        <label for="teamNameInput">팀명 수정 <span class="field-hint" id="teamNameRoleHint">(리더만 수정 가능)</span></label>
         <input class="input" id="teamNameInput" type="text" placeholder="예: 궁동레이더">
       </div>
-      <div class="field span-2" id="addMemberSection">
-        <label for="newMemberName">팀원 직접 추가 <span class="field-hint">(이름 / 전화번호 / 학교, 최대 5명)</span></label>
-        <div style="display:grid; grid-template-columns:1fr 1.2fr 1.2fr auto; gap:6px;">
-          <input class="input" id="newMemberName" type="text" placeholder="이름">
-          <input class="input" id="newMemberPhone" type="tel" placeholder="전화번호">
-          <input class="input" id="newMemberSchool" type="text" placeholder="학교">
-          <button type="button" class="btn btn-ink btn-compact" id="btnAddMember">추가</button>
-        </div>
-      </div>
     </div>
+
     <div class="member-list" id="teamMemberList"></div>
     <div class="form-error" id="teamError" hidden></div>
-    <div class="modal-actions" style="justify-content:flex-end;">
-      <button type="button" class="btn btn-ghost" id="btnCloseTeamModal">닫기</button>
-      <button type="button" class="btn btn-primary" id="btnSaveTeam">팀명 저장</button>
+
+    <div class="modal-actions" style="justify-content:space-between; flex-wrap:wrap;">
+      <button type="button" class="btn btn-sm btn-copy" id="btnExportAllModal">우리 팀 전체 작업 내보내기</button>
+      <div style="display:flex; gap:8px; margin-left:auto;">
+        <button type="button" class="btn btn-ghost" id="btnCloseTeamModal">닫기</button>
+        <button type="button" class="btn btn-primary" id="btnSaveTeam">팀명 저장</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1487,24 +1715,24 @@
       </div>
       <a class="btn btn-sm btn-ghost" href="./manual.html" target="_blank" rel="noopener">새 창 / 인쇄 ↗</a>
     </div>
-    <p class="modal-body" style="margin-top:8px;">우리 동네 문제 고르기부터 아이디어 정리, AI로 서비스 만들기, 7장 발표자료 만들기까지 팀원(최대 5명)과 함께 완성하는 안내서입니다.</p>
+    <p class="modal-body" style="margin-top:8px;">우리 동네 문제 고르기부터 아이디어 정리, AI로 서비스 만들기, 7장 발표자료 만들기까지 팀원(리더 포함 최대 5명)과 함께 완성하는 안내서입니다.</p>
 
     <div class="manual-section">
-      <h3><span class="manual-step-badge">START</span> 1. 로그인 · 팀 생성 및 합류 (입력은 단 3가지)</h3>
+      <h3><span class="manual-step-badge">START</span> 1. 로그인 · 팀 생성 및 합류 (PIN 4자리 + 본인 동의)</h3>
       <ul class="manual-list">
-        <li>참가자 정보는 <strong>이름 / 전화번호 / 학교</strong> 3개 항목만 입력합니다.</li>
-        <li><strong>팀 리더 (새 팀 만들기):</strong> 상단 <strong>로그인 · 승인코드</strong>에서 운영자에게 받은 <strong>승인코드</strong>를 입력해 팀을 생성합니다. 생성 즉시 <strong>팀 공유코드(TEAM-XXXX)</strong>와 <strong>팀별 전용 URL</strong>이 발급됩니다.</li>
-        <li><strong>팀원 (기존 팀 합류):</strong> 팀 리더에게 받은 <strong>팀별 전용 URL</strong>을 열거나 <strong>기존 팀 합류(공유코드)</strong> 탭에서 공유코드를 입력하면 같은 팀 프로젝트로 합류합니다. (리더 포함 <strong>최대 5명</strong>)</li>
-        <li><strong>다시 접속할 때:</strong> 기존에 등록한 <strong>이름 + 전화번호</strong>로 팀 공유코드에 접속하면 원래 역할(리더 포함)과 작업 내용이 그대로 복원됩니다.</li>
+        <li>이름·학교·학번(또는 닉네임)과 <strong>개인 PIN 4자리</strong>를 입력하고 <strong>개인정보 수집·이용에 본인 동의</strong>한 뒤 시작합니다.</li>
+        <li><strong>팀 리더 (새 팀 만들기):</strong> 운영자에게 받은 <strong>승인코드</strong>로 새 팀을 생성하면 <strong>팀 공유코드(TEAM-XXXX)</strong>와 <strong>팀별 전용 URL</strong>이 발급됩니다.</li>
+        <li><strong>팀원 (기존 팀 합류):</strong> 팀 리더가 공유한 <strong>팀별 전용 URL</strong>이나 <strong>공유코드</strong>로 본인이 직접 들어와 PIN 4자리 설정과 동의 후 합류합니다. (대리 추가 없음 · <strong>리더 포함 최대 5명</strong>)</li>
+        <li><strong>다시 접속할 때:</strong> 기존에 등록한 <strong>이름 + 학번(또는 닉네임) + 개인 PIN 4자리</strong>가 일치해야 기존 역할(리더 포함)이 복원됩니다. PIN 5회 연속 오류 시 5분간 잠기며 운영자에게 PIN 초기화를 요청할 수 있습니다.</li>
       </ul>
     </div>
 
     <div class="manual-section">
-      <h3><span class="manual-step-badge">TEAM</span> 2. 팀명 배지 수정 및 공동 작업 규칙</h3>
+      <h3><span class="manual-step-badge">TEAM</span> 2. 팀명 수정 · 공동 작업 · 만료 전 백업</h3>
       <ul class="manual-list">
-        <li><strong>상단 TEAM 배지 수정:</strong> 팀 당 <strong>리더 1명만</strong> 상단 팀명 배지를 클릭해 팀명을 수정할 수 있습니다. (팀원은 읽기 전용)</li>
-        <li><strong>팀원 초대:</strong> 상단 <strong>팀 관리</strong>에서 <strong>팀별 URL 복사</strong> 또는 <strong>공유코드 복사</strong>를 눌러 팀원에게 전달하세요.</li>
-        <li><strong>자동 저장 &amp; 유효기간:</strong> 1~4단계 작업 내용은 팀 프로젝트로 자동 저장·동기화되며, 승인코드 유효기간이 지나면 자동 만료됩니다.</li>
+        <li><strong>팀명 수정 단일 진입점:</strong> 상단 TEAM 배지와 2단계 팀명 칸은 읽기 전용이며, <strong>팀 리더만 [팀 관리] 모달</strong>에서 팀명을 수정할 수 있습니다.</li>
+        <li><strong>동시편집 보호:</strong> 단계별(문제·아이디어·서비스·발표자료)로 나누어 저장되며, 같은 단계를 팀원이 먼저 수정하면 충돌 안내 배너가 표시됩니다.</li>
+        <li><strong>만료 후 30일 파기 &amp; 사전 백업:</strong> 승인코드 만료 후 30일 보관 뒤 운영자가 CSV 백업 후 DB·사진을 일괄 파기합니다. 만료 전 상단 <strong>[전체 백업]</strong> 또는 팀 관리의 <strong>[우리 팀 전체 작업 내보내기]</strong>로 JSON·HTML·Markdown을 반드시 백업하세요.</li>
       </ul>
     </div>
 
@@ -1513,19 +1741,19 @@
       <div class="manual-grid">
         <div class="manual-box">
           <strong>1단계 · 문제 고르기</strong>
-          로컬실록지리지에서 지역·키워드로 우리 동네 문제를 고르거나, 하단 <em>직접 입력하기</em>로 우리 팀만의 문제를 등록합니다.
+          대표 사례 13건을 보거나, 하단 <em>직접 입력하기</em>에서 대상·불편·발생 시점/장소 3가지를 체크해 우리 팀 문제를 등록합니다.
         </div>
         <div class="manual-box">
           <strong>2단계 · 아이디어 정리</strong>
-          아이디어 점검 5가지(<em>예시 자동 채우기</em> 활용), 추천 아이디어, 추천 서비스 예시와 꼭 넣을 기능 3개를 정리하고 AI에게 점검받습니다.
+          아이디어 점검 5가지, 해결 아이디어, <em>실제로 확인한 반응·확인 후 바뀐 점</em>을 적고, 우리 팀 서비스·기능 3개·만들 때 쓸 AI 도구를 고릅니다.
         </div>
         <div class="manual-box">
           <strong>3단계 · AI로 만들기</strong>
-          사용할 AI 도구(AI Studio·Replit·Lovable·v0 등)를 고른 뒤 자동 생성된 <em>1단계 → 2단계 → 3단계</em> 요청 글을 순서대로 붙여넣어 서비스를 만듭니다.
+          고른 AI 도구(기본·AI Studio·Replit·Lovable·v0)에 맞춰 달라지는 <em>1단계 → 2단계 → 3단계</em> 요청 글을 순서대로 복사해 시연용 화면을 만듭니다.
         </div>
         <div class="manual-box">
           <strong>4단계 · 발표자료 만들기</strong>
-          6가지 디자인과 <em>글·표 중심 / 사진·화면 중심</em>을 고르고 만든 화면 캡처·인터뷰 사진을 첨부해 7장 발표자료 요청 글을 복사합니다.
+          6가지 디자인과 <em>글·표 중심 / 사진·화면 중심</em>을 고르고, <em>외부 AI에 직접 첨부할 사진 체크리스트</em>(최대 6장 자동 압축)를 정리해 요청 글과 함께 활용합니다.
         </div>
       </div>
     </div>
@@ -1535,15 +1763,15 @@
       <div class="manual-faq">
         <div class="manual-faq-item">
           <strong>Q. 상단 팀명을 수정할 수 없어요.</strong>
-          상단 TEAM 배지 팀명 수정은 팀 리더 1명에게만 허용됩니다. 리더 변경이 필요하면 운영자(어드민)에게 요청하세요.
+          팀명 수정은 팀 리더 1명만 [팀 관리] 모달에서 할 수 있습니다. 리더 변경이 필요하면 운영자에게 요청하세요.
         </div>
         <div class="manual-faq-item">
-          <strong>Q. 팀원이 합류할 때 정원이 찼다고 나와요.</strong>
-          한 팀은 리더 포함 최대 5명까지만 등록할 수 있습니다. 잘못 등록된 인원이 있다면 팀 리더가 <em>팀 관리</em>에서 제외할 수 있습니다.
+          <strong>Q. PIN 4자리를 잊어버렸거나 5회 틀려 잠겼어요.</strong>
+          5회 연속 오류 시 5분간 자동 잠금됩니다. 5분 뒤 다시 시도하거나 운영자(어드민)에게 PIN 초기화를 요청하면 새 PIN을 설정할 수 있습니다.
         </div>
         <div class="manual-faq-item">
-          <strong>Q. 승인코드가 만료되었다는 경고가 떠요.</strong>
-          승인코드는 설정된 유효기간이 지나면 자동 차단됩니다. 행사 운영자에게 승인코드 연장 또는 새 코드 발급을 요청해 주세요.
+          <strong>Q. 승인코드가 만료되면 작업 내용은 어떻게 되나요?</strong>
+          만료 24시간 전부터 상단에 백업 경고가 표시됩니다. 만료 후 30일간 보관 뒤 운영자가 CSV 백업 후 DB와 첨부 사진을 일괄 삭제하므로 만료 전 반드시 백업해 두세요.
         </div>
       </div>
     </div>
@@ -1564,6 +1792,8 @@
   var IS_DEMO = (function(){
     try { return new URLSearchParams(window.location.search).get('demo') === '1'; } catch (e) { return false; }
   })();
+  var DEMO_FIXED_PROBLEM_ID = 'scout-1'; // 체험 모드 고정 사례 (다른 사례 ID로 교체 가능)
+  var MAX_SLIDE_PHOTOS = 6;
   var PREFIX = IS_DEMO ? 'lhb:demo:v5:' : 'lhb:v5:';
   var K_DRAFT = PREFIX + 'draft';
   var K_STEP = PREFIX + 'step';
@@ -1594,11 +1824,41 @@
   ];
 
   var TOOL_INFO = {
-    general: { name: '기본 (어디서나)', step1: '단일 HTML 파일 하나로 바로 작동하는 웹앱으로 만들어 줘.', guide: '사용 중인 AI 도구 채팅창에 그대로 복사해 붙여넣으세요.', tip: '한 번에 한 기능씩 눌러 보며 확인하세요.' },
-    aistudio: { name: 'Google AI Studio', step1: 'Google AI Studio 앱 빌드에서 바로 미리보기 되는 단일 페이지 웹앱으로 만들어 줘.', guide: 'Google AI Studio 채팅창에 붙여넣고 오른쪽 미리보기에서 바로 확인하세요.', tip: '오류 메시지가 뜨면 그대로 복사해서 고쳐 달라고 하세요.' },
-    replit: { name: 'Replit', step1: 'Replit에서 바로 실행되는 index.html 단일 파일 웹앱으로 만들어 줘.', guide: 'Replit 채팅창에 붙여넣고 미리보기 화면에서 실행해 보세요.', tip: '화면이 안 바뀌면 Run 버튼을 눌러 다시 실행하세요.' },
-    lovable: { name: 'Lovable', step1: 'Lovable에서 Preview가 바로 뜨는 단일 페이지 웹앱으로 만들어 줘.', guide: 'Lovable 채팅창에 붙여넣고 오른쪽 미리보기에서 눌러 보세요.', tip: '화면이 깨지면 캡처해서 함께 보내세요.' },
-    v0: { name: 'v0', step1: 'v0에서 미리보기까지 바로 확인되는 단일 페이지 웹앱으로 만들어 줘.', guide: 'v0 채팅창에 붙여넣고 미리보기에서 바로 확인하세요.', tip: '"스마트폰 화면에서도 깨지지 않게 만들어 줘"를 추가해 보세요.' }
+    general: {
+      name: '기본 (어디서나)',
+      guide: '사용 중인 AI 도구 채팅창에 그대로 복사해 붙여넣으세요. 단일 HTML 파일로 바로 열어 볼 수 있습니다.',
+      step1: 'CSS와 JavaScript를 모두 포함한 단일 HTML 파일(index.html) 하나로 만들어 줘. 외부 빌드나 서버 설치 없이 브라우저에서 파일을 열면 바로 작동해야 해.',
+      step2: '같은 단일 HTML 파일 안에서 버튼 클릭·입력·필터·상태 변경이 모두 동작하게 만들고, 데이터는 브라우저 localStorage에 저장해 줘. 한 번에 한 기능씩 테스트할 수 있게 코드를 깔끔하게 정리해 줘.',
+      step3: '단일 HTML 파일 구조를 유지하면서 콘솔 오류·반응 없는 버튼·모바일(390px) 가로 스크롤을 고치고, 파일 하나만 열어도 바로 시연할 수 있게 마무리해 줘.'
+    },
+    aistudio: {
+      name: 'Google AI Studio',
+      guide: 'Google AI Studio 앱 빌드 채팅창에 붙여넣고 오른쪽 미리보기에서 바로 확인하세요.',
+      step1: 'Google AI Studio 앱 빌드 미리보기에서 즉시 실행되는 단일 실행 앱 구조로 만들어 줘. 상단에 [테스트용 예시 데이터 채우기 / 초기화] 토글 버튼을 넣어 미리보기에서 바로 눌러 볼 수 있게 해 줘.',
+      step2: 'Google AI Studio 미리보기 안에서 3가지 핵심 기능이 즉시 반응하도록 연결하고, 예시 데이터 토글과 localStorage 저장이 충돌하지 않게 처리해 줘. 오류가 나면 화면에 쉬운 한국어 안내가 뜨게 해 줘.',
+      step3: 'Google AI Studio 미리보기 화면 크기(PC·모바일 전환)에서 깨지는 레이아웃과 콘솔 오류를 모두 잡고, 30초 시연 동선이 한눈에 보이도록 상단 안내 문구를 다듬어 줘.'
+    },
+    replit: {
+      name: 'Replit',
+      guide: 'Replit Agent 채팅창에 붙여넣고 Run 버튼을 눌러 Webview에서 실행해 보세요.',
+      step1: 'Replit에서 바로 실행되도록 역할을 나눠 index.html, style.css, app.js 파일로 분리해서 구성해 줘. 추후 필요하면 간단한 Node/Express 백엔드 API를 붙일 수 있게 데이터 처리 함수(api.js)도 분리해 줘.',
+      step2: '분리된 app.js와 데이터 저장 모듈(localStorage 기반 시연용)에 핵심 기능 3가지의 CRUD(추가·조회·수정·삭제)를 구현해 줘. Replit Run 실행 시 바로 확인 가능해야 해.',
+      step3: 'Replit Webview에서 파일 경로 오류·404·JS 에러가 없는지 점검하고, README에 실행 방법과 추후 실제 DB 연결 위치를 3줄로 정리해 줘.'
+    },
+    lovable: {
+      name: 'Lovable',
+      guide: 'Lovable 프로젝트 채팅창에 붙여넣고 오른쪽 Preview에서 바로 눌러 보세요.',
+      step1: 'Lovable에서 Preview가 바로 뜨도록 React + Tailwind CSS 기반으로 페이지와 UI 컴포넌트를 깔끔하게 분리해 만들어 줘. 데이터 저장부(src/lib/storage.ts)는 추후 Supabase DB로 쉽게 갈아끼울 수 있게 인터페이스를 분리해 줘.',
+      step2: '분리한 컴포넌트와 src/lib/storage.ts(시연용 localStorage)에 3가지 핵심 기능과 사용자 한 줄 후기 기능을 연결해 줘. 상태 변경 시 새로고침 없이 즉시 화면에 반영되게 해 줘.',
+      step3: 'Lovable Preview에서 모든 버튼·모달·모바일 반응형 동작을 점검하고, src/lib/storage.ts 주석에 실제 Supabase 연동 시 교체할 함수 목록을 정리해 줘.'
+    },
+    v0: {
+      name: 'v0',
+      guide: 'v0 채팅창에 붙여넣고 Preview에서 UI와 인터랙션을 바로 확인하세요.',
+      step1: 'v0에서 바로 미리보기 되도록 shadcn/ui + Tailwind CSS 기반의 재사용 가능한 UI 컴포넌트 단위로 설계해 줘. 화면 상태는 커스텀 훅(useAppState)으로 분리하고 각 버튼의 인터랙션 명세를 주석으로 적어 줘.',
+      step2: 'v0 컴포넌트와 useAppState 훅에 핵심 기능 3가지의 상태 전환·필터·입력 검증·localStorage 영속화를 붙여 줘. 빈 상태(Empty State)와 완료 토스트 피드백도 함께 넣어 줘.',
+      step3: 'v0 미리보기에서 모바일(390px)과 데스크톱 간격·대비·버튼 접근성을 다듬고, 시연 중 실수 없이 보여 줄 수 있도록 초기 예시 데이터 5건을 안정적으로 세팅해 줘.'
+    }
   };
 
   var SLIDE_DESIGNS = [
@@ -1650,7 +1910,16 @@
   var uploadedPhotos = []; // 메모리 내 미리보기 및 프롬프트 반영
 
   function lsGet(k){ try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] || null; } }
-  function lsSet(k, v){ try { window.localStorage.setItem(k, v); } catch (e) { memStore[k] = v; } }
+  function lsSet(k, v){
+    try {
+      window.localStorage.setItem(k, v);
+    } catch (e) {
+      memStore[k] = v;
+      if (e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014)) {
+        toast('브라우저 저장 공간이 부족합니다. 사진 용량이나 개수를 줄여 주세요.');
+      }
+    }
+  }
   function lsRemove(k){ try { window.localStorage.removeItem(k); } catch (e) { delete memStore[k]; } }
   function readJSON(k, fb){ var r = lsGet(k); if (!r) return fb; try { return JSON.parse(r); } catch (e) { return fb; } }
   function $(id){ return document.getElementById(id); }
@@ -1661,9 +1930,9 @@
   function blankDraft(){
     return {
       problem: { id: '', source: 'custom', title: '', region: '', body: '', tags: '', url: '', author: '', date: '' },
-      startcheck: { memos: { real: '', target: '', access: '', scope: '', sustain: '' }, hypothesis: '', question: '' },
+      startcheck: { memos: { real: '', target: '', access: '', scope: '', sustain: '' }, hypothesis: '', question: '', validationResult: '', validationPivot: '' },
       mvp: { teamName: '', solTitle: '', target: '', approach: '', f1: '', f2: '', f3: '', model: '', tool: 'general' },
-      slide: { designId: 'editorial', refUrl: '', contentStyle: 'text' }
+      slide: { designId: 'editorial', refUrl: '', contentStyle: 'text', photos: [] }
     };
   }
   function normalizeDraft(raw){
@@ -1674,6 +1943,8 @@
       if (raw.startcheck.memos) STARTCHECK_ITEMS.forEach(function(it){ if (typeof raw.startcheck.memos[it.key] === 'string') d.startcheck.memos[it.key] = raw.startcheck.memos[it.key]; });
       if (typeof raw.startcheck.hypothesis === 'string') d.startcheck.hypothesis = raw.startcheck.hypothesis;
       if (typeof raw.startcheck.question === 'string') d.startcheck.question = raw.startcheck.question;
+      if (typeof raw.startcheck.validationResult === 'string') d.startcheck.validationResult = raw.startcheck.validationResult;
+      if (typeof raw.startcheck.validationPivot === 'string') d.startcheck.validationPivot = raw.startcheck.validationPivot;
     }
     if (raw.mvp) {
       ['teamName', 'solTitle', 'target', 'approach', 'f1', 'f2', 'f3', 'model'].forEach(function(k){ if (typeof raw.mvp[k] === 'string') d.mvp[k] = raw.mvp[k]; });
@@ -1683,23 +1954,40 @@
       if (typeof raw.slide.designId === 'string') d.slide.designId = raw.slide.designId;
       if (typeof raw.slide.refUrl === 'string') d.slide.refUrl = raw.slide.refUrl;
       d.slide.contentStyle = raw.slide.contentStyle === 'image' ? 'image' : 'text';
+      if (Array.isArray(raw.slide.photos)) {
+        d.slide.photos = raw.slide.photos.slice(0, MAX_SLIDE_PHOTOS).map(function(ph){
+          return {
+            id: cleanText(ph.id) || uid('ph'),
+            name: cleanText(ph.name) || 'photo.jpg',
+            category: cleanText(ph.category) || '만든 화면 캡처',
+            caption: cleanText(ph.caption) || '',
+            slideNo: cleanText(ph.slideNo) || '5장',
+            path: cleanText(ph.path) || '',
+            url: cleanText(ph.url || ph.dataUrl) || '',
+            dataUrl: cleanText(ph.dataUrl) || ''
+          };
+        });
+      }
     }
     return d;
   }
 
   var draft = normalizeDraft(readJSON(K_DRAFT, null));
+  uploadedPhotos = draft.slide.photos || [];
   var activeStep = parseInt(lsGet(K_STEP), 10);
   if (!(activeStep >= 1 && activeStep <= 4)) activeStep = 1;
   var filterState = { query: '', region: 'all' };
 
-  var syncSaveTimer = null;
-  var teamNameSaveTimer = null;
+  var sectionTimers = {};
+  var sectionUpdatedAt = {};
+  var pendingConflict = null;
   var isApplyingRemote = false;
 
-  function saveDraft(){
+  function saveDraft(sectionKey){
+    var key = (['problem', 'startcheck', 'mvp', 'slide'].indexOf(sectionKey) >= 0) ? sectionKey : null;
     lsSet(K_DRAFT, JSON.stringify(draft));
-    if (!isApplyingRemote && typeof scheduleProjectSync === 'function') {
-      scheduleProjectSync();
+    if (!isApplyingRemote && key && typeof scheduleSectionSync === 'function') {
+      scheduleSectionSync(key);
     }
   }
 
@@ -1753,11 +2041,21 @@
   Array.prototype.slice.call(document.querySelectorAll('[data-go]')).forEach(function(b){
     b.addEventListener('click', function(){ goToStep(parseInt(b.getAttribute('data-go'), 10)); });
   });
-  $('btnChangeProblem').addEventListener('click', function(){ goToStep(1); });
+  $('btnChangeProblem').addEventListener('click', function(){
+    if (IS_DEMO) {
+      toast('정식 승인코드로 시작하면 모든 지역 문제 선택과 직접 입력이 열립니다.');
+      return;
+    }
+    goToStep(1);
+  });
 
   function updatePinnedBar(){
     $('pinnedRegion').textContent = cleanText(draft.problem.region) || '지역 미지정';
     $('pinnedTitle').textContent = cleanText(draft.problem.title) || '선택된 문제';
+    $('btnChangeProblem').disabled = IS_DEMO;
+    if (IS_DEMO) {
+      $('btnChangeProblem').title = '체험 모드에서는 고정 사례 1건으로만 진행할 수 있습니다';
+    }
   }
   $('btnViewProblemDetail').addEventListener('click', function(){
     var p = draft.problem;
@@ -1795,40 +2093,82 @@
     $('problemEmpty').hidden = list.length > 0;
     list.forEach(function(p){
       var selected = draft.problem.id === p.id;
-      var card = el('article', 'problem-card' + (selected ? ' is-selected' : ''));
+      var lockedInDemo = IS_DEMO && p.id !== DEMO_FIXED_PROBLEM_ID;
+      var card = el('article', 'problem-card' + (selected ? ' is-selected' : '') + (lockedInDemo ? ' is-locked' : ''));
       var top = el('div', 'problem-card-top');
       top.appendChild(el('span', 'tag tag-region', p.regionGroup));
-      top.appendChild(el('span', 'problem-meta', p.date));
+      top.appendChild(el('span', 'problem-meta', lockedInDemo ? '정식 승인코드 전용' : p.date));
       card.appendChild(top);
       card.appendChild(el('h3', 'problem-title', p.title));
       card.appendChild(el('p', 'problem-body', p.body));
       card.appendChild(el('div', 'problem-tags', p.tags));
       var foot = el('div', 'problem-card-foot');
       foot.appendChild(el('span', 'problem-author', p.author));
-      var btn = el('button', 'btn ' + (selected ? 'btn-ink' : 'btn-primary') + ' btn-sm', selected ? '아이디어 정리로 이동 →' : '이 문제 선택 →');
+      var btn = el('button', 'btn ' + (lockedInDemo ? 'btn-ghost' : (selected ? 'btn-ink' : 'btn-primary')) + ' btn-sm',
+        lockedInDemo ? '체험 모드 잠금' : (selected ? '아이디어 정리로 이동 →' : '이 문제 선택 →'));
       btn.type = 'button';
-      btn.addEventListener('click', function(){ selectProblem(p); });
+      btn.addEventListener('click', function(){
+        if (lockedInDemo) {
+          toast('정식 승인코드로 시작하면 모든 지역 문제 선택과 직접 입력이 열립니다.');
+          return;
+        }
+        selectProblem(p);
+      });
       foot.appendChild(btn);
       card.appendChild(foot);
       grid.appendChild(card);
     });
+    if (IS_DEMO) {
+      $('customProblemDetails').classList.add('is-locked');
+      $('customProblemDetails').open = false;
+    }
   }
   function selectProblem(p){
+    if (IS_DEMO && p.id !== DEMO_FIXED_PROBLEM_ID) {
+      toast('정식 승인코드로 시작하면 모든 지역 문제 선택과 직접 입력이 열립니다.');
+      return;
+    }
     var changed = draft.problem.id && draft.problem.id !== p.id;
     draft.problem = {
       id: p.id, source: p.source || 'custom', title: p.title, region: p.region || p.regionGroup || '',
       body: p.body || '', tags: p.tags || '', url: p.url || 'https://scoutedu.kr/localHeroes/map', author: p.author || '', date: p.date || ''
     };
-    if (changed) { draft.startcheck = blankDraft().startcheck; syncStartCheckInputs(); }
-    saveDraft();
+    if (changed) {
+      draft.startcheck = blankDraft().startcheck;
+      syncStartCheckInputs();
+      saveDraft('startcheck');
+    }
+    saveDraft('problem');
     goToStep(2);
     toast('문제를 골랐습니다. 아이디어 정리를 시작해 보세요.');
   }
   $('searchInput').addEventListener('input', function(){ filterState.query = this.value; renderProblems(); });
   $('clearFilterBtn').addEventListener('click', function(){ filterState = { query: '', region: 'all' }; $('searchInput').value = ''; buildRegionChips(); renderProblems(); });
+
+  $('customProblemDetails').querySelector('summary').addEventListener('click', function(e){
+    if (IS_DEMO) {
+      e.preventDefault();
+      toast('정식 승인코드로 시작하면 모든 지역 문제 선택과 직접 입력이 열립니다.');
+    }
+  });
+
   $('cpStartBtn').addEventListener('click', function(){
+    if (IS_DEMO) {
+      toast('정식 승인코드로 시작하면 모든 지역 문제 선택과 직접 입력이 열립니다.');
+      return;
+    }
     var title = cleanText($('cpTitle').value);
-    if (!title) { $('cpError').textContent = '문제 제목을 입력해 주세요.'; $('cpError').hidden = false; $('cpTitle').focus(); return; }
+    if (!title) {
+      $('cpError').textContent = '문제 제목을 입력해 주세요.';
+      $('cpError').hidden = false;
+      $('cpTitle').focus();
+      return;
+    }
+    if (!$('cpCheckWho').checked || !$('cpCheckPain').checked || !$('cpCheckWhenWhere').checked) {
+      $('cpError').textContent = '직접 입력 최소 요건 3가지(① 대상, ② 불편 내용, ③ 발생 시점·장소)를 모두 확인하고 체크해 주세요.';
+      $('cpError').hidden = false;
+      return;
+    }
     $('cpError').hidden = true;
     selectProblem({
       id: uid('custom'), source: 'custom', title: title,
@@ -1959,19 +2299,41 @@
     }
   };
 
+  function extractProblemVars(){
+    var p = draft.problem;
+    var region = cleanText(p.region) || '우리 동네';
+    var title = cleanText(p.title) || '고른 지역 문제';
+    var tagsList = cleanText(p.tags).split(/\s+/).filter(function(t){ return t.startsWith('#'); });
+    var tag1 = tagsList[0] ? tagsList[0].slice(1) : '지역생활';
+    var tag2 = tagsList[1] ? tagsList[1].slice(1) : '불편해결';
+    var bodyRaw = cleanText(p.body);
+    var pain = bodyRaw ? bodyRaw.split(/[.。!?]/)[0].trim().slice(0, 48) : title.slice(0, 40);
+    return { region: region, title: title, tag1: tag1, tag2: tag2, pain: pain, tagsText: tagsList.slice(0, 3).join(' ') || ('#' + tag1) };
+  }
+
   function getStartCheckExamples(){
     var p = draft.problem;
-    if (p.id && SC_EXAMPLES_MAP[p.id]) return SC_EXAMPLES_MAP[p.id];
-    var region = cleanText(p.region) || '우리 지역';
-    var title = cleanText(p.title) || '선택한 지역 문제';
+    var v = extractProblemVars();
+    var base = (p.id && SC_EXAMPLES_MAP[p.id]) ? SC_EXAMPLES_MAP[p.id] : null;
+    if (base) {
+      return {
+        real: '[' + v.region + '] ' + base.real,
+        target: base.target + ' (' + v.tag1 + ' 관련)',
+        access: base.access,
+        scope: base.scope,
+        sustain: base.sustain,
+        hypothesis: base.hypothesis,
+        question: base.question
+      };
+    }
     return {
-      real: region + '에서 "' + title + '" 불편이 반복되는 구체적 상황 1줄',
-      target: region + '에서 이 문제를 가장 자주 겪는 핵심 사용자(연령·역할)',
-      access: region + ' 현장 거점·커뮤니티에서 바로 인터뷰할 수 있는 대상',
-      scope: '핵심 문제 1개를 바로 체험하게 하는 최소 기능(제보/목록/예약 등)',
-      sustain: '지자체 연계, 제휴 수수료, 구독 등 계속 운영할 수 있는 방식',
-      hypothesis: '주 사용자에게 이 기능을 제공하면 "' + title + '" 불편이 줄어들 것이다.',
-      question: '최근에 이 문제를 겪었을 때 가장 불편했던 순간과 대처 방법은 무엇인가요?'
+      real: v.region + '에서 "' + v.pain + '" 상황 때문에 반복되는 불편 (우리 팀이 직접 본 사례로 고쳐 적기)',
+      target: v.region + '에서 ' + v.tag1 + '·' + v.tag2 + ' 문제를 가장 자주 겪는 구체적 대상 (예: OO고 학생 / OO동 상인)',
+      access: v.region + '의 ' + v.tag1 + ' 현장이나 교내·동네 모임에서 5분 안에 직접 물어볼 수 있는 곳',
+      scope: '"' + v.title.slice(0, 24) + '" 문제를 가장 빨리 해결해 줄 핵심 화면 1개 + 동작 기능 2~3개',
+      sustain: v.region + ' 학교·상인회·지자체 ' + v.tag1 + ' 사업과 연계하거나 제휴로 계속 운영하는 방법',
+      hypothesis: v.region + '의 주 사용자에게 ' + v.tag1 + ' 맞춤 도구를 제공하면 "' + v.pain + '" 불편이 눈에 띄게 줄어들 것이다.',
+      question: '최근 ' + v.region + '에서 "' + v.title.slice(0, 22) + '" 불편을 겪었을 때 어떻게 대처하셨고 가장 아쉬웠던 점은 무엇인가요?'
     };
   }
 
@@ -1983,12 +2345,13 @@
     draft.mvp.target = ex.target;
     draft.startcheck.hypothesis = ex.hypothesis;
     draft.startcheck.question = ex.question;
-    saveDraft();
+    saveDraft('startcheck');
+    saveDraft('mvp');
     syncStartCheckInputs();
     refreshStartCheckPrompt();
     refreshKit();
     refreshSlidePrompt();
-    toast('고른 문제에 맞춘 예시를 자동으로 채웠습니다.');
+    toast('초안 뼈대를 채웠습니다. 그대로 쓰지 말고 우리 팀이 확인한 현장 내용으로 꼭 바꿔 주세요.');
   }
 
   function renderStartCheckList(){
@@ -2000,22 +2363,24 @@
       box.appendChild(el('div', 'sc-item-desc', it.desc));
       var memo = el('input', 'sc-memo');
       memo.type = 'text';
+      memo.setAttribute('data-sc-key', it.key);
       memo.placeholder = '예) ' + (ex[it.key] || '핵심 내용을 한 줄로 메모하세요');
       memo.value = draft.startcheck.memos[it.key] || '';
       memo.addEventListener('input', function(){
         draft.startcheck.memos[it.key] = memo.value;
-        saveDraft(); refreshStartCheckPrompt(); refreshKit(); refreshSlidePrompt();
+        saveDraft('startcheck'); refreshStartCheckPrompt(); refreshKit(); refreshSlidePrompt();
       });
       box.appendChild(memo);
 
       var exRow = el('div', 'sc-example');
-      exRow.appendChild(el('span', '', '예시: ' + (ex[it.key] || '')));
-      var useBtn = el('button', 'sc-example-use', '이 예시 넣기');
+      exRow.appendChild(el('span', '', '예시 뼈대: ' + (ex[it.key] || '')));
+      var useBtn = el('button', 'sc-example-use', '이 뼈대 넣기');
       useBtn.type = 'button';
       useBtn.addEventListener('click', function(){
         draft.startcheck.memos[it.key] = ex[it.key] || '';
         memo.value = draft.startcheck.memos[it.key];
-        saveDraft(); refreshStartCheckPrompt(); refreshKit(); refreshSlidePrompt();
+        saveDraft('startcheck'); refreshStartCheckPrompt(); refreshKit(); refreshSlidePrompt();
+        toast('초안 뼈대를 채웠습니다. 그대로 쓰지 말고 우리 팀이 확인한 현장 내용으로 꼭 바꿔 주세요.');
         memo.focus();
       });
       exRow.appendChild(useBtn);
@@ -2023,15 +2388,31 @@
       wrap.appendChild(box);
     });
   }
+  function updateValidationBadge(){
+    var hasVal = cleanText(draft.startcheck.validationResult) !== '' || cleanText(draft.startcheck.validationPivot) !== '';
+    if ($('scValidationEmptyBadge')) {
+      $('scValidationEmptyBadge').hidden = hasVal;
+    }
+  }
+  function setIfNotFocused(elInput, val){
+    if (!elInput) return;
+    if (document.activeElement === elInput) return;
+    elInput.value = val || '';
+  }
   function syncStartCheckInputs(){
     var ex = getStartCheckExamples();
     $('scTarget').placeholder = '예) ' + ex.target;
     $('scHypothesis').placeholder = '예) ' + ex.hypothesis;
     $('scQuestion').placeholder = '예) ' + ex.question;
-    $('scTarget').value = draft.mvp.target || '';
-    $('scHypothesis').value = draft.startcheck.hypothesis || '';
-    $('scQuestion').value = draft.startcheck.question || '';
-    renderStartCheckList();
+    setIfNotFocused($('scTarget'), draft.mvp.target || '');
+    setIfNotFocused($('scHypothesis'), draft.startcheck.hypothesis || '');
+    setIfNotFocused($('scQuestion'), draft.startcheck.question || '');
+    setIfNotFocused($('scValidationResult'), draft.startcheck.validationResult || '');
+    setIfNotFocused($('scValidationPivot'), draft.startcheck.validationPivot || '');
+    updateValidationBadge();
+    if (!document.activeElement || !document.activeElement.classList.contains('sc-memo')) {
+      renderStartCheckList();
+    }
     renderHypothesisRecs();
     renderMvpRecs();
   }
@@ -2039,27 +2420,25 @@
 
   function getHypothesisRecs(){
     var ex = getStartCheckExamples();
-    var p = draft.problem;
-    var region = cleanText(p.region) || '우리 지역';
-    var shortTitle = cleanText(p.title) || '지역 문제';
+    var v = extractProblemVars();
     return [
       {
-        label: '추천 1 · 불편 바로 해결하기',
+        label: '추천 1 · ' + v.tag1 + ' 불편 바로 해결하기',
         target: ex.target,
         hypothesis: ex.hypothesis,
         question: ex.question
       },
       {
-        label: '추천 2 · 필요한 정보 한곳에 모으기',
-        target: region + '에서 이 문제를 자주 겪는 주민·학생과 관계자',
-        hypothesis: '흩어진 현장 정보를 한 화면에 모아 보여 주면 ' + shortTitle + ' 문제를 미리 피하거나 쉽게 해결할 수 있을 것이다.',
-        question: '이 문제와 관련해 평소 어디에서 정보를 찾고, 가장 믿을 만한 기준은 무엇인가요?'
+        label: '추천 2 · ' + v.region + ' 정보 한곳에 모으기',
+        target: v.region + '에서 ' + v.tag1 + ' 정보를 자주 찾는 학생·주민',
+        hypothesis: '흩어진 ' + v.region + ' ' + v.tag1 + ' 정보를 한 화면에 모아 보여 주면 "' + v.pain + '" 불편을 미리 피할 수 있을 것이다.',
+        question: v.region + '에서 ' + v.tag1 + ' 관련 정보를 평소 어디서 찾고, 어떤 점이 가장 불편하셨나요?'
       },
       {
-        label: '추천 3 · 직접 제보하고 함께 확인하기',
-        target: region + '에서 매일 해당 장소나 서비스를 이용하는 학생·주민 10명',
-        hypothesis: '누구나 10초 안에 상황을 제보하고 확인할 수 있으면 실제로 많이 참여하고 다시 방문할 것이다.',
-        question: '버튼 3번만 눌러 이 문제를 기록하거나 해결할 수 있다면 실제로 써 보시겠어요?'
+        label: '추천 3 · ' + v.tag2 + ' 직접 제보·함께 확인하기',
+        target: v.region + '에서 매일 ' + v.tag1 + '·' + v.tag2 + ' 상황을 겪는 반복 이용자 10명',
+        hypothesis: '누구나 10초 안에 ' + v.tag1 + ' 현황을 제보하고 확인할 수 있으면 "' + v.title.slice(0, 20) + '" 문제가 빠르게 공유·개선될 것이다.',
+        question: '버튼 3번으로 ' + v.tag1 + ' 불편을 기록하거나 주변 현황을 바로 볼 수 있다면 실제로 써 보시겠어요?'
       }
     ];
   }
@@ -2077,14 +2456,15 @@
         draft.mvp.target = r.target;
         draft.startcheck.hypothesis = r.hypothesis;
         draft.startcheck.question = r.question;
-        saveDraft();
+        saveDraft('mvp');
+        saveDraft('startcheck');
         $('scTarget').value = r.target;
         $('scHypothesis').value = r.hypothesis;
         $('scQuestion').value = r.question;
         refreshStartCheckPrompt();
         refreshKit();
         refreshSlidePrompt();
-        toast('"' + r.label + '" 아이디어를 적용했습니다.');
+        toast('초안 뼈대를 채웠습니다. 그대로 쓰지 말고 우리 팀이 확인한 현장 내용으로 꼭 바꿔 주세요.');
       });
       wrap.appendChild(btn);
     });
@@ -2092,13 +2472,12 @@
 
   function getMvpRecs(){
     var p = draft.problem;
-    var region = cleanText(p.region) || '우리 지역';
-    var shortTitle = (cleanText(p.title) || '지역 문제').slice(0, 18);
+    var v = extractProblemVars();
+    var shortTitle = v.title.slice(0, 18);
     if (p.id === 'scout-1') {
       return [
         {
           label: '예시 1 · 미끄러운 길 제보 지도',
-          teamName: '궁동레이더',
           solTitle: '눈 오는 날 자전거 안전 우회 지도',
           approach: '이용자가 미끄러운 결빙 구간을 지도에 제보하면 다른 이용자가 안전한 우회 길을 바로 확인한다.',
           model: '지자체 안전 캠페인 제휴 및 학교 커뮤니티 홍보',
@@ -2108,7 +2487,6 @@
         },
         {
           label: '예시 2 · 등굣길 도로 상태 알림판',
-          teamName: '세이프타슈',
           solTitle: '오늘의 자전거 도로 상태 알림판',
           approach: '날씨와 사용자 제보를 묶어 오늘 자전거를 타도 될지 3초 만에 판단하게 돕는다.',
           model: '동네 자전거 대여소·학교 안전 캠페인 후원',
@@ -2122,7 +2500,6 @@
       return [
         {
           label: '예시 1 · 주말 수확 체험 예약',
-          teamName: '딸기시계',
           solTitle: '끝물 딸기 주말 수확 체험 예약',
           approach: '청년이 주말 체험을 예약하면 일손이 필요한 농가와 자동으로 연결한다.',
           model: '농가 홍보·체험 프로그램 수수료(참가자 무료)',
@@ -2132,7 +2509,6 @@
         },
         {
           label: '예시 2 · 당일 딸기 직거래 픽업',
-          teamName: '논산베리',
           solTitle: '당일 끝물 딸기 직거래 · 픽업 패스',
           approach: '농가가 남는 끝물 딸기를 저렴하게 올리면 학생·주민이 예약해 바로 받아 간다.',
           model: '거래 수수료 및 동네 카페 납품 연계',
@@ -2144,34 +2520,31 @@
     }
     return [
       {
-        label: '예시 1 · 현장 제보 지도',
-        teamName: '로컬픽스',
-        solTitle: region + ' ' + shortTitle + ' 해결 지도',
-        approach: '사용자가 불편한 곳을 바로 기록·공유하고 다른 사람이 해결 방법이나 현황을 한눈에 확인한다.',
-        model: '지자체·기관 데이터 연계 및 동네 가게 제휴',
-        f1: '불편한 곳 원클릭 제보 등록',
-        f2: '종류별 골라 보기 및 목록/카드 보기',
-        f3: '해결 완료 체크 및 한 줄 후기'
+        label: '예시 1 · ' + v.region + ' ' + v.tag1 + ' 제보 지도',
+        solTitle: v.region + ' ' + v.tag1 + ' 해결 지도 (' + shortTitle + ')',
+        approach: v.region + ' 사용자가 "' + v.pain + '" 지점을 바로 제보·공유하고 다른 사람이 대안과 해결 현황을 한눈에 확인한다.',
+        model: v.region + ' 지자체·학교 데이터 연계 및 동네 가게 제휴',
+        f1: v.tag1 + ' 불편 지점 원클릭 제보 등록',
+        f2: v.tag2 + ' 상황별 필터 및 목록/카드 보기',
+        f3: '해결 완료 체크 및 사용자 한 줄 후기'
       },
       {
-        label: '예시 2 · 빠른 연결·예약 서비스',
-        teamName: '동네링크',
-        solTitle: shortTitle + ' 바로 연결 웹앱',
-        approach: '불편을 겪는 사람과 도와줄 수 있는 곳(가게·공간·전문가)을 클릭 3번으로 연결한다.',
-        model: '연결 수수료 또는 체험·홍보 패키지',
-        f1: '조건에 맞는 해결 방법 찾기',
-        f2: '간편 신청·예약 폼',
-        f3: '신청 현황 확인 및 후기 남기기'
+        label: '예시 2 · ' + v.tag1 + ' 빠른 연결·예약 서비스',
+        solTitle: v.tag1 + ' 바로 연결 웹앱 (' + shortTitle + ')',
+        approach: '"' + v.pain + '" 불편을 겪는 사람과 도와줄 수 있는 ' + v.region + ' 주체(가게·공간·담당자)를 3번 클릭으로 연결한다.',
+        model: '연결 수수료 또는 ' + v.region + ' 체험·홍보 패키지',
+        f1: v.tag1 + ' 조건에 맞는 해결 옵션 찾기',
+        f2: '1분 간편 신청·예약 요청 폼',
+        f3: '신청 현황 확인 및 이용 후기 남기기'
       },
       {
-        label: '예시 3 · 공감 투표 & 의견 모으기',
-        teamName: '스타트팀',
-        solTitle: shortTitle + ' 공감 투표 & 검증 페이지',
-        approach: '실제로 불편을 겪는지 빠르게 투표로 확인하고 사람들의 의견을 모아 서비스를 발전시킨다.',
-        model: '학교·기관 시범 도입 및 확장 운영',
-        f1: '가장 불편한 점 공감 투표 및 순위 보기',
+        label: '예시 3 · ' + v.tag2 + ' 공감 투표 & 우선순위 보드',
+        solTitle: v.region + ' ' + v.tag2 + ' 공감 투표 페이지',
+        approach: '실제로 "' + v.pain + '" 불편을 겪는 사람들의 공감 투표와 현장 의견을 모아 우선 해결할 지점을 뽑는다.',
+        model: v.region + ' 학교·기관 시범 도입 및 개선 리포트 제공',
+        f1: v.tag1 + ' 불편 항목 공감 투표 및 순위 보기',
         f2: '해결 아이디어 비교 카드',
-        f3: '한 줄 개선 의견 남기기'
+        f3: '한 줄 현장 의견 남기기'
       }
     ];
   }
@@ -2186,18 +2559,13 @@
       btn.appendChild(el('strong', '', m.label + ' — ' + m.solTitle));
       btn.appendChild(el('span', '', '기능: ' + m.f1 + ' / ' + m.f2 + ' / ' + m.f3));
       btn.addEventListener('click', function(){
-        if (typeof canEditTeamName !== 'function' || canEditTeamName()) {
-          draft.mvp.teamName = m.teamName;
-          $('mTeamName').value = m.teamName;
-          if (typeof syncLeaderTeamNameFromMvp === 'function') syncLeaderTeamNameFromMvp(m.teamName);
-        }
         draft.mvp.solTitle = m.solTitle;
         draft.mvp.approach = m.approach;
         draft.mvp.model = m.model;
         draft.mvp.f1 = m.f1;
         draft.mvp.f2 = m.f2;
         draft.mvp.f3 = m.f3;
-        saveDraft();
+        saveDraft('mvp');
         $('mSolTitle').value = m.solTitle;
         $('mApproach').value = m.approach;
         $('mModel').value = m.model;
@@ -2206,14 +2574,14 @@
         $('mF3').value = m.f3;
         refreshKit();
         refreshSlidePrompt();
-        toast('"' + m.label + '" 예시를 적용했습니다.');
+        toast('초안 뼈대를 채웠습니다. 그대로 쓰지 말고 우리 팀이 확인한 현장 내용으로 꼭 바꿔 주세요.');
       });
       wrap.appendChild(btn);
     });
   }
   function refreshStartCheckPrompt(){
     var p = draft.problem, sc = draft.startcheck;
-    $('scPromptText').textContent = [
+    var lines = [
       '너는 학생 팀의 아이디어를 쉽게 점검해 주는 멘토야.',
       '아래 동네 문제를 서비스로 만들기 전에 꼭 확인해야 할 점을 쉬운 말로 짚어 줘.',
       '',
@@ -2225,21 +2593,30 @@
       '[우리 팀 아이디어]',
       '- 주 사용자: ' + (cleanText(draft.mvp.target) || '(미입력)'),
       '- 기대하는 변화: ' + (cleanText(sc.hypothesis) || '(미입력)'),
-      '- 물어볼 질문: ' + (cleanText(sc.question) || '(미입력)'),
-      '',
-      '[부탁할 것]',
-      '1. 만들기 전에 꼭 확인해야 할 주의점 2가지를 쉽게 알려 줘.',
-      '2. 실제 사용자에게 바로 물어볼 쉬운 질문 3개를 만들어 줘.',
-      '3. 짧은 시간 안에 만들 수 있는 가장 단순한 첫 서비스 기능을 1줄로 추천해 줘.'
-    ].join('\n');
+      '- 물어볼 질문: ' + (cleanText(sc.question) || '(미입력)')
+    ];
+    if (cleanText(sc.validationResult) || cleanText(sc.validationPivot)) {
+      lines.push('');
+      lines.push('[현장 확인 근거]');
+      if (cleanText(sc.validationResult)) lines.push('- 실제로 확인한 반응: ' + cleanText(sc.validationResult));
+      if (cleanText(sc.validationPivot)) lines.push('- 확인 후 바뀐 점: ' + cleanText(sc.validationPivot));
+    }
+    lines.push('');
+    lines.push('[부탁할 것]');
+    lines.push('1. 만들기 전에 꼭 확인해야 할 주의점 2가지를 쉽게 알려 줘.');
+    lines.push('2. 실제 사용자에게 바로 물어볼 쉬운 질문 3개를 만들어 줘.');
+    lines.push('3. 짧은 시간 안에 만들 수 있는 가장 단순한 첫 서비스 기능을 1줄로 추천해 줘.');
+    $('scPromptText').textContent = lines.join('\n');
   }
-  $('scTarget').addEventListener('input', function(){ draft.mvp.target = this.value; saveDraft(); refreshStartCheckPrompt(); refreshKit(); refreshSlidePrompt(); });
-  $('scHypothesis').addEventListener('input', function(){ draft.startcheck.hypothesis = this.value; saveDraft(); refreshStartCheckPrompt(); refreshKit(); refreshSlidePrompt(); });
-  $('scQuestion').addEventListener('input', function(){ draft.startcheck.question = this.value; saveDraft(); refreshStartCheckPrompt(); refreshKit(); refreshSlidePrompt(); });
+  $('scTarget').addEventListener('input', function(){ draft.mvp.target = this.value; saveDraft('mvp'); refreshStartCheckPrompt(); refreshKit(); refreshSlidePrompt(); });
+  $('scHypothesis').addEventListener('input', function(){ draft.startcheck.hypothesis = this.value; saveDraft('startcheck'); refreshStartCheckPrompt(); refreshKit(); refreshSlidePrompt(); });
+  $('scQuestion').addEventListener('input', function(){ draft.startcheck.question = this.value; saveDraft('startcheck'); refreshStartCheckPrompt(); refreshKit(); refreshSlidePrompt(); });
+  $('scValidationResult').addEventListener('input', function(){ draft.startcheck.validationResult = this.value; updateValidationBadge(); saveDraft('startcheck'); refreshStartCheckPrompt(); refreshKit(); refreshSlidePrompt(); });
+  $('scValidationPivot').addEventListener('input', function(){ draft.startcheck.validationPivot = this.value; updateValidationBadge(); saveDraft('startcheck'); refreshStartCheckPrompt(); refreshKit(); refreshSlidePrompt(); });
 
-  ['mTeamName', 'mSolTitle', 'mApproach', 'mF1', 'mF2', 'mF3', 'mModel'].forEach(function(id){
+  ['mSolTitle', 'mApproach', 'mF1', 'mF2', 'mF3', 'mModel'].forEach(function(id){
     var key = id.slice(1).charAt(0).toLowerCase() + id.slice(2);
-    $(id).addEventListener('input', function(){ draft.mvp[key] = this.value; saveDraft(); refreshKit(); refreshSlidePrompt(); });
+    $(id).addEventListener('input', function(){ draft.mvp[key] = this.value; saveDraft('mvp'); refreshKit(); refreshSlidePrompt(); });
   });
   function syncToolUI(){
     var info = TOOL_INFO[draft.mvp.tool] || TOOL_INFO.general;
@@ -2247,12 +2624,13 @@
       b.classList.toggle('is-selected', b.getAttribute('data-tool') === draft.mvp.tool);
     });
     $('toolGuide').textContent = info.guide;
+    if ($('step3ToolTag')) $('step3ToolTag').textContent = '선택 도구: ' + info.name;
   }
   $('toolPicker').addEventListener('click', function(e){
     var btn = e.target.closest('.tool-option');
     if (!btn) return;
     draft.mvp.tool = btn.getAttribute('data-tool');
-    saveDraft(); syncToolUI(); refreshKit();
+    saveDraft('mvp'); syncToolUI(); refreshKit();
   });
 
   /* ---------- 3. AI로 만들기 ---------- */
@@ -2264,10 +2642,16 @@
     var sol = cleanText(m.solTitle) || '지역 문제 해결 서비스';
     var target = cleanText(m.target) || '(주 사용자 미입력)';
     var hypo = cleanText(sc.hypothesis) || '(기대하는 변화 미입력)';
+    var valRes = cleanText(sc.validationResult);
+    var valPiv = cleanText(sc.validationPivot);
     var f1 = cleanText(m.f1) || '(기능 1)', f2 = cleanText(m.f2) || '(기능 2)', f3 = cleanText(m.f3) || '(기능 3)';
+    var teamDisplay = cleanText(session.teamName) || cleanText(m.teamName) || '우리 팀';
 
-    $('step1Text').textContent = [
+    var step1Lines = [
       '아래 지역 문제와 우리 팀 아이디어를 바탕으로 바로 써 볼 수 있는 첫 화면을 만들어 줘.',
+      '',
+      '[선택한 AI 도구: ' + tool.name + ']',
+      '- ' + tool.step1,
       '',
       '[지역 문제]',
       '- 지역: ' + region,
@@ -2276,45 +2660,63 @@
       '',
       '[아이디어 요약]',
       '- 주 사용자: ' + target,
-      '- 기대하는 변화: ' + hypo,
-      '',
-      '[만들 서비스]',
-      '- 팀명: ' + (cleanText(m.teamName) || '우리 팀'),
-      '- 서비스 이름/소개: ' + sol,
-      '- 해결 방법: ' + (cleanText(m.approach) || '(미입력)'),
-      '- 꼭 넣을 기능: 1) ' + f1 + ' / 2) ' + f2 + ' / 3) ' + f3,
-      '',
-      '- ' + tool.step1,
-      '- 스마트폰·PC 모두 잘 보이게 깔끔한 흰 배경으로 만들고, 테스트용 예시 데이터 5개를 넣어 줘.'
-    ].join('\n');
+      '- 기대하는 변화: ' + hypo
+    ];
+    if (valRes || valPiv) {
+      step1Lines.push('');
+      step1Lines.push('[현장 확인 근거 — 화면 설계에 꼭 반영해 줘]');
+      if (valRes) step1Lines.push('- 실제로 확인한 반응: ' + valRes);
+      if (valPiv) step1Lines.push('- 확인 후 바뀐 점: ' + valPiv);
+    }
+    step1Lines.push('');
+    step1Lines.push('[만들 서비스]');
+    step1Lines.push('- 팀명: ' + teamDisplay);
+    step1Lines.push('- 서비스 이름/소개: ' + sol);
+    step1Lines.push('- 해결 방법: ' + (cleanText(m.approach) || '(미입력)'));
+    step1Lines.push('- 꼭 넣을 기능: 1) ' + f1 + ' / 2) ' + f2 + ' / 3) ' + f3);
+    step1Lines.push('');
+    step1Lines.push('[시연용 범위 vs 실제 운영 계획]');
+    step1Lines.push('- 지금 만드는 시연용 범위: 브라우저 저장(localStorage) 기반 작동 시연 + 테스트용 예시 데이터 5건');
+    step1Lines.push('- 앞으로 실제 운영할 때: DB(Supabase/Firebase) + 로그인 + 관리자 + 외부 API 연결 예정 (데이터 저장 함수를 분리해 줘)');
+    step1Lines.push('- 스마트폰·PC 모두 잘 보이게 깔끔한 흰 배경 스타일로 만들어 줘.');
+    $('step1Text').textContent = step1Lines.join('\n');
 
-    $('step2Text').textContent = [
-      '방금 만든 화면에 아래 핵심 기능이 실제로 동작하도록 붙여 줘.',
+    var step2Lines = [
+      '방금 만든 화면에 아래 핵심 기능 3가지가 실제로 동작하도록 붙여 줘. (도구: ' + tool.name + ')',
       '1. ' + f1,
       '2. ' + f2,
       '3. ' + f3,
-      '- 사용자가 "' + hypo + '" 효과를 직접 체험하고 한 줄 후기를 남길 수 있게 해 줘.',
-      '- 입력한 내용은 브라우저(localStorage)에 저장하고, ' + tool.tip
-    ].join('\n');
+      '- 사용자가 "' + hypo + '" 효과를 직접 체험하고 한 줄 후기를 남길 수 있게 해 줘.'
+    ];
+    if (valPiv) {
+      step2Lines.push('- 현장 확인 후 바뀐 점("' + valPiv + '")을 가장 잘 보이게 구현해 줘.');
+    }
+    step2Lines.push('- ' + tool.step2);
+    $('step2Text').textContent = step2Lines.join('\n');
 
     $('step3Text').textContent = [
-      '새 기능은 더 넣지 말고 발표할 때 잘 보이도록 깔끔하게 다듬어 줘.',
-      '- 안 눌리는 버튼, 오류 메시지, 스마트폰 화면 잘림을 고쳐 줘.',
+      '새 기능은 더 넣지 말고 발표할 때 잘 보이도록 깔끔하게 다듬어 줘. (도구: ' + tool.name + ')',
+      '- ' + tool.step3,
       '- 첫 화면에 "' + sol + '" 이름과 한 줄 설명이 또렷하게 보이게 해 줘.',
+      '- 화면 하단에 "시연용 버전(브라우저 저장) · 추후 실제 DB/로그인 연동 확장 예정" 안내를 작게 표시해 줘.',
       '- 30초 동안 발표·시연할 순서를 3줄로 정리해 줘.'
     ].join('\n');
 
-    $('quoteText').textContent = [
+    var quoteLines = [
       '[우리 팀 해결 아이디어] ' + sol,
+      '- 팀명: ' + teamDisplay,
       '- 지역: ' + region,
       '- 문제: ' + title,
       '- 주 사용자: ' + target,
-      '- 기대하는 변화: ' + hypo,
-      '- 해결 방법: ' + (cleanText(m.approach) || '(미입력)'),
-      '- 꼭 넣을 기능: 1) ' + f1 + ' / 2) ' + f2 + ' / 3) ' + f3,
-      '- 계속 운영하는 방법: ' + (cleanText(m.model) || '(미입력)'),
-      cleanText(p.tags)
-    ].join('\n');
+      '- 기대하는 변화: ' + hypo
+    ];
+    if (valRes) quoteLines.push('- 실제로 확인한 반응: ' + valRes);
+    if (valPiv) quoteLines.push('- 확인 후 바뀐 점: ' + valPiv);
+    quoteLines.push('- 해결 방법: ' + (cleanText(m.approach) || '(미입력)'));
+    quoteLines.push('- 꼭 넣을 기능: 1) ' + f1 + ' / 2) ' + f2 + ' / 3) ' + f3);
+    quoteLines.push('- 계속 운영하는 방법: ' + (cleanText(m.model) || '(미입력)'));
+    quoteLines.push(cleanText(p.tags));
+    $('quoteText').textContent = quoteLines.join('\n');
   }
 
   /* ---------- 4. 발표자료 만들기 ---------- */
@@ -2349,7 +2751,7 @@
 
       card.addEventListener('click', function(){
         draft.slide.designId = d.id;
-        saveDraft();
+        saveDraft('slide');
         renderDesignGrid();
         refreshSlidePrompt();
         toast('"' + d.name + '" 디자인을 선택했습니다.');
@@ -2369,35 +2771,98 @@
     var b = e.target.closest('.style-option');
     if (!b) return;
     draft.slide.contentStyle = b.getAttribute('data-style');
-    saveDraft();
+    saveDraft('slide');
     syncSlideStyleUI();
     refreshSlidePrompt();
   });
   $('slideRefUrl').addEventListener('input', function(){
     draft.slide.refUrl = this.value;
-    saveDraft();
+    saveDraft('slide');
     refreshSlidePrompt();
   });
 
+  function compressImageFile(file){
+    return new Promise(function(resolve, reject){
+      var reader = new FileReader();
+      reader.onerror = function(){ reject(new Error('이미지 파일을 읽지 못했습니다.')); };
+      reader.onload = function(){
+        var img = new Image();
+        img.onerror = function(){ reject(new Error('올바른 이미지 형식이 아닙니다.')); };
+        img.onload = function(){
+          var maxW = 1200;
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          if (w > maxW) {
+            h = Math.round(h * (maxW / w));
+            w = maxW;
+          }
+          var canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, w);
+          canvas.height = Math.max(1, h);
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          var mime = 'image/webp';
+          try {
+            if (canvas.toDataURL('image/webp', 0.75).indexOf('data:image/webp') !== 0) {
+              mime = 'image/jpeg';
+            }
+          } catch (e) { mime = 'image/jpeg'; }
+
+          var qualities = [0.75, 0.62, 0.50, 0.38];
+          var idx = 0;
+          function tryNext(){
+            var q = qualities[idx];
+            canvas.toBlob(function(blob){
+              if (!blob) { reject(new Error('이미지 압축에 실패했습니다.')); return; }
+              if (blob.size <= 250 * 1024 || idx === qualities.length - 1) {
+                resolve({ blob: blob, mime: mime });
+              } else {
+                idx += 1;
+                tryNext();
+              }
+            }, mime, q);
+          }
+          tryNext();
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   function renderPhotos(){
+    uploadedPhotos = Array.isArray(draft.slide.photos) ? draft.slide.photos : [];
     var grid = $('photoGrid'); grid.textContent = '';
-    $('photoCountTag').textContent = '첨부 ' + uploadedPhotos.length + '장';
+    $('photoCountTag').textContent = '첨부 ' + uploadedPhotos.length + ' / ' + MAX_SLIDE_PHOTOS + '장';
     $('photoEmpty').hidden = uploadedPhotos.length > 0;
+    $('btnDownloadAllPhotos').disabled = uploadedPhotos.length === 0;
     uploadedPhotos.forEach(function(ph){
       var card = el('div', 'photo-card');
       var img = document.createElement('img');
       img.className = 'photo-thumb';
-      img.src = ph.dataUrl;
+      img.src = ph.url || ph.dataUrl || '';
       img.alt = ph.caption || ph.name;
       card.appendChild(img);
 
       var info = el('div', 'photo-info');
       var top = el('div', 'photo-top');
-      top.appendChild(el('span', 'tag', ph.category));
+      var tagsWrap = el('div', '');
+      tagsWrap.style.display = 'flex';
+      tagsWrap.style.gap = '4px';
+      tagsWrap.style.flexWrap = 'wrap';
+      tagsWrap.appendChild(el('span', 'tag tag-region', ph.slideNo || '5장'));
+      tagsWrap.appendChild(el('span', 'tag', ph.category));
+      top.appendChild(tagsWrap);
       var del = el('button', 'photo-del', '삭제');
       del.type = 'button';
-      del.addEventListener('click', function(){
-        uploadedPhotos = uploadedPhotos.filter(function(x){ return x.id !== ph.id; });
+      del.addEventListener('click', async function(){
+        if (ph.path && isSessionActive() && backend) {
+          await backend.deleteSlidePhoto(session.teamId, session.memberId, session.sessionToken, ph.path);
+        }
+        draft.slide.photos = (draft.slide.photos || []).filter(function(x){ return x.id !== ph.id; });
+        uploadedPhotos = draft.slide.photos;
+        saveDraft('slide');
         renderPhotos();
         refreshSlidePrompt();
       });
@@ -2410,34 +2875,173 @@
     });
   }
 
-  $('photoInput').addEventListener('change', function(){
+  $('photoInput').addEventListener('change', async function(){
     var files = Array.prototype.slice.call(this.files || []);
     if (!files.length) return;
     var cat = $('photoCategory').value;
+    var slideNo = $('photoSlideNo').value || '5장';
     var cap = cleanText($('photoCaption').value);
-    files.forEach(function(file){
-      var r = new FileReader();
-      r.onload = function(){
-        uploadedPhotos.push({
+    var current = Array.isArray(draft.slide.photos) ? draft.slide.photos : [];
+    var remain = MAX_SLIDE_PHOTOS - current.length;
+    if (remain <= 0) {
+      toast('사진은 최대 ' + MAX_SLIDE_PHOTOS + '장까지 첨부할 수 있습니다.');
+      this.value = '';
+      return;
+    }
+    var toProcess = files.slice(0, remain);
+    if (files.length > remain) {
+      toast('최대 ' + MAX_SLIDE_PHOTOS + '장 제한으로 ' + remain + '장만 추가합니다.');
+    }
+
+    var added = 0;
+    for (var i = 0; i < toProcess.length; i++) {
+      var file = toProcess[i];
+      try {
+        var compressed = await compressImageFile(file);
+        var uploaded = await backend.uploadSlidePhoto(
+          isSessionActive() ? session.teamId : '',
+          isSessionActive() ? session.memberId : '',
+          isSessionActive() ? session.sessionToken : '',
+          compressed.blob,
+          file.name
+        );
+        var entry = {
           id: uid('ph'),
           name: file.name,
           category: cat,
+          slideNo: slideNo,
           caption: cap || file.name,
-          dataUrl: String(r.result || '')
-        });
-        renderPhotos();
-        refreshSlidePrompt();
-      };
-      r.readAsDataURL(file);
-    });
+          path: uploaded.path || '',
+          url: uploaded.url || uploaded.dataUrl || '',
+          dataUrl: uploaded.path ? '' : (uploaded.dataUrl || uploaded.url || '')
+        };
+        draft.slide.photos.push(entry);
+        added += 1;
+      } catch (e) {
+        toast(e.message || '사진 처리 중 오류가 발생했습니다.');
+      }
+    }
+
+    uploadedPhotos = draft.slide.photos;
+    saveDraft('slide');
+    renderPhotos();
+    refreshSlidePrompt();
     $('photoCaption').value = '';
     this.value = '';
-    toast('사진 ' + files.length + '장을 첨부했습니다.');
+    if (added > 0) toast('사진 ' + added + '장을 자동 압축해 체크리스트에 추가했습니다.');
+  });
+
+  async function urlToInlineDataUrl(src){
+    if (!src) return '';
+    if (src.indexOf('data:') === 0) return src;
+    try {
+      var res = await fetch(src);
+      var blob = await res.blob();
+      return await new Promise(function(resolve){
+        var r = new FileReader();
+        r.onload = function(){ resolve(String(r.result || '')); };
+        r.onerror = function(){ resolve(''); };
+        r.readAsDataURL(blob);
+      });
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function triggerDownloadBlob(filename, blob){
+    var a = document.createElement('a');
+    var url = URL.createObjectURL(blob);
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 10000);
+  }
+
+  $('btnDownloadAllPhotos').addEventListener('click', async function(){
+    var list = Array.isArray(draft.slide.photos) ? draft.slide.photos : [];
+    if (!list.length) { toast('다운로드할 첨부 사진이 없습니다.'); return; }
+    for (var i = 0; i < list.length; i++) {
+      var ph = list[i];
+      var src = ph.url || ph.dataUrl || '';
+      if (!src) continue;
+      try {
+        var res = await fetch(src);
+        var blob = await res.blob();
+        var ext = (blob.type === 'image/webp') ? 'webp' : 'jpg';
+        var baseName = (ph.slideNo || 'slide') + '_' + (i + 1) + '_' + (ph.name || 'photo').replace(/\.[^.]+$/, '');
+        triggerDownloadBlob(baseName + '.' + ext, blob);
+      } catch (e) {}
+    }
+    toast('첨부 사진 ' + list.length + '장을 내려받았습니다.');
+  });
+
+  function escHtml(s){
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  async function buildSummaryHtmlBlob(){
+    var p = draft.problem, m = draft.mvp, sc = draft.startcheck;
+    var teamName = cleanText(session.teamName) || cleanText(m.teamName) || '우리 팀';
+    var photos = Array.isArray(draft.slide.photos) ? draft.slide.photos : [];
+    var embedded = [];
+    for (var i = 0; i < photos.length; i++) {
+      var dataUrl = await urlToInlineDataUrl(photos[i].dataUrl || photos[i].url);
+      embedded.push(Object.assign({}, photos[i], { inlineSrc: dataUrl }));
+    }
+
+    var photoCardsHtml = embedded.length
+      ? embedded.map(function(ph){
+          return '<figure style="margin:0;border:1px solid #DADDD7;border-radius:4px;overflow:hidden;background:#FFF;">'
+            + (ph.inlineSrc ? '<img src="' + ph.inlineSrc + '" alt="' + escHtml(ph.caption || ph.name) + '" style="width:100%;max-height:260px;object-fit:contain;background:#F4F5F2;display:block;">' : '<div style="padding:20px;color:#5C6470;">이미지 없음</div>')
+            + '<figcaption style="padding:10px;font-size:13px;"><strong>[' + escHtml(ph.slideNo || '5장') + ' · ' + escHtml(ph.category) + ']</strong> ' + escHtml(ph.caption || ph.name) + '</figcaption></figure>';
+        }).join('')
+      : '<p style="color:#5C6470;">첨부된 사진이 없습니다.</p>';
+
+    var scRows = STARTCHECK_ITEMS.map(function(it){
+      return '<li><strong>' + escHtml(it.label) + '</strong>: ' + escHtml(sc.memos[it.key] || '-') + '</li>';
+    }).join('');
+
+    var html = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'
+      + escHtml(teamName) + ' · 발표 요약 백업</title>'
+      + '<style>body{font-family:Pretendard,-apple-system,sans-serif;max-width:920px;margin:0 auto;padding:28px 20px;background:#FAFAF8;color:#11151C;line-height:1.6;}'
+      + 'section{background:#FFF;border:1px solid #B9BEB7;border-radius:4px;padding:18px 20px;margin-bottom:16px;}'
+      + 'h1{margin:0 0 6px;font-size:24px;}h2{margin:0 0 10px;font-size:16px;border-bottom:1px solid #DADDD7;padding-bottom:8px;}'
+      + '.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}@media(max-width:640px){.grid{grid-template-columns:1fr;}}'
+      + 'pre{white-space:pre-wrap;background:#F4F5F2;padding:12px;border-radius:3px;font-size:12.5px;}</style></head><body>'
+      + '<h1>' + escHtml(teamName) + ' — ' + escHtml(m.solTitle || '지역 문제 해결 서비스') + '</h1>'
+      + '<p style="color:#5C6470;margin:0 0 18px;">내보낸 시각: ' + escHtml(new Date().toLocaleString('ko-KR')) + ' · 오프라인/만료 후에도 사진이 깨지지 않도록 인라인 저장됨</p>'
+      + '<section><h2>1. 고른 문제</h2><p><strong>지역:</strong> ' + escHtml(p.region || '-') + '</p><p><strong>제목:</strong> ' + escHtml(p.title || '-') + '</p><p>' + escHtml(p.body || '-') + '</p></section>'
+      + '<section><h2>2. 아이디어 점검 &amp; 현장 확인 근거</h2><ul>' + scRows + '</ul>'
+      + '<p><strong>주 사용자:</strong> ' + escHtml(m.target || '-') + '</p>'
+      + '<p><strong>기대하는 변화:</strong> ' + escHtml(sc.hypothesis || '-') + '</p>'
+      + '<p><strong>물어볼 질문:</strong> ' + escHtml(sc.question || '-') + '</p>'
+      + '<p><strong>실제로 확인한 반응:</strong> ' + escHtml(sc.validationResult || '(미입력)') + '</p>'
+      + '<p><strong>확인 후 바뀐 점:</strong> ' + escHtml(sc.validationPivot || '(미입력)') + '</p></section>'
+      + '<section><h2>3. 우리 팀 서비스 &amp; 시연/운영 범위</h2>'
+      + '<p><strong>해결 방법:</strong> ' + escHtml(m.approach || '-') + '</p>'
+      + '<p><strong>꼭 넣을 기능 3개:</strong> 1) ' + escHtml(m.f1 || '-') + ' / 2) ' + escHtml(m.f2 || '-') + ' / 3) ' + escHtml(m.f3 || '-') + '</p>'
+      + '<p><strong>계속 운영하는 방법:</strong> ' + escHtml(m.model || '-') + '</p>'
+      + '<p><strong>시연용 범위:</strong> 브라우저 저장(localStorage) 기반 작동 시연 · <strong>실제 운영 계획:</strong> DB(Supabase/Firebase) + 로그인 + 관리자 + 외부 API 연결</p></section>'
+      + '<section><h2>4. 첨부 사진 (' + embedded.length + '장)</h2><div class="grid">' + photoCardsHtml + '</div></section>'
+      + '<section><h2>5. 발표자료 요청 글</h2><pre>' + escHtml($('slidePromptText').textContent || '') + '</pre></section>'
+      + '</body></html>';
+    return new Blob([html], { type: 'text/html;charset=utf-8' });
+  }
+
+  $('btnExportSlideHtml').addEventListener('click', async function(){
+    var teamName = (cleanText(session.teamName) || cleanText(draft.mvp.teamName) || 'startcheck-team').replace(/[\\/:*?"<>|]/g, '_');
+    var blob = await buildSummaryHtmlBlob();
+    triggerDownloadBlob(teamName + '-발표요약.html', blob);
+    toast('사진이 포함된 발표 요약 HTML을 내려받았습니다.');
   });
 
   function refreshSlidePrompt(){
     var p = draft.problem, m = draft.mvp, sc = draft.startcheck;
     var design = SLIDE_DESIGNS.find(function(x){ return x.id === draft.slide.designId; }) || SLIDE_DESIGNS[0];
+    var teamDisplay = cleanText(session.teamName) || cleanText(m.teamName) || '우리 팀';
     var styleText = draft.slide.contentStyle === 'image'
       ? '사진·화면 중심 (큰 사진과 만든 화면을 중심으로 넣고, 슬라이드마다 핵심 문장 1~2줄만 짧게 넣어 발표하기 쉽게 구성)'
       : '글·표 중심 (핵심 요약, 비교 표, 조사 근거를 깔끔하게 정리해 읽기 쉬운 설명형으로 구성)';
@@ -2455,17 +3059,17 @@
     lines.push('[2. 발표 스타일]');
     lines.push('- ' + styleText);
     lines.push('');
-    lines.push('[3. 꼭 넣을 사진 목록 (' + uploadedPhotos.length + '장)]');
+    lines.push('[3. 외부 AI에 직접 첨부할 사진 체크리스트 (' + uploadedPhotos.length + '장)]');
     if (uploadedPhotos.length === 0) {
       lines.push('- 첨부한 사진 없음 (필요하면 만든 화면·인터뷰 사진 넣을 자리를 표시해 줘)');
     } else {
       uploadedPhotos.forEach(function(ph, i){
-        lines.push((i + 1) + '. [' + ph.category + '] ' + ph.caption + ' (파일명: ' + ph.name + ')');
+        lines.push((i + 1) + '. [' + (ph.slideNo || '5장') + ' · ' + ph.category + '] ' + ph.caption + ' (파일명: ' + ph.name + ')');
       });
     }
     lines.push('');
     lines.push('[4. 우리 팀 프로젝트 내용]');
-    lines.push('- 팀명: ' + (cleanText(m.teamName) || '우리 팀'));
+    lines.push('- 팀명: ' + teamDisplay);
     lines.push('- 서비스 이름/소개: ' + (cleanText(m.solTitle) || '지역 문제 해결 서비스'));
     lines.push('- 지역: ' + (cleanText(p.region) || '우리 지역'));
     lines.push('- 고른 문제: ' + (cleanText(p.title) || '(미선택)'));
@@ -2473,17 +3077,28 @@
     lines.push('- 주 사용자: ' + (cleanText(m.target) || '(미입력)'));
     lines.push('- 기대하는 변화: ' + (cleanText(sc.hypothesis) || '(미입력)'));
     lines.push('- 사람들에게 물어볼 질문: ' + (cleanText(sc.question) || '(미입력)'));
+    if (cleanText(sc.validationResult) || cleanText(sc.validationPivot)) {
+      lines.push('');
+      lines.push('[현장 확인 근거]');
+      if (cleanText(sc.validationResult)) lines.push('- 실제로 확인한 반응: ' + cleanText(sc.validationResult));
+      if (cleanText(sc.validationPivot)) lines.push('- 확인 후 바뀐 점: ' + cleanText(sc.validationPivot));
+    }
+    lines.push('');
     lines.push('- 해결 방법: ' + (cleanText(m.approach) || '(미입력)'));
     lines.push('- 꼭 넣을 기능 3개: 1) ' + (cleanText(m.f1) || '-') + ' / 2) ' + (cleanText(m.f2) || '-') + ' / 3) ' + (cleanText(m.f3) || '-'));
     lines.push('- 계속 운영하는 방법: ' + (cleanText(m.model) || '(미입력)'));
     lines.push('');
+    lines.push('[시연용 범위 / 실제 운영 계획]');
+    lines.push('- 시연용 범위: 브라우저 저장(localStorage) 기반 핵심 기능 3가지 작동 시연');
+    lines.push('- 실제 운영 계획: DB(Supabase/Firebase) + 로그인 + 관리자 + 외부 API 연결로 확장');
+    lines.push('');
     lines.push('[5. 추천 슬라이드 구성 (7장)]');
     lines.push('1장. 표지: 서비스 이름, 한 줄 소개, 팀명');
-    lines.push('2장. 문제 소개: 우리가 고른 동네 문제 & 현장 사진');
-    lines.push('3장. 아이디어 점검: 주 사용자, 기대하는 변화, 인터뷰 이야기 & 사진');
+    lines.push('2장. 문제 소개: 우리가 고른 동네 문제 & 문제 현장 사진');
+    lines.push('3장. 아이디어 점검: 주 사용자, 기대하는 변화, 실제 확인한 반응·바뀐 점 & 인터뷰 사진');
     lines.push('4장. 해결 방법: 우리 서비스가 문제를 푸는 방식 한 장 요약');
-    lines.push('5장. 핵심 기능 3가지 & 만든 화면 시연 (만든 화면 캡처 꼭 넣기)');
-    lines.push('6장. 앞으로 운영하는 방법 및 기대 효과');
+    lines.push('5장. 핵심 기능 3가지 & 시연용 화면 (만든 화면 캡처 꼭 넣기)');
+    lines.push('6장. 실제 운영 계획 (DB·로그인·관리자 확장) 및 계속 운영하는 방법');
     lines.push('7장. 마무리: 앞으로의 계획 및 질의응답');
 
     $('slidePromptText').textContent = lines.join('\n');
@@ -2529,14 +3144,15 @@
 
   function syncAllInputs(){
     syncStartCheckInputs();
-    $('mTeamName').value = draft.mvp.teamName || '';
-    $('mSolTitle').value = draft.mvp.solTitle || '';
-    $('mApproach').value = draft.mvp.approach || '';
-    $('mF1').value = draft.mvp.f1 || '';
-    $('mF2').value = draft.mvp.f2 || '';
-    $('mF3').value = draft.mvp.f3 || '';
-    $('mModel').value = draft.mvp.model || '';
-    $('slideRefUrl').value = draft.slide.refUrl || '';
+    var teamNameDisplay = cleanText(session.teamName) || cleanText(draft.mvp.teamName) || '팀명 미지정';
+    $('mTeamName').value = teamNameDisplay;
+    setIfNotFocused($('mSolTitle'), draft.mvp.solTitle || '');
+    setIfNotFocused($('mApproach'), draft.mvp.approach || '');
+    setIfNotFocused($('mF1'), draft.mvp.f1 || '');
+    setIfNotFocused($('mF2'), draft.mvp.f2 || '');
+    setIfNotFocused($('mF3'), draft.mvp.f3 || '');
+    setIfNotFocused($('mModel'), draft.mvp.model || '');
+    setIfNotFocused($('slideRefUrl'), draft.slide.refUrl || '');
     syncToolUI();
     renderDesignGrid();
     syncSlideStyleUI();
@@ -2547,20 +3163,103 @@
     updatePinnedBar();
   }
 
-  /* ---------- Supabase / 공용 백엔드 연동: 로그인·승인코드·팀 공유 ---------- */
-  var K_SESSION = PREFIX + 'session_v2';
+  /* ---------- 전체 작업 백업 (JSON + Markdown + 사진 포함 HTML) ---------- */
+  function buildMarkdownSummary(){
+    var p = draft.problem, m = draft.mvp, sc = draft.startcheck;
+    var teamName = cleanText(session.teamName) || cleanText(m.teamName) || '우리 팀';
+    return [
+      '# ' + teamName + ' — ' + (cleanText(m.solTitle) || '지역 문제 해결 서비스'),
+      '',
+      '- 내보낸 시각: ' + new Date().toLocaleString('ko-KR'),
+      '- 팀 공유코드: ' + (session.shareCode || '-'),
+      '',
+      '## 1. 문제 고르기',
+      '- 지역: ' + (p.region || '-'),
+      '- 제목: ' + (p.title || '-'),
+      '- 내용: ' + (p.body || '-'),
+      '',
+      '## 2. 아이디어 정리',
+      STARTCHECK_ITEMS.map(function(it){ return '- ' + it.label + ': ' + (sc.memos[it.key] || '-'); }).join('\n'),
+      '- 주 사용자: ' + (m.target || '-'),
+      '- 기대하는 변화: ' + (sc.hypothesis || '-'),
+      '- 물어볼 질문: ' + (sc.question || '-'),
+      '- 실제로 확인한 반응: ' + (sc.validationResult || '(미입력)'),
+      '- 확인 후 바뀐 점: ' + (sc.validationPivot || '(미입력)'),
+      '',
+      '## 3. 우리 팀 서비스 & 시연/운영 범위',
+      '- 해결 방법: ' + (m.approach || '-'),
+      '- 꼭 넣을 기능 3개: 1) ' + (m.f1 || '-') + ' / 2) ' + (m.f2 || '-') + ' / 3) ' + (m.f3 || '-'),
+      '- 계속 운영하는 방법: ' + (m.model || '-'),
+      '- 시연용 범위: 브라우저 저장(localStorage) 기반 작동 시연',
+      '- 실제 운영 계획: DB(Supabase/Firebase) + 로그인 + 관리자 + 외부 API 연결',
+      '',
+      '## 4. 발표자료 요청 글',
+      '```',
+      $('slidePromptText').textContent || '',
+      '```'
+    ].join('\n');
+  }
+
+  function openExportAllModal(){
+    var teamSlug = (cleanText(session.teamName) || cleanText(draft.mvp.teamName) || 'startcheck-team').replace(/[\\/:*?"<>|]/g, '_');
+    openModal({
+      title: '우리 팀 전체 작업 내보내기',
+      body: '승인코드 만료 후 30일 보관 뒤 일괄 삭제됩니다.\n아래 버튼으로 JSON 백업과 제출용 요약 파일(HTML/Markdown)을 모두 저장해 두세요.',
+      actions: [
+        {
+          label: 'JSON 백업',
+          kind: 'ghost',
+          onClick: function(){
+            var payload = {
+              exportedAt: new Date().toISOString(),
+              team: { name: session.teamName || draft.mvp.teamName, shareCode: session.shareCode, school: session.teamSchool || session.school },
+              draft: draft
+            };
+            triggerDownloadBlob(teamSlug + '-backup.json', new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }));
+            toast('JSON 백업 파일을 내려받았습니다.');
+          }
+        },
+        {
+          label: 'Markdown 요약',
+          kind: 'ghost',
+          onClick: function(){
+            triggerDownloadBlob(teamSlug + '-요약.md', new Blob([buildMarkdownSummary()], { type: 'text/markdown;charset=utf-8' }));
+            toast('Markdown 요약 파일을 내려받았습니다.');
+          }
+        },
+        {
+          label: '사진 포함 HTML 요약',
+          kind: 'primary',
+          onClick: async function(){
+            var blob = await buildSummaryHtmlBlob();
+            triggerDownloadBlob(teamSlug + '-발표요약.html', blob);
+            toast('사진이 포함된 HTML 요약 파일을 내려받았습니다.');
+          }
+        },
+        { label: '닫기', kind: 'ghost', onClick: closeModal }
+      ]
+    });
+  }
+
+  $('btnExportAllTop').addEventListener('click', openExportAllModal);
+  $('btnExportAllModal').addEventListener('click', openExportAllModal);
+  $('btnBackupFromWarn').addEventListener('click', openExportAllModal);
+
+  /* ---------- Supabase / 공용 백엔드 연동 v5 (PIN + 세션 토큰 + 섹션 병합) ---------- */
+  var K_SESSION = PREFIX + 'session_v5';
   var backend = window.HackathonBackend;
   var authMode = 'create'; // 'create' | 'join'
   var unsubscribeTeam = null;
-  var lastSyncedAt = '';
 
   function blankSession(){
     return {
       loggedIn: false,
       valid: false,
       reason: 'unauthenticated',
+      sessionToken: '',
       teamId: '',
       teamName: '',
+      teamSchool: '',
       shareCode: '',
       approvalCode: '',
       expiresAt: '',
@@ -2568,7 +3267,7 @@
       isBlocked: false,
       memberId: '',
       name: '',
-      phone: '',
+      identifier: '',
       school: '',
       role: '', // 'leader' | 'member'
       members: []
@@ -2582,14 +3281,13 @@
   }
 
   function isSessionActive(){
-    if (!session.loggedIn || !session.teamId || !session.memberId) return false;
+    if (!session.loggedIn || !session.teamId || !session.memberId || !session.sessionToken) return false;
     if (session.isBlocked || session.isRevoked) return false;
     var expTs = session.expiresAt ? new Date(session.expiresAt).getTime() : 0;
     if (!expTs || Date.now() >= expTs) return false;
     return session.valid !== false;
   }
 
-  // 팀 리더만 상단 팀명 배지를 수정할 수 있음 (미인증 체험 모드에서는 팀명 수정 불가)
   function canEditTeamName(){
     return isSessionActive() && session.role === 'leader';
   }
@@ -2642,29 +3340,51 @@
     toast(okMsg || '복사했습니다.');
   }
 
-  function buildSharedPayload(){
-    return {
-      problem: draft.problem,
-      startcheck: draft.startcheck,
-      mvp: draft.mvp,
-      slide: draft.slide
-    };
+  function hasLocalDraftContent(){
+    return Boolean(
+      cleanText(draft.problem.title) ||
+      cleanText(draft.startcheck.hypothesis) ||
+      cleanText(draft.startcheck.validationResult) ||
+      cleanText(draft.mvp.solTitle) ||
+      cleanText(draft.mvp.approach) ||
+      cleanText(draft.mvp.f1)
+    );
   }
 
-  function applyRemoteProject(projectData, teamName){
+  function isSectionEmpty(secKey, data){
+    if (!data || typeof data !== 'object') return true;
+    if (secKey === 'problem') return !cleanText(data.title);
+    if (secKey === 'startcheck') {
+      var hasMemo = data.memos && Object.keys(data.memos).some(function(k){ return cleanText(data.memos[k]); });
+      return !hasMemo && !cleanText(data.hypothesis) && !cleanText(data.question) && !cleanText(data.validationResult);
+    }
+    if (secKey === 'mvp') return !cleanText(data.solTitle) && !cleanText(data.approach) && !cleanText(data.f1);
+    if (secKey === 'slide') return (!Array.isArray(data.photos) || !data.photos.length) && !cleanText(data.refUrl);
+    return true;
+  }
+
+  async function applyRemoteProject(projectData, teamName, remoteSectionMap){
     if (!projectData || typeof projectData !== 'object') return;
-    var hasProjectContent = Boolean(
-      (projectData.problem && cleanText(projectData.problem.title)) ||
-      (projectData.mvp && (cleanText(projectData.mvp.solTitle) || cleanText(projectData.mvp.approach))) ||
-      (projectData.startcheck && cleanText(projectData.startcheck.hypothesis))
-    );
+    var normalized = normalizeDraft(projectData);
+    if (isSessionActive() && normalized.slide.photos && normalized.slide.photos.length) {
+      normalized.slide.photos = await backend.refreshSlidePhotoUrls(
+        session.teamId, session.memberId, session.sessionToken, normalized.slide.photos
+      );
+    }
+
     isApplyingRemote = true;
     try {
-      if (hasProjectContent) {
-        draft = normalizeDraft(projectData);
-      }
+      ['problem', 'startcheck', 'mvp', 'slide'].forEach(function(k){
+        if (projectData[k] !== undefined) {
+          draft[k] = normalized[k];
+        }
+      });
       if (cleanText(teamName)) {
         draft.mvp.teamName = cleanText(teamName);
+      }
+      uploadedPhotos = draft.slide.photos || [];
+      if (remoteSectionMap && typeof remoteSectionMap === 'object') {
+        sectionUpdatedAt = Object.assign({}, sectionUpdatedAt, remoteSectionMap);
       }
       lsSet(K_DRAFT, JSON.stringify(draft));
       syncAllInputs();
@@ -2674,11 +3394,17 @@
     }
   }
 
-  function applyBackendSessionPayload(payload, loadProject){
+  function getLeaderSchoolFromMembers(members){
+    var leader = (members || []).find(function(m){ return m.role === 'leader'; }) || (members || [])[0];
+    return leader ? cleanText(leader.school) : '';
+  }
+
+  async function applyBackendSessionPayload(payload, loadProject){
     if (!payload || !payload.team || !payload.member) return;
     var t = payload.team;
     var m = payload.member;
     var ap = payload.approval || {};
+    var members = Array.isArray(payload.members) ? payload.members : [];
     var expTs = ap.expires_at ? new Date(ap.expires_at).getTime() : 0;
     var isExpired = !expTs || Date.now() >= expTs;
     var valid = payload.valid !== undefined
@@ -2689,8 +3415,10 @@
       loggedIn: true,
       valid: valid,
       reason: payload.reason || (t.is_blocked ? 'team_blocked' : ap.is_revoked ? 'code_revoked' : isExpired ? 'code_expired' : 'ok'),
+      sessionToken: payload.session_token || session.sessionToken || '',
       teamId: t.id,
       teamName: t.name || '',
+      teamSchool: cleanText(t.school) || getLeaderSchoolFromMembers(members) || cleanText(m.school),
       shareCode: t.share_code || '',
       approvalCode: t.approval_code || ap.code || '',
       expiresAt: ap.expires_at || '',
@@ -2698,16 +3426,17 @@
       isBlocked: Boolean(t.is_blocked),
       memberId: m.id,
       name: m.display_name || '',
-      phone: m.phone || '',
+      identifier: m.student_code || m.phone || '',
       school: m.school || '',
       role: m.role || 'member',
-      members: Array.isArray(payload.members) ? payload.members : []
+      members: members
     };
     saveSession();
 
+    var remoteSecMap = payload.section_updated_at || t.section_updated_at || {};
+
     if (loadProject && t.project_data) {
-      applyRemoteProject(t.project_data, t.name);
-      lastSyncedAt = t.updated_at || new Date().toISOString();
+      await applyRemoteProject(t.project_data, t.name, remoteSecMap);
     } else if (cleanText(t.name) && cleanText(draft.mvp.teamName) !== cleanText(t.name)) {
       isApplyingRemote = true;
       draft.mvp.teamName = cleanText(t.name);
@@ -2729,59 +3458,140 @@
     elSync.textContent = roleTxt + ' · ' + (session.expiresAt ? ('만료 D-' + left + ' (' + formatDateKR(session.expiresAt) + ')') : '') + (text ? (' · ' + text) : '');
   }
 
-  function scheduleProjectSync(){
+  function sectionLabelKR(secKey){
+    if (secKey === 'problem') return '1단계(문제 고르기)';
+    if (secKey === 'startcheck') return '2단계(아이디어 점검)';
+    if (secKey === 'mvp') return '2단계(우리 팀 서비스)';
+    if (secKey === 'slide') return '4단계(발표자료)';
+    return secKey;
+  }
+
+  function showConflictBanner(conflictData){
+    pendingConflict = conflictData;
+    $('conflictBannerText').textContent = '팀원이 ' + sectionLabelKR(conflictData.section_key) + ' 내용을 먼저 수정했습니다.';
+    $('conflictBanner').hidden = false;
+  }
+
+  function hideConflictBanner(){
+    pendingConflict = null;
+    $('conflictBanner').hidden = true;
+  }
+
+  $('btnConflictLoadLatest').addEventListener('click', async function(){
+    if (!pendingConflict) return;
+    var c = pendingConflict;
+    hideConflictBanner();
+    var patch = {};
+    patch[c.section_key] = c.server_section;
+    await applyRemoteProject(patch, session.teamName, c.section_updated_at);
+    toast('팀원이 수정한 최신 내용을 불러왔습니다.');
+  });
+
+  $('btnConflictKeepMine').addEventListener('click', async function(){
+    if (!pendingConflict) return;
+    var c = pendingConflict;
+    sectionUpdatedAt[c.section_key] = c.server_updated_at;
+    hideConflictBanner();
+    await flushSectionSave(c.section_key, true);
+    toast('내 내용으로 덮어써 저장했습니다.');
+  });
+
+  function buildSectionPayload(secKey){
+    if (secKey === 'slide') {
+      // Supabase 모드에서는 Signed URL이 만료되므로 메타데이터만 저장 (local/demo는 dataUrl 유지)
+      var photosForDb = (draft.slide.photos || []).map(function(ph){
+        if (backend && backend.getMode() === 'supabase' && ph.path) {
+          return { id: ph.id, name: ph.name, category: ph.category, slideNo: ph.slideNo, caption: ph.caption, path: ph.path, url: ph.url };
+        }
+        return ph;
+      });
+      return {
+        designId: draft.slide.designId,
+        refUrl: draft.slide.refUrl,
+        contentStyle: draft.slide.contentStyle,
+        photos: photosForDb
+      };
+    }
+    return draft[secKey];
+  }
+
+  async function flushSectionSave(secKey, forceOverwrite){
     if (!isSessionActive() || !backend) return;
     setSyncLabel('저장 중...');
-    if (syncSaveTimer) clearTimeout(syncSaveTimer);
-    syncSaveTimer = setTimeout(async function(){
-      try {
-        var updatedAt = await backend.saveTeamProject(session.teamId, session.memberId, buildSharedPayload());
-        if (updatedAt) lastSyncedAt = updatedAt;
-        setSyncLabel('팀 동기화 완료');
-      } catch (e) {
-        setSyncLabel('동기화 오류');
-        toast(e.message || '팀 프로젝트 저장에 실패했습니다.');
-        refreshSessionFromBackend(false);
+    try {
+      var expected = forceOverwrite ? null : (sectionUpdatedAt[secKey] || null);
+      var res = await backend.saveTeamSection(
+        session.teamId,
+        session.memberId,
+        session.sessionToken,
+        secKey,
+        buildSectionPayload(secKey),
+        expected
+      );
+      if (res && res.conflict) {
+        setSyncLabel('수정 충돌 확인 필요');
+        showConflictBanner(res);
+        return;
       }
-    }, 700);
+      if (res && res.section_updated_at) {
+        sectionUpdatedAt = Object.assign({}, sectionUpdatedAt, res.section_updated_at);
+      }
+      setSyncLabel('팀 동기화 완료');
+    } catch (e) {
+      setSyncLabel('동기화 오류');
+      toast(e.message || '팀 작업 저장에 실패했습니다.');
+      refreshSessionFromBackend(false);
+    }
   }
 
-  function syncLeaderTeamNameFromMvp(newName){
-    if (!canEditTeamName() || !backend) return;
-    var cleanName = cleanText(newName);
-    if (!cleanName) return;
-    session.teamName = cleanName;
-    saveSession();
-    refreshHeaderAuthTeam();
-    if (teamNameSaveTimer) clearTimeout(teamNameSaveTimer);
-    teamNameSaveTimer = setTimeout(async function(){
-      try {
-        await backend.updateTeamName(session.teamId, session.memberId, cleanName);
-        setSyncLabel('팀명 동기화 완료');
-      } catch (e) {
-        toast(e.message || '팀명 저장 실패');
-      }
-    }, 600);
+  function scheduleSectionSync(secKey){
+    if (!isSessionActive() || !backend) return;
+    setSyncLabel('저장 중...');
+    if (sectionTimers[secKey]) clearTimeout(sectionTimers[secKey]);
+    sectionTimers[secKey] = setTimeout(function(){
+      delete sectionTimers[secKey];
+      flushSectionSave(secKey, false);
+    }, 650);
   }
 
-  async function refreshSessionFromBackend(forceApplyProject){
-    if (!backend || !session.loggedIn || !session.teamId || !session.memberId) {
+  async function refreshSessionFromBackend(forceApplyAll){
+    if (!backend || !session.loggedIn || !session.teamId || !session.memberId || !session.sessionToken) {
       refreshHeaderAuthTeam();
       return;
     }
     try {
-      var res = await backend.getTeamSession(session.teamId, session.memberId);
-      if (!res || res.reason === 'team_not_found' || res.reason === 'member_removed') {
+      var res = await backend.getTeamData(session.teamId, session.memberId, session.sessionToken);
+      if (!res || res.reason === 'team_not_found' || res.reason === 'member_removed' || res.reason === 'session_invalid') {
         session.valid = false;
-        session.reason = (res && res.reason) || 'team_not_found';
+        session.reason = (res && res.reason) || 'session_invalid';
         saveSession();
         refreshHeaderAuthTeam();
         return;
       }
-      var remoteUpdated = res.team && res.team.updated_at ? String(res.team.updated_at) : '';
-      var shouldApply = Boolean(forceApplyProject) || (!syncSaveTimer && remoteUpdated && remoteUpdated !== lastSyncedAt);
-      applyBackendSessionPayload(res, shouldApply);
-      if (remoteUpdated) lastSyncedAt = remoteUpdated;
+
+      var remoteSecMap = res.section_updated_at || (res.team && res.team.section_updated_at) || {};
+      var remoteProject = (res.team && res.team.project_data) || {};
+
+      if (forceApplyAll) {
+        await applyBackendSessionPayload(res, true);
+      } else {
+        await applyBackendSessionPayload(res, false);
+        // 섹션별로 내 편집 중(sectionTimers)이 아닌 섹션만 비파괴 병합
+        var changedPatch = {};
+        var hasPatch = false;
+        ['problem', 'startcheck', 'mvp', 'slide'].forEach(function(k){
+          var rTs = remoteSecMap[k];
+          var lTs = sectionUpdatedAt[k];
+          if (rTs && rTs !== lTs && !sectionTimers[k]) {
+            changedPatch[k] = remoteProject[k];
+            hasPatch = true;
+          }
+        });
+        if (hasPatch) {
+          await applyRemoteProject(changedPatch, res.team && res.team.name, remoteSecMap);
+        }
+      }
+
       if (!$('teamModalBackdrop').hidden) renderTeamModalState();
       setSyncLabel('팀 동기화 완료');
     } catch (e) {
@@ -2791,8 +3601,8 @@
 
   function startTeamSubscription(){
     if (unsubscribeTeam) { unsubscribeTeam(); unsubscribeTeam = null; }
-    if (!backend || !session.loggedIn || !session.teamId) return;
-    unsubscribeTeam = backend.subscribeTeam(session.teamId, function(){
+    if (!backend || !session.loggedIn || !session.teamId || !session.memberId || !session.sessionToken) return;
+    unsubscribeTeam = backend.subscribeTeam(session.teamId, session.memberId, session.sessionToken, function(){
       refreshSessionFromBackend(false);
     });
   }
@@ -2800,10 +3610,23 @@
   function updateSchoolSlot(){
     var slot = $('headerSchoolSlot');
     if (!slot) return;
+    if (IS_DEMO) {
+      slot.textContent = 'Starthere 체험판';
+      slot.classList.remove('is-filled');
+      slot.title = '체험 모드 (고정 사례 1건)';
+      return;
+    }
+    if (session.loggedIn) {
+      var teamSchool = cleanText(session.teamSchool) || getLeaderSchoolFromMembers(session.members) || cleanText(session.school);
+      if (teamSchool) {
+        slot.textContent = teamSchool;
+        slot.classList.add('is-filled');
+        slot.title = '소속 학교: ' + teamSchool;
+        return;
+      }
+    }
     var urlSchool = '';
-    try {
-      urlSchool = cleanText(new URLSearchParams(window.location.search).get('school'));
-    } catch (e) {}
+    try { urlSchool = cleanText(new URLSearchParams(window.location.search).get('school')); } catch (e) {}
     var cfgSchool = cleanText(window.APP_CONFIG && window.APP_CONFIG.SCHOOL_NAME);
     var schoolName = urlSchool || cfgSchool;
     if (schoolName) {
@@ -2811,67 +3634,88 @@
       slot.classList.add('is-filled');
       slot.title = '공급 학교: ' + schoolName;
     } else {
-      slot.textContent = '입력 예정';
+      slot.textContent = 'Starthere 체험판';
       slot.classList.remove('is-filled');
-      slot.title = '공급 학교명 입력 예정 (config.js의 SCHOOL_NAME 또는 ?school=학교명 으로 설정)';
+      slot.title = '로그인 후 소속 학교명이 표시됩니다';
     }
   }
 
   function refreshHeaderAuthTeam(){
     updateSchoolSlot();
-    var mode = backend ? backend.getMode() : 'local';
-    if ($('demoBar')) {
-      $('demoBar').hidden = !(mode === 'demo' || IS_DEMO);
+    var demoBar = $('demoBar');
+    if (demoBar) {
+      if (!IS_DEMO) {
+        demoBar.remove();
+      } else {
+        demoBar.hidden = false;
+      }
     }
 
     var tName = cleanText(session.teamName) || cleanText(draft.mvp.teamName) || '팀명 미지정';
     $('headerTeamName').textContent = tName;
+    $('mTeamName').value = tName;
 
     var editable = canEditTeamName();
-    $('headerTeamBadge').classList.toggle('is-readonly', !editable);
-    $('headerTeamEditPill').hidden = !editable;
-    $('headerTeamBadge').title = editable
-      ? '팀 리더 전용: 클릭하여 상단 팀명 수정'
-      : (session.loggedIn ? '팀 리더만 상단 팀명을 수정할 수 있습니다' : '승인코드로 팀 리더 로그인 후 상단 팀명을 수정할 수 있습니다');
-
-    // Step 2 팀명 입력칸도 팀 리더만 수정 가능 (팀원은 읽기 전용)
-    var lockMvpTeamName = session.loggedIn && !editable;
-    $('mTeamName').disabled = lockMvpTeamName;
-    $('mTeamNameHint').textContent = lockMvpTeamName
-      ? '(팀 리더만 수정 가능)'
-      : (editable ? '(리더 수정 시 상단 배지 연동)' : '');
+    $('mTeamNameHint').textContent = editable ? '(팀 관리에서 수정 가능)' : '(리더만 수정 가능)';
 
     var memberCount = session.loggedIn ? session.members.length : 0;
     $('btnOpenTeamModal').textContent = session.loggedIn ? ('팀 관리 (' + memberCount + '/5)') : '팀 관리 (0/5)';
 
     var expTs = session.expiresAt ? new Date(session.expiresAt).getTime() : 0;
-    var expired = session.loggedIn && (!expTs || Date.now() >= expTs);
+    var remainMs = expTs ? (expTs - Date.now()) : 0;
+    var expired = session.loggedIn && (!expTs || remainMs <= 0);
     var alertBar = $('sessionAlertBar');
+    var warnBar = $('expiryWarnBar');
 
     if (!session.loggedIn) {
       $('btnOpenAuthModal').textContent = '로그인 · 승인코드';
       alertBar.hidden = true;
-    } else if (session.reason === 'member_removed' || session.reason === 'team_not_found') {
-      $('btnOpenAuthModal').textContent = '재인증 필요';
-      $('sessionAlertText').textContent = '팀 구성원 정보가 변경되었습니다. 다시 인증하거나 새 팀으로 접속해 주세요.';
+      warnBar.hidden = true;
+    } else if (session.reason === 'session_invalid') {
+      $('btnOpenAuthModal').textContent = '다시 로그인';
+      $('sessionAlertText').textContent = '세션이 만료되었거나 다른 기기에서 로그인되었습니다. 이름·PIN 4자리로 다시 로그인해 주세요.';
       alertBar.hidden = false;
+      warnBar.hidden = true;
+    } else if (session.reason === 'member_removed' || session.reason === 'team_not_found') {
+      $('btnOpenAuthModal').textContent = '다시 로그인';
+      $('sessionAlertText').textContent = '팀 구성원 정보가 변경되었습니다. 다시 로그인하거나 새 팀으로 접속해 주세요.';
+      alertBar.hidden = false;
+      warnBar.hidden = true;
     } else if (session.isBlocked) {
       $('btnOpenAuthModal').textContent = '접근 차단됨';
       $('sessionAlertText').textContent = '현재 팀이 운영자에 의해 차단되어 공동 저장이 중지되었습니다.';
       alertBar.hidden = false;
+      warnBar.hidden = true;
     } else if (session.isRevoked) {
-      $('btnOpenAuthModal').textContent = '재인증 필요';
+      $('btnOpenAuthModal').textContent = '다시 로그인';
       $('sessionAlertText').textContent = '승인코드(' + session.approvalCode + ')가 폐기되었습니다. 운영자에게 새 코드를 발급받아 주세요.';
       alertBar.hidden = false;
+      warnBar.hidden = true;
     } else if (expired) {
-      $('btnOpenAuthModal').textContent = '재인증 필요';
-      $('sessionAlertText').textContent = '승인코드(' + session.approvalCode + ') 유효기간이 만료되어 자동 차단되었습니다. 연장 또는 새 코드로 재인증해 주세요.';
+      $('btnOpenAuthModal').textContent = '만료됨';
+      $('sessionAlertText').textContent = '승인코드(' + session.approvalCode + ') 유효기간이 만료되었습니다. 만료 후 30일 이내에 [전체 백업]으로 작업을 저장해 두세요.';
       alertBar.hidden = false;
+      warnBar.hidden = true;
     } else {
       $('btnOpenAuthModal').textContent = session.name + (session.role === 'leader' ? ' · 리더' : ' · 팀원');
       alertBar.hidden = true;
+      // 만료 24시간 이내(D-1) 경고 배너 표시
+      var within24h = remainMs > 0 && remainMs <= 24 * 60 * 60 * 1000;
+      warnBar.hidden = !within24h;
+      if (within24h) {
+        var hrs = Math.max(1, Math.ceil(remainMs / (1000 * 60 * 60)));
+        $('expiryWarnText').textContent = '승인코드 만료까지 약 ' + hrs + '시간 남았습니다(D-1). 만료 후 30일 보관 뒤 삭제되니 지금 작업 내용을 백업해 두세요.';
+      }
       setSyncLabel('동기화됨');
     }
+  }
+
+  function applyIdentifierFieldMeta(){
+    var meta = backend.getIdentifierMeta();
+    $('authIdentifierLabel').textContent = meta.label;
+    $('authIdentifier').type = meta.inputType;
+    $('authIdentifier').placeholder = meta.placeholder;
+    $('privacyIdentItem').textContent = meta.label;
   }
 
   function setAuthMode(mode){
@@ -2881,7 +3725,7 @@
     $('authCodeField').hidden = authMode !== 'create';
     $('authTeamNameField').hidden = authMode !== 'create';
     $('authShareCodeField').hidden = authMode !== 'join';
-    $('btnSubmitAuth').textContent = authMode === 'create' ? '새 팀 만들고 시작' : '공유코드로 팀 합류';
+    $('btnSubmitAuth').textContent = authMode === 'create' ? '새 팀 만들고 시작' : '팀 합류 · 로그인';
     $('authError').hidden = true;
   }
 
@@ -2890,14 +3734,19 @@
 
   function openAuthModal(opts){
     opts = opts || {};
+    applyIdentifierFieldMeta();
     $('authName').value = session.name || '';
-    $('authPhone').value = session.phone || '';
+    $('authIdentifier').value = session.identifier || '';
     $('authSchool').value = session.school || '';
+    $('authPin').value = '';
     $('authCode').value = opts.approvalCode !== undefined ? opts.approvalCode : (session.approvalCode || '');
-    $('authTeamName').value = session.teamName || draft.mvp.teamName || '';
+    $('authTeamName').value = session.teamName || '';
     $('authShareCode').value = opts.shareCode !== undefined ? opts.shareCode : (session.shareCode || '');
+    $('authPrivacyAgree').checked = false;
     $('btnLogout').hidden = !session.loggedIn;
-    $('localDemoHint').hidden = !backend || backend.getMode() === 'supabase';
+    $('btnTryDemoMode').hidden = IS_DEMO || session.loggedIn;
+    $('btnCloseAuthModal').textContent = session.loggedIn ? '닫기' : '로그인 없이 둘러보기 (팀 저장 안 됨)';
+    $('localDemoHint').hidden = !IS_DEMO;
 
     var banner = $('authInviteBanner');
     if (opts.bannerText) {
@@ -2913,37 +3762,121 @@
   }
 
   $('btnOpenAuthModal').addEventListener('click', function(){ openAuthModal(); });
-  $('btnReauthFromAlert').addEventListener('click', function(){ openAuthModal(); });
+  $('btnReauthFromAlert').addEventListener('click', function(){ openAuthModal({ mode: session.shareCode ? 'join' : 'create', shareCode: session.shareCode || '' }); });
   $('btnCloseAuthModal').addEventListener('click', function(){ $('authModalBackdrop').hidden = true; });
   $('authModalBackdrop').addEventListener('click', function(e){ if (e.target === $('authModalBackdrop')) $('authModalBackdrop').hidden = true; });
 
   $('btnFillDemoCode').addEventListener('click', function(){
+    if (!IS_DEMO) return;
     if (authMode === 'create') {
-      $('authCode').value = 'START-7D-DEMO';
+      $('authCode').value = 'DEMO-7D-A1B2';
     } else {
       $('authShareCode').value = 'TEAM-8K2P';
     }
-    toast('로컬 데모 코드를 입력했습니다.');
+    $('authPin').value = '1234';
+    $('authPrivacyAgree').checked = true;
+    toast('체험용 코드와 PIN(1234)을 입력했습니다.');
   });
 
   $('btnLogout').addEventListener('click', function(){
     if (unsubscribeTeam) { unsubscribeTeam(); unsubscribeTeam = null; }
     session = blankSession();
+    sectionUpdatedAt = {};
+    hideConflictBanner();
     lsRemove(K_SESSION);
-    lastSyncedAt = '';
     $('authModalBackdrop').hidden = true;
     refreshHeaderAuthTeam();
     toast('로그아웃했습니다.');
   });
 
+  async function finalizeJoinWithDraftChoice(result, hadLocalDraft, localSnapshot){
+    var remoteData = (result.team && result.team.project_data) || {};
+    var hasRemoteData = ['problem', 'startcheck', 'mvp', 'slide'].some(function(k){ return !isSectionEmpty(k, remoteData[k]); });
+
+    if (hadLocalDraft && hasRemoteData && !IS_DEMO) {
+      await applyBackendSessionPayload(result, false);
+      startTeamSubscription();
+      updateBrowserTeamUrl(session.shareCode);
+      $('authModalBackdrop').hidden = true;
+
+      openModal({
+        title: '기존에 작성 중이던 초안이 있습니다',
+        body: '팀 DB에도 저장된 작업 내용이 있습니다. 다른 팀원의 작업을 보호하기 위해 불러오기 방식을 선택해 주세요.',
+        actions: [
+          {
+            label: '빈 섹션에만 내 초안 채우기',
+            kind: 'ghost',
+            onClick: async function(){
+              closeModal();
+              await applyRemoteProject(remoteData, session.teamName, result.team.section_updated_at || {});
+              var filled = [];
+              ['problem', 'startcheck', 'mvp', 'slide'].forEach(function(k){
+                if (isSectionEmpty(k, remoteData[k]) && !isSectionEmpty(k, localSnapshot[k])) {
+                  draft[k] = localSnapshot[k];
+                  filled.push(k);
+                }
+              });
+              if (filled.length) {
+                lsSet(K_DRAFT, JSON.stringify(draft));
+                syncAllInputs();
+                for (var i = 0; i < filled.length; i++) {
+                  await flushSectionSave(filled[i], false);
+                }
+                toast('비어 있던 ' + filled.length + '개 섹션에만 내 초안을 채웠습니다.');
+              } else {
+                toast('팀 DB의 모든 섹션이 이미 채워져 있어 팀 최신 내용을 불러왔습니다.');
+              }
+            }
+          },
+          {
+            label: '팀 DB 내용 불러오기 (권장)',
+            kind: 'primary',
+            onClick: async function(){
+              closeModal();
+              await applyRemoteProject(remoteData, session.teamName, result.team.section_updated_at || {});
+              toast('"' + session.teamName + '" 팀의 최신 내용을 불러왔습니다.');
+            }
+          }
+        ]
+      });
+      return;
+    }
+
+    await applyBackendSessionPayload(result, true);
+    startTeamSubscription();
+    updateBrowserTeamUrl(session.shareCode);
+    setSyncLabel('팀 동기화 완료');
+    $('authModalBackdrop').hidden = true;
+    toast('"' + session.teamName + '" 팀에 합류했습니다. (' + (session.role === 'leader' ? '팀 리더' : '팀원') + ')');
+  }
+
   $('btnSubmitAuth').addEventListener('click', async function(){
+    var meta = backend.getIdentifierMeta();
     var name = cleanText($('authName').value);
-    var phone = cleanText($('authPhone').value);
+    var identifier = cleanText($('authIdentifier').value);
     var school = cleanText($('authSchool').value);
+    var pin = cleanText($('authPin').value);
+    var privacyAgreed = $('authPrivacyAgree').checked;
     var err = $('authError');
 
-    if (!name || !phone || !school) {
-      err.textContent = '이름, 전화번호, 학교 3개 항목을 모두 입력해 주세요.';
+    if (!name || !identifier || !school) {
+      err.textContent = '이름, 학교, ' + meta.label + '을 모두 입력해 주세요.';
+      err.hidden = false;
+      return;
+    }
+    var identErr = meta.validate(identifier);
+    if (identErr) {
+      err.textContent = identErr;
+      err.hidden = false;
+      return;
+    }
+    if (!backend.validatePin(pin)) {
+      err.textContent = '개인 PIN은 숫자 4자리로 입력해 주세요.';
+      err.hidden = false;
+      return;
+    }
+    if (!privacyAgreed) {
+      err.textContent = '개인정보 수집·이용에 동의해 주세요.';
       err.hidden = false;
       return;
     }
@@ -2954,40 +3887,53 @@
     btn.textContent = '확인 중...';
     err.hidden = true;
 
+    var hadLocal = !session.loggedIn && hasLocalDraftContent();
+    var localSnap = hadLocal ? JSON.parse(JSON.stringify(draft)) : null;
+
     try {
       var result;
       if (authMode === 'create') {
         var code = cleanText($('authCode').value);
         if (!code) throw new Error('승인코드를 입력해 주세요.');
-        result = await backend.createTeamWithLeader({
+        result = await backend.createTeam({
           approvalCode: code,
           teamName: cleanText($('authTeamName').value),
           name: name,
-          phone: phone,
-          school: school
+          identifier: identifier,
+          school: school,
+          pin: pin,
+          privacyAgreed: privacyAgreed
         });
-        applyBackendSessionPayload(result, false);
-        // 기존에 작성 중인 초안이 있다면 팀 DB로 초기 업로드
-        await backend.saveTeamProject(session.teamId, session.memberId, buildSharedPayload());
+        await applyBackendSessionPayload(result, false);
+        // 기존 초안이 있다면 섹션별 초기 업로드
+        if (hadLocal) {
+          var keys = ['problem', 'startcheck', 'mvp', 'slide'];
+          for (var i = 0; i < keys.length; i++) {
+            if (!isSectionEmpty(keys[i], draft[keys[i]])) {
+              await flushSectionSave(keys[i], true);
+            }
+          }
+        }
+        startTeamSubscription();
+        updateBrowserTeamUrl(session.shareCode);
+        setSyncLabel('팀 동기화 완료');
+        $('authModalBackdrop').hidden = true;
         toast('팀 생성 완료! 공유코드(' + session.shareCode + ')를 팀원에게 공유하세요.');
       } else {
         var shareCode = cleanText($('authShareCode').value);
         if (!shareCode) throw new Error('팀 공유코드를 입력해 주세요.');
-        result = await backend.joinTeamByShareCode({
+        result = await backend.joinTeam({
           shareCode: shareCode,
           name: name,
-          phone: phone,
-          school: school
+          identifier: identifier,
+          school: school,
+          pin: pin,
+          privacyAgreed: privacyAgreed
         });
-        applyBackendSessionPayload(result, true);
-        toast('"' + session.teamName + '" 팀에 합류했습니다. (' + (session.role === 'leader' ? '팀 리더' : '팀원') + ')');
+        await finalizeJoinWithDraftChoice(result, hadLocal, localSnap);
       }
-      startTeamSubscription();
-      updateBrowserTeamUrl(session.shareCode);
-      setSyncLabel('팀 동기화 완료');
-      $('authModalBackdrop').hidden = true;
     } catch (e) {
-      err.textContent = e.message || '인증에 실패했습니다.';
+      err.textContent = e.message || '로그인에 실패했습니다.';
       err.hidden = false;
     } finally {
       btn.disabled = false;
@@ -2997,7 +3943,6 @@
 
   function renderTeamModalState(){
     var editable = canEditTeamName();
-    var active = isSessionActive();
 
     $('modalShareCodeValue').textContent = session.shareCode || '로그인 후 발급';
     $('modalTeamUrlValue').textContent = session.shareCode ? buildTeamUrl(session.shareCode) : '로그인 후 팀별 전용 URL이 생성됩니다.';
@@ -3013,14 +3958,11 @@
     $('btnSaveTeam').hidden = !editable;
     $('teamNameRoleHint').textContent = editable
       ? '(팀 리더 전용 · 수정 가능)'
-      : (session.loggedIn ? '(팀 리더만 수정할 수 있습니다)' : '(승인코드로 팀 리더 로그인 후 수정 가능)');
-
-    $('addMemberSection').hidden = !active;
-    $('btnAddMember').disabled = !active || session.members.length >= 5;
+      : '(리더만 수정 가능)';
 
     var wrap = $('teamMemberList'); wrap.textContent = '';
     if (!session.loggedIn) {
-      var empty = el('div', 'empty-state', '로그인 · 승인코드에서 새 팀을 만들거나 팀 공유코드로 합류해 주세요.');
+      var empty = el('div', 'empty-state', '로그인 · 승인코드에서 새 팀을 만들거나 공유코드로 직접 합류해 주세요. (리더 포함 최대 5명)');
       wrap.appendChild(empty);
       return;
     }
@@ -3028,7 +3970,8 @@
     session.members.forEach(function(m){
       var row = el('div', 'member-row');
       var isMe = m.id === session.memberId;
-      row.appendChild(el('span', '', m.display_name + (isMe ? ' (나)' : '') + ' · ' + (m.phone || '-') + ' · ' + (m.school || '-')));
+      var identVal = m.student_code || m.phone || '-';
+      row.appendChild(el('span', '', m.display_name + (isMe ? ' (나)' : '') + ' · ' + identVal + ' · ' + (m.school || '-')));
       var right = el('div', '');
       right.style.display = 'flex';
       right.style.gap = '6px';
@@ -3042,7 +3985,7 @@
           del.type = 'button';
           del.addEventListener('click', async function(){
             try {
-              await backend.removeTeamMember(session.teamId, m.id);
+              await backend.removeTeamMember(session.teamId, session.memberId, session.sessionToken, m.id);
               await refreshSessionFromBackend(false);
               toast(m.display_name + '님을 팀에서 제외했습니다.');
             } catch (e) {
@@ -3065,55 +4008,10 @@
   }
 
   $('btnOpenTeamModal').addEventListener('click', openTeamModal);
-  $('headerTeamBadge').addEventListener('click', function(){
-    if (!session.loggedIn) {
-      toast('승인코드로 팀 리더 로그인 후 상단 팀명을 수정할 수 있습니다.');
-      openAuthModal();
-      return;
-    }
-    if (!canEditTeamName()) {
-      toast('상단 팀명 배지는 팀 리더만 수정할 수 있습니다.');
-      return;
-    }
-    openTeamModal();
-    setTimeout(function(){ $('teamNameInput').focus(); }, 40);
-  });
+  $('headerTeamBadge').addEventListener('click', openTeamModal);
+  $('btnGoTeamModalFromMvp').addEventListener('click', openTeamModal);
   $('btnCloseTeamModal').addEventListener('click', function(){ $('teamModalBackdrop').hidden = true; });
   $('teamModalBackdrop').addEventListener('click', function(e){ if (e.target === $('teamModalBackdrop')) $('teamModalBackdrop').hidden = true; });
-
-  $('btnAddMember').addEventListener('click', async function(){
-    var nm = cleanText($('newMemberName').value);
-    var ph = cleanText($('newMemberPhone').value);
-    var sc = cleanText($('newMemberSchool').value);
-    var err = $('teamError');
-    if (!isSessionActive()) {
-      err.textContent = '유효한 승인코드로 로그인된 상태에서만 팀원을 추가할 수 있습니다.';
-      err.hidden = false;
-      return;
-    }
-    if (session.members.length >= 5) {
-      err.textContent = '팀원은 리더 포함 최대 5명까지만 등록할 수 있습니다.';
-      err.hidden = false;
-      return;
-    }
-    if (!nm || !ph || !sc) {
-      err.textContent = '이름, 전화번호, 학교 3개 항목을 모두 입력해 주세요.';
-      err.hidden = false;
-      return;
-    }
-    err.hidden = true;
-    try {
-      await backend.addTeamMember(session.teamId, { name: nm, phone: ph, school: sc });
-      $('newMemberName').value = '';
-      $('newMemberPhone').value = '';
-      $('newMemberSchool').value = '';
-      await refreshSessionFromBackend(false);
-      toast(nm + '님을 팀에 추가했습니다. (' + session.members.length + '/5)');
-    } catch (e) {
-      err.textContent = e.message || '팀원 추가에 실패했습니다.';
-      err.hidden = false;
-    }
-  });
 
   $('btnSaveTeam').addEventListener('click', async function(){
     var err = $('teamError');
@@ -3130,17 +4028,17 @@
     }
     err.hidden = true;
     try {
-      await backend.updateTeamName(session.teamId, session.memberId, tName);
+      await backend.updateTeamName(session.teamId, session.memberId, session.sessionToken, tName);
       session.teamName = tName;
       saveSession();
       draft.mvp.teamName = tName;
       $('mTeamName').value = tName;
-      saveDraft();
+      lsSet(K_DRAFT, JSON.stringify(draft));
       refreshKit();
       refreshSlidePrompt();
       refreshHeaderAuthTeam();
       $('teamModalBackdrop').hidden = true;
-      toast('상단 팀명 배지를 "' + tName + '"으로 변경했습니다.');
+      toast('팀명을 "' + tName + '"으로 변경했습니다.');
     } catch (e) {
       err.textContent = e.message || '팀명 수정에 실패했습니다.';
       err.hidden = false;
@@ -3186,23 +4084,30 @@
     var targetMember = roleWanted === 'member'
       ? (team.members.find(function(m){ return m.role !== 'leader'; }) || team.members[0])
       : (team.members.find(function(m){ return m.role === 'leader'; }) || team.members[0]);
-    var result = await backend.joinTeamByShareCode({
+    var ident = backend.getIdentifierMode() === 'phone'
+      ? (targetMember.phone || '010-1234-5678')
+      : (targetMember.student_code || '20260001');
+    var result = await backend.joinTeam({
       shareCode: team.share_code,
       name: targetMember.display_name,
-      phone: targetMember.phone,
-      school: targetMember.school
+      identifier: ident,
+      school: targetMember.school,
+      pin: '1234',
+      privacyAgreed: true
     });
-    applyBackendSessionPayload(result, true);
+    await applyBackendSessionPayload(result, true);
     startTeamSubscription();
     updateBrowserTeamUrl(session.shareCode);
     setSyncLabel('데모 동기화됨');
-    toast('데모 체험: [' + session.teamName + '] ' + session.name + ' (' + (session.role === 'leader' ? '팀 리더 · 팀명 수정 가능' : '팀원 · 팀명 읽기 전용') + ')');
+    toast('체험 모드: [' + session.teamName + '] ' + session.name + ' (' + (session.role === 'leader' ? '팀 리더 · 팀 관리에서 팀명 수정 가능' : '팀원 · 팀명 읽기 전용') + ')');
   }
 
-  $('btnDemoSwitchRole').addEventListener('click', async function(){
-    var nextRole = session.role === 'leader' ? 'member' : 'leader';
-    await loginDemoPreset(nextRole, session.shareCode || 'TEAM-8K2P');
-  });
+  if ($('btnDemoSwitchRole')) {
+    $('btnDemoSwitchRole').addEventListener('click', async function(){
+      var nextRole = session.role === 'leader' ? 'member' : 'leader';
+      await loginDemoPreset(nextRole, session.shareCode || 'TEAM-8K2P');
+    });
+  }
 
   async function handleIncomingUrlParams(){
     if (!window.location || !window.URLSearchParams) return;
@@ -3218,11 +4123,11 @@
     }
 
     if (teamParam) {
-      // 이미 해당 팀으로 로그인된 상태면 바로 작업 이어가기
       if (isSessionActive() && cleanText(session.shareCode).toUpperCase() === teamParam) {
         return;
       }
-      var bannerText = '팀 공유코드(' + teamParam + ') 초대 링크로 접속했습니다. 이름 · 전화번호 · 학교를 입력해 합류하세요.';
+      var meta = backend.getIdentifierMeta();
+      var bannerText = '팀 공유코드(' + teamParam + ') 초대 링크로 접속했습니다. 이름 · ' + meta.label + ' · 학교 · 개인 PIN 4자리를 입력해 합류하세요.';
       var bannerWarn = false;
       try {
         var preview = await backend.getTeamPublicPreview(teamParam);
@@ -3238,9 +4143,9 @@
         } else {
           var schoolInfo = (preview.schools && preview.schools.length) ? (' · ' + preview.schools.join(', ')) : '';
           var capNote = preview.member_count >= preview.max_members
-            ? ' (정원 5/5명 마감 — 기존 팀원만 재접속 가능)'
-            : ' (' + preview.member_count + '/' + preview.max_members + '명)';
-          bannerText = '[' + preview.team_name + '] 팀 전용 URL' + capNote + schoolInfo + ' — 이름 · 전화번호 · 학교를 입력해 합류하세요.';
+            ? ' (정원 5/5명 마감 — 기존 팀원만 PIN으로 재접속 가능)'
+            : ' (' + preview.member_count + '/' + preview.max_members + '명 · 리더 포함 최대 5명)';
+          bannerText = '[' + preview.team_name + '] 팀 전용 URL' + capNote + schoolInfo + ' — 이름 · ' + meta.label + ' · 학교 · PIN 4자리를 입력해 합류하세요.';
           bannerWarn = preview.member_count >= preview.max_members;
         }
       } catch (e) {}
@@ -3261,7 +4166,7 @@
       openAuthModal({
         mode: 'create',
         approvalCode: codeParam,
-        bannerText: '참가자 등록 URL로 접속했습니다. 승인코드(' + codeParam + ')가 자동 입력되었습니다. 이름 · 전화번호 · 학교와 팀명을 입력해 시작하세요.'
+        bannerText: '참가자 등록 URL로 접속했습니다. 승인코드(' + codeParam + ')가 자동 입력되었습니다. 이름 · 학교 · PIN 4자리와 팀명을 입력해 시작하세요.'
       });
       return;
     }
@@ -3269,7 +4174,7 @@
     if (registerParam === '1' && !isSessionActive()) {
       openAuthModal({
         mode: 'create',
-        bannerText: '참가자 등록 화면입니다. 승인코드로 새 팀을 만들거나, 팀 리더에게 받은 공유코드로 합류하세요.'
+        bannerText: '참가자 등록 화면입니다. 승인코드로 새 팀을 만들거나, 팀 리더에게 받은 공유코드로 직접 합류하세요. (리더 포함 최대 5명)'
       });
     }
   }
@@ -3280,31 +4185,28 @@
     toast('팀 최신 데이터를 불러왔습니다.');
   });
 
-  // Step 2 팀명 입력 시 팀 리더만 상단 배지와 팀 DB에 동기화
-  $('mTeamName').addEventListener('input', function(){
-    if (canEditTeamName()) {
-      syncLeaderTeamNameFromMvp(this.value);
-    }
-  });
-
-  // 초기화: 백엔드 연결 → 세션 검증 & 실시간 구독 시작
+  // 초기화: 백엔드 연결 → 세션 검증 & 8초 폴링(포커스 복귀 동기화) 시작
   async function boot(){
     if (backend) await backend.init();
+    if (IS_DEMO) {
+      // 체험 모드는 고정 아이디어 1건으로 초기화 보장
+      var fixed = PROBLEMS.find(function(p){ return p.id === DEMO_FIXED_PROBLEM_ID; });
+      if (fixed && draft.problem.id !== DEMO_FIXED_PROBLEM_ID) {
+        draft.problem = Object.assign({}, fixed);
+        lsSet(K_DRAFT, JSON.stringify(draft));
+      }
+    }
     refreshHeaderAuthTeam();
     buildRegionChips();
     renderProblems();
     syncAllInputs();
     goToStep(activeStep);
 
-    if (session.loggedIn && session.teamId && session.memberId) {
+    if (session.loggedIn && session.teamId && session.memberId && session.sessionToken) {
       await refreshSessionFromBackend(true);
       startTeamSubscription();
     }
     await handleIncomingUrlParams();
-    // 20초마다 승인코드 만료/폐기 및 팀 변경사항 자동 확인
-    setInterval(function(){
-      if (session.loggedIn) refreshSessionFromBackend(false);
-    }, 20000);
   }
 
   boot();

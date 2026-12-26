@@ -18,6 +18,8 @@
     --accent:#1D4ED8;
     --accent-ink:#163EB0;
     --accent-soft:#EEF2FF;
+    --warn:#B54708;
+    --warn-soft:#FFFAEB;
     --sans:'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
     --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
@@ -42,7 +44,7 @@
     border-bottom:1px solid var(--line-strong);
   }
   .header-inner{
-    max-width:900px;
+    max-width:920px;
     margin:0 auto;
     padding:12px 24px;
     display:flex;
@@ -93,7 +95,7 @@
   .btn-primary{background:var(--accent); border-color:var(--accent); color:#FFFFFF;}
   .btn-primary:hover{background:var(--accent-ink);}
 
-  .main{max-width:900px; margin:0 auto; padding:28px 24px 64px;}
+  .main{max-width:920px; margin:0 auto; padding:28px 24px 64px;}
 
   .hero{
     border:1px solid var(--ink);
@@ -172,6 +174,15 @@
     font-size:13px;
     font-weight:600;
   }
+  .warn-tip{
+    margin-top:12px;
+    padding:10px 13px;
+    border-left:3px solid #F79009;
+    background:var(--warn-soft);
+    color:var(--warn);
+    font-size:13px;
+    font-weight:600;
+  }
   .faq-list{display:flex; flex-direction:column; gap:10px;}
   .faq-item{
     padding:12px 14px;
@@ -200,7 +211,7 @@
   <div class="header-inner">
     <div class="brand">
       <span class="brand-mark">StartCheck</span>
-      <span class="school-slot" id="manualSchoolSlot">입력 예정</span>
+      <span class="school-slot" id="manualSchoolSlot">Starthere 체험판</span>
       <span style="font-size:14px; font-weight:800;">이용 매뉴얼</span>
     </div>
     <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -215,56 +226,60 @@
     <span class="badge">USER MANUAL</span>
     <h1>StartCheck 4단계 이용 매뉴얼</h1>
     <p>
-      우리 동네 문제 고르기부터 아이디어 정리, AI로 서비스 만들기, 7장 발표자료 만들기까지
-      팀원(리더 포함 최대 5명)과 함께 완성하는 안내서입니다.
+      우리 동네 문제 고르기부터 아이디어 정리, AI로 만들기, 발표자료 만들기까지
+      팀원(<strong>리더 포함 최대 5명</strong>)과 함께 안전하게 완성하는 안내서입니다.
     </p>
     <div class="flow-bar">
       <div class="flow-step">
         <div class="flow-num">STEP 1</div>
         <div class="flow-name">문제 고르기</div>
-        <div class="flow-desc">우리 동네 문제 검색·선택 또는 직접 입력</div>
+        <div class="flow-desc">대표 사례 선택 또는 3가지 체크 후 직접 입력</div>
       </div>
       <div class="flow-step">
         <div class="flow-num">STEP 2</div>
         <div class="flow-name">아이디어 정리</div>
-        <div class="flow-desc">아이디어 점검 5가지 + 꼭 넣을 기능 3개</div>
+        <div class="flow-desc">5가지 점검 · 현장 확인 · 기능 3개 · AI 도구 선택</div>
       </div>
       <div class="flow-step">
         <div class="flow-num">STEP 3</div>
         <div class="flow-name">AI로 만들기</div>
-        <div class="flow-desc">1~3단계 요청 글 복사해 바로 제작</div>
+        <div class="flow-desc">첫 화면 → 핵심 기능 → 발표용 다듬기 순서대로 제작</div>
       </div>
       <div class="flow-step">
         <div class="flow-num">STEP 4</div>
         <div class="flow-name">발표자료 만들기</div>
-        <div class="flow-desc">디자인·사진 추가 → 7장 발표안</div>
+        <div class="flow-desc">디자인·스타일 선택 + 사진 체크리스트 → 7장 발표안</div>
       </div>
     </div>
   </section>
 
   <section class="card">
-    <h2><span class="badge">01</span> 시작하기 · 팀 등록 및 합류</h2>
-    <p style="margin-bottom:10px; color:var(--ink-2);">참가자 개인정보는 <strong>이름 / 전화번호 / 학교</strong> 3개 항목만 입력합니다.</p>
+    <h2><span class="badge">01</span> 시작하기 · 팀 만들기 · 공유코드로 합류 (PIN 4자리 인증)</h2>
+    <p style="margin-bottom:10px; color:var(--ink-2);">
+      모든 참가자는 <strong>이름 · 학교 · 학번(또는 닉네임, 행사 설정 시 전화번호) · 개인 PIN 4자리</strong>를 입력하고
+      <strong>개인정보 수집·이용 본인 동의</strong>를 체크한 뒤 참여합니다.
+    </p>
     <div class="grid-2">
       <div class="sub-box">
         <h3>A. 팀 리더 — 새 팀 만들기</h3>
         <ol>
-          <li>운영자에게 받은 <strong>등록 URL</strong> 또는 <strong>승인코드</strong>를 준비합니다.</li>
-          <li>상단 <strong>로그인 · 승인코드</strong> → <strong>새 팀 만들기</strong> 탭에서 이름·전화번호·학교·승인코드·팀명을 입력합니다.</li>
-          <li>팀이 생성되면 <strong>공유코드(TEAM-XXXX)</strong>와 <strong>팀별 전용 URL</strong>이 발급됩니다.</li>
+          <li>운영자에게 받은 <strong>참가자 등록 URL</strong> 또는 <strong>승인코드</strong>를 준비합니다.</li>
+          <li>상단 <strong>로그인 · 승인코드</strong> → <strong>새 팀 만들기</strong> 탭에서 이름·학번(또는 닉네임)·학교·개인 PIN 4자리·승인코드·초기 팀명을 입력하고 본인 동의 후 시작합니다.</li>
+          <li>팀이 만들어지면 <strong>팀 공유코드(TEAM-XXXX)</strong>와 <strong>팀별 전용 URL</strong>이 발급됩니다.</li>
         </ol>
       </div>
       <div class="sub-box">
-        <h3>B. 팀원 — 공유코드로 합류 (최대 5명)</h3>
+        <h3>B. 팀원 — 공유코드로 합류 (리더 포함 최대 5명)</h3>
         <ol>
-          <li>팀 리더에게 받은 <strong>팀별 전용 URL</strong>을 열거나 <strong>기존 팀 합류</strong> 탭을 선택합니다.</li>
-          <li><strong>이름 / 전화번호 / 학교</strong> 3개 항목만 입력하면 같은 팀 프로젝트로 즉시 합류합니다.</li>
-          <li>기존에 등록된 <strong>이름 + 전화번호</strong>로 다시 접속하면 기존 역할(리더 포함)이 그대로 복원됩니다.</li>
+          <li>팀 리더에게 받은 <strong>팀별 전용 URL</strong>을 열거나 <strong>기존 팀 합류</strong> 탭을 선택합니다. (대리 등록 불가, 본인 동의 필수)</li>
+          <li><strong>이름 · 학번(또는 닉네임) · 학교 · 개인 PIN 4자리</strong>를 입력하고 본인 동의 후 합류합니다.</li>
+          <li>비로그인 상태에서 적어 둔 초안이 있으면 <strong>[팀 DB 내용 불러오기 (권장)]</strong> 또는 <strong>[빈 섹션에만 내 초안 채우기]</strong> 중 선택할 수 있습니다.</li>
+          <li>다시 접속할 때는 <strong>이름 + 학번(또는 닉네임) + PIN 4자리</strong>가 일치해야 기존 역할(리더 포함)과 세션이 복원됩니다.</li>
         </ol>
       </div>
     </div>
     <div class="tip">
-      권한 안내: 상단 TEAM 배지 팀명 수정은 팀 리더 1명만 가능하며, 팀원은 읽기 전용으로 표시됩니다. 승인코드는 설정된 유효기간이 지나면 자동 만료됩니다.
+      팀명 수정 단일 진입점: 팀 생성 시 초기 팀명을 1회 입력하며, 이후 상단 TEAM 배지와 2단계 팀명 칸은 읽기 전용으로 동기화됩니다. 팀명 변경은 <strong>팀 리더만 [팀 관리] 모달</strong>에서 할 수 있습니다.
     </div>
   </section>
 
@@ -273,41 +288,53 @@
     <div class="grid-2">
       <div class="sub-box">
         <h3>1단계 · 문제 고르기</h3>
-        <p>지역 버튼과 검색창으로 우리 동네 문제를 고르면 2단계로 바로 넘어갑니다. 우리 팀이 직접 찾은 문제는 하단 <strong>+ 직접 입력하기</strong>로 등록하세요.</p>
+        <p>대표 사례 13건을 지역·키워드로 살펴보거나, 로컬실록지리지에서 찾은 우리 동네 문제를 하단 <strong>+ 직접 입력하기</strong>로 등록합니다. 직접 입력 시 <strong>① 누가/대상 ② 어떤 불편 ③ 언제·어디서 발생</strong> 3가지 최소 요건을 확인합니다.</p>
       </div>
       <div class="sub-box">
         <h3>2단계 · 아이디어 정리</h3>
-        <p><strong>예시 자동 채우기</strong>로 아이디어 점검 5가지 초안을 쉽게 채운 뒤 고쳐 보세요. 추천 아이디어·추천 서비스 예시를 눌러 주 사용자, 기대하는 변화, 꼭 넣을 기능 3개를 정리하고 오른쪽 <strong>AI에게 아이디어 점검받기</strong> 글을 복사해 물어보세요.</p>
+        <p>5가지 점검(<em>1. 실제로 겪는 불편인가요? / 2. 누가 가장 먼저 쓸까요? / 3. 어디서 직접 물어볼 수 있나요? / 4. 오늘 꼭 만들 핵심 기능은? / 5. 앞으로 어떻게 계속 운영할까요?</em>)을 채우고, <strong>누가 쓰나요? (주 사용자) · 기대하는 변화 (1문장)</strong>와 <strong>실제로 확인한 반응 · 확인 후 바뀐 점</strong>을 적습니다. <strong>서비스 이름·한 줄 소개 · 계속 운영하는 방법 · 꼭 넣을 기능 3개 · 만들 때 쓸 AI 도구</strong>를 정한 뒤 <strong>AI에게 아이디어 점검받기</strong>(ChatGPT / Gemini)로 보완하세요.</p>
       </div>
       <div class="sub-box">
         <h3>3단계 · AI로 만들기</h3>
-        <p>만들 때 쓸 AI 도구(기본·AI Studio·Replit·Lovable·v0)를 고르면 <strong>1단계(첫 화면) → 2단계(핵심 기능 동작) → 3단계(발표용 다듬기)</strong> 요청 글이 자동으로 만들어집니다. 순서대로 복사해 붙여넣으세요.</p>
+        <p>2단계에서 고른 AI 도구(기본·AI Studio·Replit·Lovable·v0)에 맞춰 요청 글이 자동으로 달라집니다. <strong>1. 첫 화면 만들기 → 2. 핵심 기능 넣고 실제로 동작하게 만들기 → 3. 오류 고치고 발표용으로 깔끔하게 다듬기</strong> 순서대로 한 번에 하나씩 복사해 붙여넣으세요. 오늘 만드는 <em>시연용 범위(브라우저 localStorage 저장)</em>와 <em>실제 계속 운영하는 방법(DB·로그인·관리자·외부 API)</em>을 구분해 안내합니다.</p>
       </div>
       <div class="sub-box">
         <h3>4단계 · 발표자료 만들기</h3>
-        <p>6가지 디자인과 <strong>글·표 중심 / 사진·화면 중심</strong>을 고르고, 만든 화면 캡처·인터뷰 사진·문제 현장 사진을 넣으면 7장 발표자료 요청 글이 자동으로 완성됩니다.</p>
+        <p><strong>깔끔한 보고서 · 어두운 무대 발표 · 강조형 심플 · 카드 정리 · 활기찬 포인트 스타일</strong> 등 6가지 디자인과 <strong>글·표 중심 / 사진·화면 중심</strong>을 고릅니다. 복사 버튼은 글만 복사하므로 <strong>외부 AI에 직접 첨부할 사진 체크리스트</strong>(문제 현장 사진·인터뷰 사진·만든 화면 캡처 등 최대 6장 자동 압축)의 사진을 슬라이드 번호에 맞춰 AI 대화창에 직접 올려 주세요. <strong>[첨부 사진 일괄 다운로드]</strong>와 오프라인에서도 사진이 안 깨지는 <strong>[사진 포함 발표 요약 HTML 내려받기]</strong>를 지원합니다.</p>
       </div>
     </div>
   </section>
 
   <section class="card">
-    <h2><span class="badge">03</span> 팀 공동 작업 &amp; 자주 묻는 질문 (FAQ)</h2>
+    <h2><span class="badge">03</span> 동시편집 보호 · 만료 전 백업 &amp; 30일 파기 정책</h2>
+    <ul>
+      <li><strong>단계별 동시편집 보호:</strong> 1~4단계 작업 내용은 섹션별(문제·아이디어·서비스·발표자료)로 나누어 저장되며, 8초 간격 자동 동기화와 포커스 복귀 즉시 동기화를 지원합니다. 입력 중인 칸은 덮어쓰지 않으며, 같은 단계를 팀원이 먼저 수정하면 <strong>[최신 내용 불러오기] / [내 내용 유지]</strong> 배너가 표시됩니다.</li>
+      <li><strong>만료 24시간 전(D-1) 백업 경고:</strong> 승인코드 만료까지 24시간 이내로 남으면 화면 상단에 경고 배너와 <strong>[지금 백업하기]</strong> 버튼이 나타납니다.</li>
+      <li><strong>우리 팀 전체 작업 내보내기:</strong> 상단 <strong>[전체 백업]</strong> 또는 팀 관리 모달의 <strong>[우리 팀 전체 작업 내보내기]</strong>에서 JSON 백업, 제출용 Markdown, 사진이 인라인 포함된 HTML 요약을 언제든 내려받을 수 있습니다.</li>
+    </ul>
+    <div class="warn-tip">
+      개인정보 보관 및 파기 정책: 수집된 개인정보와 팀 작업·첨부 사진은 <strong>승인코드 만료 후 30일간 보관한 뒤 운영자가 CSV 백업 후 DB와 첨부 사진을 일괄 파기</strong>합니다. 제3자 제공은 없으며, 만료 전 반드시 우리 팀 작업을 백업해 두세요.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="badge">04</span> 자주 묻는 질문 (FAQ)</h2>
     <div class="faq-list">
       <div class="faq-item">
-        <strong>Q1. 작성 중인 내용은 어디에 저장되나요?</strong>
-        <p>로그인한 팀의 모든 1~4단계 기획안과 설정은 팀 프로젝트에 자동 저장·동기화됩니다. 팀원이 다른 기기에서 수정한 내용을 바로 불러오려면 <em>팀 관리 → 최신 동기화</em>를 누르세요.</p>
+        <strong>Q1. 상단 팀명이나 2단계 팀명을 수정할 수 없어요.</strong>
+        <p>팀명 수정 진입점은 <strong>[팀 관리] 모달</strong> 한 곳으로 통일되어 있으며, <strong>팀 리더 1명만</strong> 수정할 수 있습니다. 리더 변경(위임)이 필요하면 운영자에게 요청하세요.</p>
       </div>
       <div class="faq-item">
-        <strong>Q2. 상단 팀명을 수정할 수 없습니다.</strong>
-        <p>상단 <strong>TEAM</strong> 배지 팀명 수정 권한은 팀 리더 1명에게만 부여됩니다. 리더 변경이 필요하면 행사 운영자에게 요청해 주세요.</p>
+        <strong>Q2. 개인 PIN 4자리를 잊어버렸거나 5회 틀려 잠겼어요.</strong>
+        <p>PIN을 5회 연속 잘못 입력하면 보안을 위해 5분간 자동 잠금됩니다. 5분 뒤 다시 시도하거나 행사 운영자(어드민)에게 <strong>PIN 초기화</strong>를 요청하면 다음 접속 시 새 PIN 4자리를 설정할 수 있습니다.</p>
       </div>
       <div class="faq-item">
-        <strong>Q3. 팀원이 5명을 초과해 합류할 수 있나요?</strong>
-        <p>아니요. 한 팀은 리더 포함 <strong>최대 5명</strong>까지만 등록 가능합니다. 팀 리더는 <em>팀 관리</em>에서 잘못 등록된 팀원을 제외할 수 있습니다.</p>
+        <strong>Q3. 팀원이 5명을 넘어 합류할 수 있나요?</strong>
+        <p>아니요. 한 팀은 <strong>리더 포함 최대 5명</strong>까지만 등록할 수 있습니다. 잘못 등록된 팀원이 있으면 리더가 [팀 관리]에서 제외할 수 있습니다.</p>
       </div>
       <div class="faq-item">
-        <strong>Q4. 승인코드가 만료되었다고 표시됩니다.</strong>
-        <p>승인코드는 행사 유효기간이 지나면 자동으로 만료됩니다. 운영자에게 기간 연장 또는 새 승인코드 발급을 요청해 주세요.</p>
+        <strong>Q4. 체험 모드(?demo=1)에서는 다른 문제를 고를 수 없나요?</strong>
+        <p>체험 모드는 1개의 대표 고정 아이디어로 1~4단계 흐름을 빠르게 체험하도록 제한되어 있습니다. 운영자에게 정식 승인코드를 받아 시작하면 모든 지역 문제 선택과 직접 입력이 열립니다.</p>
       </div>
     </div>
   </section>

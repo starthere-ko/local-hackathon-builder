@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#FAFAF8">
-<title>Starthere × StartCheck · 팀별 어드민</title>
+<title>StartCheck · 팀별 어드민</title>
 <style>
   :root{
     --paper:#FAFAF8;
@@ -127,6 +127,38 @@
   }
   .tab.is-active{background:var(--ink); border-color:var(--ink); color:var(--paper);}
 
+  /* Supabase Auth 관리자 로그인 게이트 */
+  .auth-gate{
+    max-width:460px;
+    margin:48px auto;
+    padding:26px;
+    border:1px solid var(--ink);
+    border-radius:3px;
+    background:var(--surface);
+  }
+  .auth-gate h2{font-size:19px; font-weight:800;}
+  .auth-gate p{margin-top:6px; font-size:13px; color:var(--muted); line-height:1.55;}
+  .auth-gate-form{margin-top:16px; display:flex; flex-direction:column; gap:12px;}
+  .auth-gate-err{
+    padding:9px 11px;
+    border:1px solid #FECDCA;
+    border-radius:3px;
+    background:var(--danger-soft);
+    color:var(--danger);
+    font-size:12.5px;
+    font-weight:700;
+  }
+  .auth-gate-help{
+    margin-top:14px;
+    padding:10px 12px;
+    border-radius:3px;
+    background:var(--surface-soft);
+    border:1px solid var(--line);
+    font-size:12px;
+    color:var(--ink-2);
+    line-height:1.55;
+  }
+
   .main{max-width:1180px; margin:0 auto; padding:22px 24px 56px;}
   .kpi-grid{
     display:grid;
@@ -202,15 +234,41 @@
   .card-head h2{font-size:16px; font-weight:800;}
   .card-sub{font-size:12.5px; color:var(--muted); margin-top:2px;}
 
+  .policy-strip{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    padding:12px 14px;
+    border:1px solid #C7D7FE;
+    border-radius:3px;
+    background:var(--accent-soft);
+    margin-bottom:14px;
+    font-size:13px;
+    color:var(--ink-2);
+  }
+  .policy-strip strong{color:var(--accent-ink);}
+
+  .purge-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    padding:12px 14px;
+    border:1px solid #FEC84B;
+    border-radius:3px;
+    background:var(--warn-soft);
+    margin-bottom:14px;
+    font-size:12.5px;
+    color:var(--ink-2);
+  }
+  .purge-bar-controls{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+
   .form-row-code{
     display:grid;
     grid-template-columns:130px 120px 100px minmax(0,1fr) auto;
-    gap:8px;
-    align-items:end;
-  }
-  .form-row-team{
-    display:grid;
-    grid-template-columns:130px 100px 135px 130px 170px auto;
     gap:8px;
     align-items:end;
   }
@@ -298,13 +356,13 @@
     flex-wrap:wrap;
   }
   .member-info{display:flex; align-items:center; gap:6px; min-width:0; flex-wrap:wrap;}
-  .member-actions{display:flex; align-items:center; gap:4px;}
-  .add-member-row{
+  .member-actions{display:flex; align-items:center; gap:4px; flex-wrap:wrap;}
+  .rename-row{
     display:grid;
-    grid-template-columns:95px 125px minmax(0,1fr) auto;
+    grid-template-columns:minmax(0,1fr) auto auto;
     gap:6px;
     padding-top:8px;
-    border-top:1px dashed var(--line);
+    border-top:1px solid var(--line);
   }
   .team-card-foot{
     display:flex;
@@ -365,12 +423,12 @@
 
   @media (max-width: 980px){
     .team-grid, .url-hub{grid-template-columns:minmax(0,1fr);}
-    .form-row-code, .form-row-team{grid-template-columns:repeat(2, minmax(0,1fr));}
+    .form-row-code{grid-template-columns:repeat(2, minmax(0,1fr));}
     .kpi-grid{grid-template-columns:repeat(2, minmax(0,1fr));}
   }
   @media (max-width: 600px){
     .header-inner, .main{padding-left:16px; padding-right:16px;}
-    .form-row-code, .form-row-team, .add-member-row{grid-template-columns:minmax(0,1fr);}
+    .form-row-code{grid-template-columns:minmax(0,1fr);}
   }
 </style>
 </head>
@@ -380,25 +438,48 @@
   <div class="header-inner">
     <div class="brand">
       <span class="brand-mark">ADMIN</span>
-      <h1>팀별 어드민 · 승인코드 관리</h1>
+      <h1>StartCheck 팀별 어드민 · 승인코드 관리</h1>
       <span class="tag" id="modeBadge">연결 확인 중</span>
+      <span class="tag tag-accent" id="adminUserBadge" hidden></span>
     </div>
     <div class="header-tools">
-      <nav class="nav-tabs" role="tablist">
+      <nav class="nav-tabs" id="adminNavTabs" role="tablist" hidden>
         <button type="button" class="tab is-active" data-tab="teams">팀별 관리</button>
         <button type="button" class="tab" data-tab="codes">승인코드 관리</button>
         <button type="button" class="tab" data-tab="sql">Supabase SQL</button>
       </nav>
-      <button type="button" class="btn btn-sm" id="btnRefresh">새로고침</button>
+      <button type="button" class="btn btn-sm" id="btnRefresh" hidden>새로고침</button>
       <button type="button" class="btn btn-sm btn-warn" id="btnResetDemo" hidden>데모 초기화</button>
-      <a class="btn btn-sm btn-ghost" href="./landing.html">전체 URL</a>
-      <a class="btn btn-sm btn-ghost" id="linkDemoHub" href="./demo.html">데모 체험 ↗</a>
+      <button type="button" class="btn btn-sm btn-danger" id="btnAdminSignOut" hidden>로그아웃</button>
+      <a class="btn btn-sm btn-ghost" id="linkDemoHub" href="./demo.html" hidden>데모 허브</a>
       <a class="btn btn-sm btn-ghost" id="linkParticipant" href="./index.html">참가자 화면 ↗</a>
     </div>
   </div>
 </header>
 
-<main class="main">
+<!-- Supabase Auth 관리자 로그인 게이트 -->
+<section class="auth-gate" id="adminAuthGate" hidden>
+  <h2>운영자 로그인</h2>
+  <p>개인정보와 승인코드를 보호하기 위해 Supabase Auth 관리자 계정(<code>admin_users</code> 화이트리스트 등록 계정)으로만 접근할 수 있습니다.</p>
+  <form class="auth-gate-form" id="adminLoginForm">
+    <div class="field">
+      <label for="adminEmail">관리자 이메일</label>
+      <input class="input" id="adminEmail" type="email" autocomplete="username" placeholder="admin@school.ac.kr" required>
+    </div>
+    <div class="field">
+      <label for="adminPassword">비밀번호</label>
+      <input class="input" id="adminPassword" type="password" autocomplete="current-password" placeholder="비밀번호 입력" required>
+    </div>
+    <div class="auth-gate-err" id="adminLoginErr" hidden></div>
+    <button type="submit" class="btn btn-primary" id="btnAdminSignIn">관리자 로그인</button>
+  </form>
+  <div class="auth-gate-help">
+    최초 설정 시 Supabase 대시보드 → <strong>Authentication → Users</strong>에서 관리자 계정을 생성한 뒤,
+    <code>supabase_migration_v5.sql</code> 하단의 <code>INSERT INTO public.admin_users ...</code> SQL을 실행해 권한을 부여하세요.
+  </div>
+</section>
+
+<main class="main" id="adminMain" hidden>
   <div class="url-hub">
     <div class="url-box">
       <div style="min-width:0; flex:1 1 200px;">
@@ -430,40 +511,31 @@
 
   <!-- TAB 1: 팀별 관리 -->
   <section id="panel-teams">
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <h2>새 팀 생성</h2>
-          <p class="card-sub">팀 리더 1명(이름 / 전화번호 / 학교)을 지정해 새 팀을 등록하고 승인코드·공유코드를 발급합니다. (팀당 최대 5명)</p>
-        </div>
+    <div class="policy-strip">
+      <div>
+        <strong>팀 생성·합류 단일 경로 안내:</strong> 개인정보 본인 동의와 개인 PIN 4자리 보호를 위해 팀원 대리 등록은 제공하지 않습니다.
+        참가자는 승인코드 또는 팀별 전용 URL(공유코드)로 본인 동의 후 직접 등록합니다. (<strong>리더 포함 최대 5명</strong>)
       </div>
-      <div class="form-row-team">
-        <div class="field">
-          <label for="newTeamName">팀명</label>
-          <input class="input" id="newTeamName" type="text" placeholder="예: 로컬픽스">
-        </div>
-        <div class="field">
-          <label for="newLeaderName">팀 리더 이름</label>
-          <input class="input" id="newLeaderName" type="text" placeholder="예: 홍길동">
-        </div>
-        <div class="field">
-          <label for="newLeaderPhone">전화번호</label>
-          <input class="input" id="newLeaderPhone" type="tel" placeholder="010-1234-5678">
-        </div>
-        <div class="field">
-          <label for="newLeaderSchool">학교</label>
-          <input class="input" id="newLeaderSchool" type="text" placeholder="예: 충남대학교">
-        </div>
-        <div class="field">
-          <label for="newTeamCode">사용 가능 승인코드</label>
-          <select class="select" id="newTeamCode"></select>
-        </div>
-        <button type="button" class="btn btn-primary" id="btnCreateTeam">+ 팀 생성</button>
+      <div class="actions-cell">
+        <button type="button" class="btn btn-sm btn-primary" id="btnGoCodesTab">승인코드 발급 ↗</button>
+      </div>
+    </div>
+
+    <div class="purge-bar">
+      <div>
+        <strong>만료 팀 정리 정책:</strong> 승인코드 만료 후 30일간 보관 뒤 CSV 백업을 내려받고 DB 행과 첨부 사진(<code>team-slide-photos</code>)을 함께 삭제합니다.
+      </div>
+      <div class="purge-bar-controls">
+        <select class="select" id="purgeGraceDays" style="width:auto; min-height:32px; font-size:12px;">
+          <option value="30" selected>만료 후 30일 경과 팀 (권장)</option>
+          <option value="0">만료 즉시 / 폐기된 팀 전체</option>
+        </select>
+        <button type="button" class="btn btn-sm btn-danger" id="btnPurgeExpired">만료 경과 팀 CSV 백업 후 일괄 삭제</button>
       </div>
     </div>
 
     <div class="filter-bar">
-      <input class="input" id="teamSearch" type="search" placeholder="팀명, 이름, 전화번호, 학교, 공유코드, 승인코드 검색..." style="max-width:300px;">
+      <input class="input" id="teamSearch" type="search" placeholder="팀명, 이름, 학번/연락처, 학교, 공유코드, 승인코드 검색..." style="max-width:320px;">
       <select class="select" id="teamSchoolFilter" style="max-width:170px;">
         <option value="all">전체 학교</option>
       </select>
@@ -522,7 +594,7 @@
       <div class="card-head">
         <div>
           <h2>발급된 승인코드 목록</h2>
-          <p class="card-sub">복사, +7일 연장, 즉시 만료, 폐기/복원 및 CSV 내보내기를 지원합니다.</p>
+          <p class="card-sub">복사, 참가자 등록 URL 복사, +7일 연장, 즉시 만료, 폐기/복원 및 CSV 내보내기를 지원합니다.</p>
         </div>
         <button type="button" class="btn btn-sm" id="btnExportCodesCsv">승인코드 CSV 내보내기</button>
       </div>
@@ -553,17 +625,17 @@
     </div>
   </section>
 
-  <!-- TAB 3: 무료 DB 연동 SQL -->
+  <!-- TAB 3: Supabase v5 SQL -->
   <section id="panel-sql" hidden>
     <div class="card">
       <div class="card-head">
         <div>
-          <h2>Supabase Free Tier SQL 스키마 (supabase/schema.sql)</h2>
-          <p class="card-sub">Supabase 대시보드 → SQL Editor에 붙여넣고 Run 하면 승인코드 자동 만료, 팀당 리더 1명/최대 5명 트리거, 리더 전용 팀명 수정 RPC가 자동 생성됩니다.</p>
+          <h2>Supabase v5 마이그레이션 SQL (supabase_migration_v5.sql)</h2>
+          <p class="card-sub">RLS 전면 잠금, 관리자 화이트리스트(admin_users), 개인 PIN 4자리·세션 토큰 RPC, 섹션별 병합 저장, Private 사진 Storage(team-slide-photos)를 한 번에 적용합니다.</p>
         </div>
         <button type="button" class="btn btn-primary btn-sm" id="btnCopySql">SQL 복사</button>
       </div>
-      <pre class="sql-box" id="sqlCode">supabase/schema.sql 파일을 불러오는 중...</pre>
+      <pre class="sql-box" id="sqlCode">supabase_migration_v5.sql 파일을 불러오는 중...</pre>
     </div>
   </section>
 </main>
@@ -580,6 +652,7 @@
   var backend = window.HackathonBackend;
   var codes = [];
   var teams = [];
+  var adminSession = null;
 
   function $(id){ return document.getElementById(id); }
   function el(tag, cls, txt){
@@ -592,7 +665,7 @@
     var t = $('toast');
     t.textContent = m;
     t.classList.add('is-visible');
-    setTimeout(function(){ t.classList.remove('is-visible'); }, 2400);
+    setTimeout(function(){ t.classList.remove('is-visible'); }, 2600);
   }
   function fmtDate(iso){
     var d = new Date(iso);
@@ -605,6 +678,13 @@
     return Math.ceil((ts - Date.now()) / 86400000);
   }
   function copyText(txt, msg){
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function(){ toast(msg || '복사했습니다.'); }).catch(function(){ fallbackCopy(txt, msg); });
+      return;
+    }
+    fallbackCopy(txt, msg);
+  }
+  function fallbackCopy(txt, msg){
     var ta = document.createElement('textarea');
     ta.value = txt;
     ta.style.position = 'fixed';
@@ -623,6 +703,11 @@
   function isTeamUnavailable(t){
     var c = findCode(t.approval_code);
     return Boolean(t.is_blocked) || !c || codeStatus(c) !== 'active';
+  }
+  function memberIdentifier(m){
+    var mode = backend.getIdentifierMode();
+    if (mode === 'phone') return m.phone || m.student_code || '-';
+    return m.student_code || m.phone || '-';
   }
 
   function getBaseAppUrl(){
@@ -647,6 +732,7 @@
   }
   function getTeamSchools(t){
     var list = [];
+    if (t.school && String(t.school).trim()) list.push(String(t.school).trim());
     (t.members || []).forEach(function(m){
       var s = (m.school || '').trim();
       if (s && list.indexOf(s) < 0) list.push(s);
@@ -666,15 +752,40 @@
       badge.textContent = '데모 체험 모드 (실제 DB 미영향)';
       badge.className = 'tag tag-warn';
       $('btnResetDemo').hidden = false;
-      $('linkDemoHub').textContent = '데모 허브';
+      $('linkDemoHub').hidden = false;
       $('linkParticipant').href = './index.html?demo=1&role=leader';
       $('linkParticipant').textContent = '참가자 데모 ↗';
-    } else if (mode === 'supabase') {
-      badge.textContent = 'Supabase Free Tier 연동됨';
-      badge.className = 'tag tag-ok';
     } else {
-      badge.textContent = '로컬 데모 모드 (config.js 미설정)';
-      badge.className = 'tag tag-warn';
+      // 실서비스에서는 데모 메뉴 DOM에서 완전 제거
+      if ($('linkDemoHub')) $('linkDemoHub').remove();
+      if ($('btnResetDemo')) $('btnResetDemo').remove();
+      if (mode === 'supabase') {
+        badge.textContent = 'Supabase Free Tier 연동됨';
+        badge.className = 'tag tag-ok';
+      } else {
+        badge.textContent = '로컬 모드 (config.js 미설정)';
+        badge.className = 'tag tag-warn';
+      }
+    }
+  }
+
+  function applyAuthUi(session){
+    adminSession = session;
+    var authed = Boolean(session && session.authenticated);
+    var isSupabase = backend.getMode() === 'supabase';
+
+    $('adminAuthGate').hidden = authed;
+    $('adminMain').hidden = !authed;
+    $('adminNavTabs').hidden = !authed;
+    $('btnRefresh').hidden = !authed;
+
+    if (authed && isSupabase) {
+      $('adminUserBadge').textContent = session.email || '운영자';
+      $('adminUserBadge').hidden = false;
+      $('btnAdminSignOut').hidden = false;
+    } else {
+      $('adminUserBadge').hidden = true;
+      $('btnAdminSignOut').hidden = true;
     }
   }
 
@@ -726,32 +837,6 @@
     codeSel.value = codes.some(function(c){ return c.code === prevCode; }) ? prevCode : 'all';
   }
 
-  function refreshCodeSelect(){
-    var sel = $('newTeamCode');
-    var prev = sel.value;
-    sel.textContent = '';
-    if (!codes.length) {
-      var emptyOpt = document.createElement('option');
-      emptyOpt.value = '';
-      emptyOpt.textContent = '승인코드를 먼저 발급하세요';
-      sel.appendChild(emptyOpt);
-      return;
-    }
-    codes.forEach(function(c){
-      var s = codeStatus(c);
-      var opt = document.createElement('option');
-      opt.value = c.code;
-      opt.textContent = c.code + (s === 'active' ? ' (사용가능)' : s === 'expired' ? ' (만료됨)' : ' (폐기됨)');
-      sel.appendChild(opt);
-    });
-    if (prev && codes.some(function(c){ return c.code === prev; })) {
-      sel.value = prev;
-    } else {
-      var firstActive = codes.find(function(c){ return codeStatus(c) === 'active'; });
-      if (firstActive) sel.value = firstActive.code;
-    }
-  }
-
   function renderTeams(){
     var q = ($('teamSearch').value || '').trim().toLowerCase();
     var schoolFilter = $('teamSchoolFilter').value;
@@ -767,8 +852,10 @@
       if (schoolFilter !== 'all' && getTeamSchools(t).indexOf(schoolFilter) < 0) return false;
       if (codeFilter !== 'all' && t.approval_code !== codeFilter) return false;
       if (q) {
-        var hay = [t.name, t.share_code, t.approval_code]
-          .concat((t.members || []).map(function(m){ return m.display_name + ' ' + (m.phone || '') + ' ' + (m.school || ''); }))
+        var hay = [t.name, t.school || '', t.share_code, t.approval_code]
+          .concat((t.members || []).map(function(m){
+            return m.display_name + ' ' + (m.student_code || '') + ' ' + (m.phone || '') + ' ' + (m.school || '');
+          }))
           .join(' ')
           .toLowerCase();
         if (hay.indexOf(q) < 0) return false;
@@ -834,26 +921,52 @@
       var pd = t.project_data || {};
       var probTitle = pd.problem && pd.problem.title ? String(pd.problem.title).trim() : '';
       var solTitle = pd.mvp && pd.mvp.solTitle ? String(pd.mvp.solTitle).trim() : '';
-      if (probTitle || solTitle) {
+      var photoCount = pd.slide && Array.isArray(pd.slide.photos) ? pd.slide.photos.length : 0;
+      if (probTitle || solTitle || photoCount > 0) {
         var sumBox = el('div', 'team-project-summary');
-        sumBox.textContent = (probTitle ? '문제: ' + probTitle : '') + (probTitle && solTitle ? '  |  ' : '') + (solTitle ? 'MVP: ' + solTitle : '');
+        var parts = [];
+        if (probTitle) parts.push('문제: ' + probTitle);
+        if (solTitle) parts.push('서비스: ' + solTitle);
+        if (photoCount > 0) parts.push('사진 ' + photoCount + '장');
+        sumBox.textContent = parts.join('  |  ');
         card.appendChild(sumBox);
       }
 
-      // 팀원 목록
+      // 팀원 목록 (리더 위임 + PIN 초기화 + 제외)
       var mlist = el('div', 'member-list');
       members.forEach(function(m){
         var mrow = el('div', 'member-row');
         var minfo = el('div', 'member-info');
         minfo.appendChild(el('span', 'tag ' + (m.role === 'leader' ? 'tag-dark' : ''), m.role === 'leader' ? '리더' : '팀원'));
         minfo.appendChild(el('strong', '', m.display_name));
-        minfo.appendChild(el('span', '', (m.phone || '-') + ' · ' + (m.school || '-')));
+        minfo.appendChild(el('span', '', memberIdentifier(m) + ' · ' + (m.school || '-')));
+
+        var isLocked = m.pin_locked_until && new Date(m.pin_locked_until).getTime() > Date.now();
+        if (isLocked) {
+          minfo.appendChild(el('span', 'tag tag-danger', 'PIN 잠김'));
+        } else if (m.has_pin === false) {
+          minfo.appendChild(el('span', 'tag tag-warn', 'PIN 미설정'));
+        } else if ((m.pin_fail_count || 0) > 0) {
+          minfo.appendChild(el('span', 'tag tag-warn', 'PIN 오류 ' + m.pin_fail_count + '/5'));
+        }
         mrow.appendChild(minfo);
 
         var mact = el('div', 'member-actions');
+        var bResetPin = el('button', 'btn btn-sm btn-warn', 'PIN 초기화');
+        bResetPin.addEventListener('click', async function(){
+          if (!window.confirm(m.display_name + '님의 개인 PIN 4자리를 초기화할까요?\n잠금이 해제되고 기존 세션은 로그아웃되며, 다음 접속 시 새 PIN을 설정할 수 있습니다.')) return;
+          try {
+            await backend.adminResetMemberPin(t.id, m.id);
+            await loadAll();
+            toast(m.display_name + '님의 PIN을 초기화했습니다.');
+          } catch (e) { toast(e.message || 'PIN 초기화 실패'); }
+        });
+        mact.appendChild(bResetPin);
+
         if (m.role !== 'leader') {
           var bLeader = el('button', 'btn btn-sm btn-ghost', '리더 지정');
           bLeader.addEventListener('click', async function(){
+            if (!window.confirm(m.display_name + '님에게 팀 리더 권한을 위임할까요?')) return;
             try {
               await backend.adminTransferLeader(t.id, m.id);
               await loadAll();
@@ -862,6 +975,7 @@
           });
           var bDel = el('button', 'btn btn-sm btn-danger', '제외');
           bDel.addEventListener('click', async function(){
+            if (!window.confirm(m.display_name + '님을 팀에서 제외할까요?')) return;
             try {
               await backend.adminRemoveMember(t.id, m.id);
               await loadAll();
@@ -876,39 +990,11 @@
       });
       card.appendChild(mlist);
 
-      // 팀원 추가 (이름 / 전화번호 / 학교 3개 항목)
-      var addRow = el('div', 'add-member-row');
-      var inName = document.createElement('input'); inName.className = 'input'; inName.placeholder = '이름';
-      var inPhone = document.createElement('input'); inPhone.className = 'input'; inPhone.type = 'tel'; inPhone.placeholder = '전화번호';
-      var inSchool = document.createElement('input'); inSchool.className = 'input'; inSchool.placeholder = '학교';
-      var bAdd = el('button', 'btn btn-ink', '추가');
-      bAdd.disabled = members.length >= 5;
-      bAdd.addEventListener('click', async function(){
-        if (members.length >= 5) { toast('팀원은 리더 포함 최대 5명까지만 가능합니다.'); return; }
-        var nm = (inName.value || '').trim(), ph = (inPhone.value || '').trim(), sc = (inSchool.value || '').trim();
-        if (!nm || !ph || !sc) { toast('이름, 전화번호, 학교 3개 항목을 모두 입력하세요.'); return; }
-        bAdd.disabled = true;
-        try {
-          await backend.adminAddMember(t.id, { name: nm, phone: ph, school: sc });
-          await loadAll();
-          toast(nm + '님을 팀에 추가했습니다.');
-        } catch (e) {
-          toast(e.message || '팀원 추가 실패');
-          bAdd.disabled = false;
-        }
-      });
-      addRow.appendChild(inName);
-      addRow.appendChild(inPhone);
-      addRow.appendChild(inSchool);
-      addRow.appendChild(bAdd);
-      card.appendChild(addRow);
-
       // 하단 팀 관리 버튼
       var foot = el('div', 'team-card-foot');
       var bRename = el('button', 'btn btn-sm', '팀명 수정');
       bRename.addEventListener('click', function(){
-        var input = el('div', 'add-member-row');
-        input.style.gridTemplateColumns = 'minmax(0,1fr) auto auto';
+        var input = el('div', 'rename-row');
         var box = document.createElement('input'); box.className = 'input'; box.value = t.name;
         var bOk = el('button', 'btn btn-primary btn-sm', '저장');
         var bNo = el('button', 'btn btn-ghost btn-sm', '취소');
@@ -938,11 +1024,11 @@
       });
       var bRemove = el('button', 'btn btn-sm btn-ghost', '삭제');
       bRemove.addEventListener('click', async function(){
-        if (!window.confirm('"' + t.name + '" 팀과 소속 팀원 정보를 삭제할까요?')) return;
+        if (!window.confirm('"' + t.name + '" 팀과 소속 팀원·첨부 사진을 모두 삭제할까요?')) return;
         try {
           await backend.adminDeleteTeam(t.id);
           await loadAll();
-          toast('팀을 삭제했습니다.');
+          toast('팀과 첨부 사진을 삭제했습니다.');
         } catch (e) { toast(e.message || '팀 삭제 실패'); }
       });
       rightActs.appendChild(bBlock);
@@ -954,39 +1040,6 @@
       grid.appendChild(card);
     });
   }
-
-  $('btnCreateTeam').addEventListener('click', async function(){
-    var name = ($('newTeamName').value || '').trim();
-    var lName = ($('newLeaderName').value || '').trim();
-    var lPhone = ($('newLeaderPhone').value || '').trim();
-    var lSchool = ($('newLeaderSchool').value || '').trim();
-    var code = $('newTeamCode').value;
-    if (!name || !lName || !lPhone || !lSchool || !code) {
-      toast('팀명, 리더 이름, 전화번호, 학교, 승인코드를 모두 입력하세요.');
-      return;
-    }
-    var btn = $('btnCreateTeam');
-    btn.disabled = true;
-    try {
-      await backend.adminCreateTeam({
-        teamName: name,
-        leaderName: lName,
-        leaderPhone: lPhone,
-        leaderSchool: lSchool,
-        approvalCode: code
-      });
-      $('newTeamName').value = '';
-      $('newLeaderName').value = '';
-      $('newLeaderPhone').value = '';
-      $('newLeaderSchool').value = '';
-      await loadAll();
-      toast('"' + name + '" 팀을 생성했습니다.');
-    } catch (e) {
-      toast(e.message || '팀 생성에 실패했습니다.');
-    } finally {
-      btn.disabled = false;
-    }
-  });
 
   function renderCodes(){
     var q = ($('codeSearch').value || '').trim().toLowerCase();
@@ -1102,16 +1155,18 @@
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 10000);
   }
 
-  $('btnExportTeamsCsv').addEventListener('click', function(){
-    var rows = [['팀명', '팀상태', '팀별URL', '공유코드', '승인코드', '승인코드상태', '이름', '전화번호', '학교', '역할', '선택문제', 'MVP솔루션']];
-    teams.forEach(function(t){
+  function buildTeamsCsvRows(teamList){
+    var idLabel = backend.getIdentifierMeta().label;
+    var rows = [['팀명', '팀상태', '팀별URL', '공유코드', '승인코드', '승인코드상태', '이름', idLabel, '학교', '역할', '개인정보동의', '선택문제', '서비스이름', '현장확인결과']];
+    teamList.forEach(function(t){
       var c = findCode(t.approval_code);
       var cSt = c ? (codeStatus(c) === 'active' ? '사용가능' : codeStatus(c) === 'expired' ? '만료' : '폐기') : '없음';
       var pd = t.project_data || {};
       var prob = pd.problem && pd.problem.title ? pd.problem.title : '';
       var sol = pd.mvp && pd.mvp.solTitle ? pd.mvp.solTitle : '';
+      var valRes = pd.startcheck && pd.startcheck.validationResult ? pd.startcheck.validationResult : '';
       var teamUrl = buildTeamUrl(t.share_code);
-      var members = t.members && t.members.length ? t.members : [{ display_name: '-', phone: '', school: '', role: 'member' }];
+      var members = t.members && t.members.length ? t.members : [{ display_name: '-', student_code: '', phone: '', school: '', role: 'member' }];
       members.forEach(function(m){
         rows.push([
           t.name,
@@ -1121,16 +1176,59 @@
           t.approval_code,
           cSt,
           m.display_name,
-          m.phone || '',
+          memberIdentifier(m),
           m.school || '',
           m.role === 'leader' ? '리더' : '팀원',
+          m.privacy_agreed_at ? fmtDate(m.privacy_agreed_at) : '-',
           prob,
-          sol
+          sol,
+          valRes
         ]);
       });
     });
-    downloadCsv('teams-export-' + fmtDate(new Date().toISOString()) + '.csv', rows);
+    return rows;
+  }
+
+  $('btnExportTeamsCsv').addEventListener('click', function(){
+    downloadCsv('teams-export-' + fmtDate(new Date().toISOString()) + '.csv', buildTeamsCsvRows(teams));
     toast('팀별 CSV 파일을 내려받았습니다.');
+  });
+
+  $('btnPurgeExpired').addEventListener('click', async function(){
+    var graceDays = Math.max(0, parseInt($('purgeGraceDays').value, 10) || 0);
+    var cutoff = Date.now() - graceDays * 86400000;
+    var targets = teams.filter(function(t){
+      var c = findCode(t.approval_code);
+      var expMs = c ? new Date(c.expires_at).getTime() : 0;
+      return !c || c.is_revoked || expMs <= cutoff;
+    });
+
+    if (!targets.length) {
+      toast('선택한 기준에 해당하는 만료·폐기 팀이 없습니다.');
+      return;
+    }
+
+    var previewNames = targets.slice(0, 5).map(function(t){ return t.name; }).join(', ') + (targets.length > 5 ? ' 외 ' + (targets.length - 5) + '팀' : '');
+    var ok = window.confirm(
+      '대상 ' + targets.length + '개 팀(' + previewNames + ')의 CSV 백업을 먼저 내려받은 뒤,\n' +
+      'DB 팀·팀원 행과 Storage 첨부 사진(team-slide-photos)을 영구 삭제합니다.\n계속할까요?'
+    );
+    if (!ok) return;
+
+    // 1. 삭제 전 CSV 백업 먼저 내려받기
+    downloadCsv('expired-teams-backup-' + fmtDate(new Date().toISOString()) + '.csv', buildTeamsCsvRows(targets));
+
+    var btn = $('btnPurgeExpired');
+    btn.disabled = true;
+    try {
+      var res = await backend.adminPurgeExpiredTeams(graceDays);
+      await loadAll();
+      toast('CSV 백업 완료 · 만료 경과 팀 ' + (res && res.deleted_count ? res.deleted_count : targets.length) + '곳과 첨부 사진을 일괄 삭제했습니다.');
+    } catch (e) {
+      toast(e.message || '만료 팀 일괄 삭제 실패');
+    } finally {
+      btn.disabled = false;
+    }
   });
 
   $('btnExportCodesCsv').addEventListener('click', function(){
@@ -1152,14 +1250,51 @@
 
   async function loadSqlPreview(){
     try {
-      var res = await fetch('./supabase/schema.sql', { cache: 'no-store' });
+      var res = await fetch('./supabase_migration_v5.sql', { cache: 'no-store' });
       if (res.ok) {
         $('sqlCode').textContent = await res.text();
         return;
       }
     } catch (e) {}
-    $('sqlCode').textContent = '-- 프로젝트 폴더의 supabase/schema.sql 파일을 열어 전체 내용을 Supabase SQL Editor에 붙여넣고 Run 하세요.';
+    $('sqlCode').textContent = '-- 프로젝트 폴더의 supabase_migration_v5.sql 파일을 열어 전체 내용을 Supabase SQL Editor에 붙여넣고 Run 하세요.';
   }
+
+  $('adminLoginForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    var email = ($('adminEmail').value || '').trim();
+    var pw = $('adminPassword').value || '';
+    var errEl = $('adminLoginErr');
+    errEl.hidden = true;
+    var btn = $('btnAdminSignIn');
+    btn.disabled = true;
+    try {
+      var sess = await backend.adminSignIn(email, pw);
+      $('adminPassword').value = '';
+      applyAuthUi(sess);
+      await Promise.all([loadAll(), loadSqlPreview()]);
+      toast('운영자 로그인되었습니다.');
+    } catch (err) {
+      errEl.textContent = err.message || '로그인에 실패했습니다.';
+      errEl.hidden = false;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('btnAdminSignOut').addEventListener('click', async function(){
+    try {
+      await backend.adminSignOut();
+      codes = [];
+      teams = [];
+      applyAuthUi({ authenticated: false });
+      toast('로그아웃되었습니다.');
+    } catch (e) { toast(e.message || '로그아웃 실패'); }
+  });
+
+  $('btnGoCodesTab').addEventListener('click', function(){
+    var codesTab = document.querySelector('.tab[data-tab="codes"]');
+    if (codesTab) codesTab.click();
+  });
 
   $('btnCopyHubRegister').addEventListener('click', function(){
     copyText(buildRegisterUrl(''), '참가자 등록 URL을 복사했습니다.');
@@ -1168,7 +1303,7 @@
     copyText($('hubAdminUrl').textContent, '관리자 URL을 복사했습니다.');
   });
   $('btnCopySql').addEventListener('click', function(){
-    copyText($('sqlCode').textContent, 'Supabase SQL을 복사했습니다.');
+    copyText($('sqlCode').textContent, 'Supabase v5 SQL을 복사했습니다.');
   });
   $('teamSearch').addEventListener('input', renderTeams);
   $('teamSchoolFilter').addEventListener('change', renderTeams);
@@ -1180,11 +1315,13 @@
     await loadAll();
     toast('최신 데이터를 새로고침했습니다.');
   });
-  $('btnResetDemo').addEventListener('click', async function(){
-    backend.resetDemoData();
-    await loadAll();
-    toast('데모 샘플 데이터(4개 학교 · 3개 팀 · 승인코드 4종)를 초기화했습니다.');
-  });
+  if ($('btnResetDemo')) {
+    $('btnResetDemo').addEventListener('click', async function(){
+      backend.resetDemoData();
+      await loadAll();
+      toast('데모 샘플 데이터를 초기화했습니다.');
+    });
+  }
 
   Array.prototype.slice.call(document.querySelectorAll('.tab')).forEach(function(b){
     b.addEventListener('click', function(){
@@ -1201,7 +1338,6 @@
       var data = await backend.adminListAll();
       codes = data.codes || [];
       teams = data.teams || [];
-      refreshCodeSelect();
       refreshTeamFilters();
       updateKpis();
       renderTeams();
@@ -1213,9 +1349,19 @@
 
   async function boot(){
     refreshUrlHub();
-    await backend.init();
+    await backend.init({ persistAuth: true });
     updateModeBadge();
-    await Promise.all([loadAll(), loadSqlPreview()]);
+    var sess = await backend.adminGetSession();
+    applyAuthUi(sess);
+    if (sess && sess.authenticated) {
+      await Promise.all([loadAll(), loadSqlPreview()]);
+    } else {
+      await loadSqlPreview();
+      if (sess && sess.notWhitelisted) {
+        $('adminLoginErr').textContent = '관리자 화이트리스트(admin_users)에 등록되지 않은 계정입니다.';
+        $('adminLoginErr').hidden = false;
+      }
+    }
   }
 
   boot();

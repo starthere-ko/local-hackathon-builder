@@ -1,15 +1,15 @@
 /* ============================================================================
- * Starthere × StartCheck 로컬 해커톤 빌더 공용 백엔드 어댑터
- * - Supabase Free Tier 실제 DB 연동 (SUPABASE_URL + SUPABASE_ANON_KEY 설정 시)
- * - 미설정 시 index.html ↔ admin.html 공용 localStorage 폴백 모드로 자동 동작
+ * StartCheck 공용 백엔드 어댑터 (v5)
+ * - Supabase Free Tier RPC + 세션 토큰 검증 + 섹션별 병합 저장 + Private Storage
+ * - ?demo=1 또는 미설정 시 독립 localStorage 샌드박스 폴백 (동일 로직 보장)
  * ============================================================================ */
 (function (global) {
   'use strict';
 
-  var LS_CODES_BASE = 'lhb_shared_codes_v1';
-  var LS_TEAMS_BASE = 'lhb_shared_teams_v1';
-  var LS_CODES_DEMO = 'lhb_demo_codes_v1';
-  var LS_TEAMS_DEMO = 'lhb_demo_teams_v1';
+  var LS_CODES_BASE = 'lhb_shared_codes_v5';
+  var LS_TEAMS_BASE = 'lhb_shared_teams_v5';
+  var LS_CODES_DEMO = 'lhb_demo_codes_v5';
+  var LS_TEAMS_DEMO = 'lhb_demo_teams_v5';
   var memFallback = {};
 
   function isDemoModeRequested() {
@@ -26,7 +26,13 @@
     demo: isDemoModeRequested(),
     mode: 'local', // 'supabase' | 'demo' | 'local'
     client: null,
-    config: { SUPABASE_URL: '', SUPABASE_ANON_KEY: '' }
+    config: {
+      SUPABASE_URL: '',
+      SUPABASE_ANON_KEY: '',
+      SCHOOL_NAME: '',
+      AUTH_IDENTIFIER_MODE: 'student_code',
+      SLIDE_PHOTO_BUCKET: 'team-slide-photos'
+    }
   };
 
   function codesKey() { return state.demo ? LS_CODES_DEMO : LS_CODES_BASE; }
@@ -49,6 +55,15 @@
     return out;
   }
 
+  function randHex(len) {
+    var chars = 'abcdef0123456789';
+    var out = '';
+    for (var i = 0; i < len; i++) {
+      out += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return out;
+  }
+
   function uuidLike(prefix) {
     return (prefix || 'id') + '-' + Date.now().toString(36) + '-' + randCode(6).toLowerCase();
   }
@@ -58,7 +73,63 @@
   }
 
   function lsSet(key, val) {
-    try { global.localStorage.setItem(key, val); } catch (e) { memFallback[key] = val; }
+    try {
+      global.localStorage.setItem(key, val);
+    } catch (e) {
+      memFallback[key] = val;
+      if (e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014)) {
+        var err = new Error('브라우저 저장 공간이 부족합니다. 사진 용량이나 개수를 줄인 뒤 다시 시도해 주세요.');
+        err.code = 'QUOTA_EXCEEDED';
+        throw err;
+      }
+    }
+  }
+
+  function getIdentifierMode() {
+    var m = clean((global.APP_CONFIG && global.APP_CONFIG.AUTH_IDENTIFIER_MODE) || state.config.AUTH_IDENTIFIER_MODE || 'student_code');
+    return m === 'phone' ? 'phone' : 'student_code';
+  }
+
+  function getPhotoBucket() {
+    return clean((global.APP_CONFIG && global.APP_CONFIG.SLIDE_PHOTO_BUCKET) || state.config.SLIDE_PHOTO_BUCKET || 'team-slide-photos');
+  }
+
+  function getIdentifierMeta() {
+    var mode = getIdentifierMode();
+    if (mode === 'phone') {
+      return {
+        mode: 'phone',
+        label: '전화번호',
+        inputType: 'tel',
+        placeholder: '010-1234-5678',
+        column: 'phone',
+        validate: function (val) {
+          var v = clean(val);
+          if (!/^01[016789]-?\d{3,4}-?\d{4}$/.test(v)) {
+            return '전화번호는 010-0000-0000 형식으로 입력해 주세요.';
+          }
+          return '';
+        }
+      };
+    }
+    return {
+      mode: 'student_code',
+      label: '학번 (또는 닉네임)',
+      inputType: 'text',
+      placeholder: '예: 20260001 또는 민수',
+      column: 'student_code',
+      validate: function (val) {
+        var v = clean(val);
+        if (v.length < 2 || v.length > 30) {
+          return '학번(또는 닉네임)은 2~30자로 입력해 주세요.';
+        }
+        return '';
+      }
+    };
+  }
+
+  function validatePin(pin) {
+    return /^\d{4}$/.test(clean(pin));
   }
 
   function codeStatus(c) {
@@ -77,13 +148,30 @@
     });
   }
 
+  function sanitizeLocalMember(m) {
+    return {
+      id: m.id,
+      team_id: m.team_id || '',
+      display_name: m.display_name,
+      phone: m.phone || null,
+      student_code: m.student_code || null,
+      school: m.school || '',
+      role: m.role || 'member',
+      joined_at: m.joined_at,
+      privacy_agreed_at: m.privacy_agreed_at || null,
+      has_pin: Boolean(m.pin_plain),
+      pin_fail_count: m.pin_fail_count || 0,
+      pin_locked_until: m.pin_locked_until || null
+    };
+  }
+
   function buildSeedCodes() {
     var now = Date.now();
     return [
       {
         id: 'demo-code-1',
-        code: 'START-7D-DEMO',
-        memo: '2026 충남·대전 연합 로컬 해커톤 (7일)',
+        code: 'DEMO-7D-A1B2',
+        memo: '2026 충남·대전 연합 체험 트랙 (7일)',
         expires_at: new Date(now + 7 * 86400000).toISOString(),
         is_revoked: false,
         created_at: new Date(now).toISOString()
@@ -98,7 +186,7 @@
       },
       {
         id: 'demo-code-3',
-        code: 'START-1D-EXPIRED',
+        code: 'DEMO-1D-EXPIRED',
         memo: '만료 자동 차단 체험용 코드',
         expires_at: new Date(now - 86400000).toISOString(),
         is_revoked: false,
@@ -106,7 +194,7 @@
       },
       {
         id: 'demo-code-4',
-        code: 'START-7D-REVOKED',
+        code: 'DEMO-7D-REVOKED',
         memo: '폐기 차단 체험용 코드',
         expires_at: new Date(now + 14 * 86400000).toISOString(),
         is_revoked: true,
@@ -121,10 +209,12 @@
       {
         id: 'demo-team-1',
         name: '궁동레이더',
+        school: '충남대학교',
         share_code: 'TEAM-8K2P',
-        approval_code: 'START-7D-DEMO',
+        approval_code: 'DEMO-7D-A1B2',
         leader_member_id: 'demo-mem-1',
         is_blocked: false,
+        section_updated_at: { problem: nowIso, startcheck: nowIso, mvp: nowIso, slide: nowIso },
         project_data: {
           problem: {
             id: 'scout-1',
@@ -146,36 +236,40 @@
               sustain: '대학 학생회·지자체 겨울철 안전 캠페인 연동 및 제설 우선 구역 데이터 제공'
             },
             hypothesis: '결빙 위험 구간을 지도에서 미리 보고 우회하면 눈 오는 날 자전거 이용자의 미끄럼 불안이 줄어들 것이다.',
-            question: '최근 눈 온 날 자전거를 타다가 위험하다고 느낀 구간이 어디였고, 그때 어떻게 대처하셨나요?'
+            question: '최근 눈 온 날 자전거를 타다가 위험하다고 느낀 구간이 어디였고, 그때 어떻게 대처하셨나요?',
+            validationResult: '타슈 이용 학생 5명 중 4명이 내리막길 결빙 구간을 모르고 들어갔다가 넘어질 뻔했다고 답함.',
+            validationPivot: '단순 지도 표시 대신 "가장 위험한 내리막 3곳" 카드와 우회 길 안내를 첫 화면 상단에 배치하기로 변경.'
           },
           mvp: {
             teamName: '궁동레이더',
             solTitle: '눈 오는 날 자전거 안전 우회 지도',
             target: '궁동·어은동 거주 대학생 및 공용자전거(타슈) 통학 이용자',
-            approach: '이용자가 미끄러운 결빙 구간을 핀으로 제보하면 다른 이용자가 안전한 우회 경로를 바로 확인한다.',
-            f1: '결빙 주의 구간 원클릭 제보',
-            f2: '안전 우회 경로·위험 구간 필터 보기',
-            f3: '제설 완료 체크 및 한 줄 후기',
-            model: '지자체 안전 캠페인 제휴 및 대학 커뮤니티 홍보',
+            approach: '이용자가 미끄러운 결빙 구간을 핀으로 제보하면 다른 이용자가 안전한 우회 길을 바로 확인한다.',
+            f1: '미끄러운 구간 원클릭 제보',
+            f2: '안전한 길·위험 구간 골라 보기',
+            f3: '눈 치워진 길 체크 및 한 줄 후기',
+            model: '지자체 안전 캠페인 제휴 및 학교 커뮤니티 홍보',
             tool: 'aistudio'
           },
-          slide: { designId: 'editorial', refUrl: '', contentStyle: 'text' }
+          slide: { designId: 'editorial', refUrl: '', contentStyle: 'text', photos: [] }
         },
         created_at: nowIso,
         updated_at: nowIso,
         members: [
-          { id: 'demo-mem-1', display_name: '김민수', phone: '010-1234-5678', school: '충남대학교', role: 'leader', joined_at: nowIso },
-          { id: 'demo-mem-2', display_name: '이서연', phone: '010-2345-6789', school: '충남대학교', role: 'member', joined_at: nowIso },
-          { id: 'demo-mem-3', display_name: '박지훈', phone: '010-3456-7890', school: 'KAIST', role: 'member', joined_at: nowIso }
+          { id: 'demo-mem-1', team_id: 'demo-team-1', display_name: '김민수', student_code: '20260001', phone: '010-1234-5678', school: '충남대학교', role: 'leader', pin_plain: '1234', pin_fail_count: 0, pin_locked_until: null, privacy_agreed_at: nowIso, session_token: 'demo-tok-1', joined_at: nowIso },
+          { id: 'demo-mem-2', team_id: 'demo-team-1', display_name: '이서연', student_code: '20260002', phone: '010-2345-6789', school: '충남대학교', role: 'member', pin_plain: '1234', pin_fail_count: 0, pin_locked_until: null, privacy_agreed_at: nowIso, session_token: 'demo-tok-2', joined_at: nowIso },
+          { id: 'demo-mem-3', team_id: 'demo-team-1', display_name: '박지훈', student_code: '20260003', phone: '010-3456-7890', school: 'KAIST', role: 'member', pin_plain: '1234', pin_fail_count: 0, pin_locked_until: null, privacy_agreed_at: nowIso, session_token: 'demo-tok-3', joined_at: nowIso }
         ]
       },
       {
         id: 'demo-team-2',
         name: '딸기시계',
+        school: '건양대학교',
         share_code: 'TEAM-3M9R',
         approval_code: 'KYU-30D-LOCAL',
         leader_member_id: 'demo-mem-4',
         is_blocked: false,
+        section_updated_at: { problem: nowIso, startcheck: nowIso, mvp: nowIso, slide: nowIso },
         project_data: {
           problem: {
             id: 'sample-1',
@@ -197,7 +291,9 @@
               sustain: '농가 홍보·체험 프로그램 수수료(청년은 무료 예약)'
             },
             hypothesis: '수확을 주말 체험으로 바꾸면 농가 일손과 청년 놀거리 문제가 동시에 풀릴 것이다.',
-            question: '주말에 농촌 체험을 예약한다면 시간·가격·혜택 중 무엇이 가장 중요하신가요?'
+            question: '주말에 농촌 체험을 예약한다면 시간·가격·혜택 중 무엇이 가장 중요하신가요?',
+            validationResult: '',
+            validationPivot: ''
           },
           mvp: {
             teamName: '딸기시계',
@@ -205,27 +301,29 @@
             target: '주말에 논산을 찾는 2030 청년과 일손이 부족한 딸기 농가',
             approach: '청년이 주말 체험을 예약하면 농가의 남은 일손 수요와 자동으로 연결한다.',
             f1: '주말 수확 체험 날짜·인원 예약',
-            f2: '농가별 남은 일손 현황 보기',
+            f2: '농가별 필요한 일손 현황 보기',
             f3: '수확 인증샷 및 후기 공유',
-            model: '농가 홍보·체험 프로그램 수수료(청년 무료)',
+            model: '농가 홍보·체험 프로그램 수수료(참가자 무료)',
             tool: 'lovable'
           },
-          slide: { designId: 'local-warm', refUrl: '', contentStyle: 'image' }
+          slide: { designId: 'local-warm', refUrl: '', contentStyle: 'image', photos: [] }
         },
         created_at: nowIso,
         updated_at: nowIso,
         members: [
-          { id: 'demo-mem-4', display_name: '최유진', phone: '010-4567-8901', school: '건양대학교', role: 'leader', joined_at: nowIso },
-          { id: 'demo-mem-5', display_name: '정우성', phone: '010-5678-9012', school: '건양대학교', role: 'member', joined_at: nowIso }
+          { id: 'demo-mem-4', team_id: 'demo-team-2', display_name: '최유진', student_code: '20260004', phone: '010-4567-8901', school: '건양대학교', role: 'leader', pin_plain: '1234', pin_fail_count: 0, pin_locked_until: null, privacy_agreed_at: nowIso, session_token: 'demo-tok-4', joined_at: nowIso },
+          { id: 'demo-mem-5', team_id: 'demo-team-2', display_name: '정우성', student_code: '20260005', phone: '010-5678-9012', school: '건양대학교', role: 'member', pin_plain: '1234', pin_fail_count: 0, pin_locked_until: null, privacy_agreed_at: nowIso, session_token: 'demo-tok-5', joined_at: nowIso }
         ]
       },
       {
         id: 'demo-team-3',
         name: '배터리링크',
+        school: '한밭대학교',
         share_code: 'TEAM-5N7Q',
-        approval_code: 'START-7D-DEMO',
+        approval_code: 'DEMO-7D-A1B2',
         leader_member_id: 'demo-mem-6',
         is_blocked: false,
+        section_updated_at: { problem: nowIso, mvp: nowIso, slide: nowIso },
         project_data: {
           problem: {
             id: 'scout-7',
@@ -249,16 +347,16 @@
             model: '제휴 카페 노출·방문 유도 쿠폰 연동',
             tool: 'general'
           },
-          slide: { designId: 'card-grid', refUrl: '', contentStyle: 'text' }
+          slide: { designId: 'card-grid', refUrl: '', contentStyle: 'text', photos: [] }
         },
         created_at: nowIso,
         updated_at: nowIso,
         members: [
-          { id: 'demo-mem-6', display_name: '강도윤', phone: '010-6789-0123', school: '한밭대학교', role: 'leader', joined_at: nowIso },
-          { id: 'demo-mem-7', display_name: '윤하은', phone: '010-7890-1234', school: '한밭대학교', role: 'member', joined_at: nowIso },
-          { id: 'demo-mem-8', display_name: '서준호', phone: '010-8901-2345', school: '충남대학교', role: 'member', joined_at: nowIso },
-          { id: 'demo-mem-9', display_name: '임지아', phone: '010-9012-3456', school: 'KAIST', role: 'member', joined_at: nowIso },
-          { id: 'demo-mem-10', display_name: '한승우', phone: '010-9123-4567', school: '한밭대학교', role: 'member', joined_at: nowIso }
+          { id: 'demo-mem-6', team_id: 'demo-team-3', display_name: '강도윤', student_code: '20260006', phone: '010-6789-0123', school: '한밭대학교', role: 'leader', pin_plain: '1234', pin_fail_count: 0, pin_locked_until: null, privacy_agreed_at: nowIso, session_token: 'demo-tok-6', joined_at: nowIso },
+          { id: 'demo-mem-7', team_id: 'demo-team-3', display_name: '윤하은', student_code: '20260007', phone: '010-7890-1234', school: '한밭대학교', role: 'member', pin_plain: '1234', pin_fail_count: 0, pin_locked_until: null, privacy_agreed_at: nowIso, session_token: 'demo-tok-7', joined_at: nowIso },
+          { id: 'demo-mem-8', team_id: 'demo-team-3', display_name: '서준호', student_code: '20260008', phone: '010-8901-2345', school: '충남대학교', role: 'member', pin_plain: '1234', pin_fail_count: 0, pin_locked_until: null, privacy_agreed_at: nowIso, session_token: 'demo-tok-8', joined_at: nowIso },
+          { id: 'demo-mem-9', team_id: 'demo-team-3', display_name: '임지아', student_code: '20260009', phone: '010-9012-3456', school: 'KAIST', role: 'member', pin_plain: '1234', pin_fail_count: 0, pin_locked_until: null, privacy_agreed_at: nowIso, session_token: 'demo-tok-9', joined_at: nowIso },
+          { id: 'demo-mem-10', team_id: 'demo-team-3', display_name: '한승우', student_code: '20260010', phone: '010-9123-4567', school: '한밭대학교', role: 'member', pin_plain: '1234', pin_fail_count: 0, pin_locked_until: null, privacy_agreed_at: nowIso, session_token: 'demo-tok-10', joined_at: nowIso }
         ]
       }
     ];
@@ -300,8 +398,14 @@
   }
 
   async function loadRuntimeConfig() {
-    var cfg = Object.assign({ SUPABASE_URL: '', SUPABASE_ANON_KEY: '' }, global.APP_CONFIG || {});
-    // Cloudflare Pages Function (/api/config)에서 환경변수 자동 로드
+    var cfg = Object.assign({
+      SUPABASE_URL: '',
+      SUPABASE_ANON_KEY: '',
+      SCHOOL_NAME: '',
+      AUTH_IDENTIFIER_MODE: 'student_code',
+      SLIDE_PHOTO_BUCKET: 'team-slide-photos'
+    }, global.APP_CONFIG || {});
+
     if ((!clean(cfg.SUPABASE_URL) || !clean(cfg.SUPABASE_ANON_KEY)) &&
         global.location && /^https?:$/i.test(global.location.protocol)) {
       try {
@@ -314,19 +418,25 @@
             if (clean(json.SUPABASE_ANON_KEY)) cfg.SUPABASE_ANON_KEY = clean(json.SUPABASE_ANON_KEY);
           }
         }
-      } catch (e) {
-        // 정적 파일 서버 등 /api/config 미지원 환경에서는 조용히 무시
-      }
+      } catch (e) {}
     }
+
     cfg.SUPABASE_URL = clean(cfg.SUPABASE_URL);
     cfg.SUPABASE_ANON_KEY = clean(cfg.SUPABASE_ANON_KEY);
+    cfg.SCHOOL_NAME = clean(cfg.SCHOOL_NAME);
+    cfg.AUTH_IDENTIFIER_MODE = cfg.AUTH_IDENTIFIER_MODE === 'phone' ? 'phone' : 'student_code';
+    cfg.SLIDE_PHOTO_BUCKET = clean(cfg.SLIDE_PHOTO_BUCKET) || 'team-slide-photos';
     global.APP_CONFIG = cfg;
     return cfg;
   }
 
-  async function init() {
+  async function init(opts) {
+    opts = opts || {};
     if (state.initialized) return { mode: state.mode, demo: state.demo, config: state.config };
     state.demo = isDemoModeRequested();
+
+    var cfg = await loadRuntimeConfig();
+    state.config = cfg;
 
     if (state.demo) {
       state.client = null;
@@ -336,12 +446,12 @@
       return { mode: state.mode, demo: true, config: state.config };
     }
 
-    var cfg = await loadRuntimeConfig();
-    state.config = cfg;
-
     if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && global.supabase && typeof global.supabase.createClient === 'function') {
       state.client = global.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
-        auth: { persistSession: false, autoRefreshToken: false }
+        auth: {
+          persistSession: Boolean(opts.persistAuth),
+          autoRefreshToken: Boolean(opts.persistAuth)
+        }
       });
       state.mode = 'supabase';
     } else {
@@ -359,34 +469,66 @@
     return err.message || err.details || err.hint || fallback || '요청 처리 중 오류가 발생했습니다.';
   }
 
+  function matchLocalMember(members, name, identifier, mode) {
+    var cleanName = clean(name);
+    var cleanIdent = clean(identifier);
+    return (members || []).find(function (m) {
+      if (m.display_name !== cleanName) return false;
+      if (mode === 'phone') {
+        return normPhone(m.phone || '') === normPhone(cleanIdent);
+      }
+      return clean(m.student_code || m.phone || '').toLowerCase() === cleanIdent.toLowerCase();
+    });
+  }
+
+  function verifyLocalSession(team, memberId, sessionToken) {
+    var member = (team.members || []).find(function (m) { return m.id === memberId; });
+    if (!member) throw new Error('팀 구성원 정보를 찾을 수 없습니다.');
+    if (!sessionToken || member.session_token !== sessionToken) {
+      throw new Error('세션이 만료되었거나 다른 기기에서 재로그인되었습니다. 다시 로그인해 주세요.');
+    }
+    return member;
+  }
+
   /* ==========================================================================
    * 참가자용 API (index.html)
    * ========================================================================== */
 
-  async function createTeamWithLeader(params) {
+  async function createTeam(params) {
     await init();
+    var mode = getIdentifierMode();
+    var meta = getIdentifierMeta();
     var approvalCode = clean(params.approvalCode).toUpperCase();
     var teamName = clean(params.teamName);
     var name = clean(params.name);
-    var phone = clean(params.phone);
+    var identifier = clean(params.identifier !== undefined ? params.identifier : params.phone);
     var school = clean(params.school);
+    var pin = clean(params.pin);
+    var privacyAgreed = Boolean(params.privacyAgreed);
 
-    if (!name || !phone || !school) throw new Error('이름, 전화번호, 학교를 모두 입력해 주세요.');
+    if (!privacyAgreed) throw new Error('개인정보 수집·이용에 동의해 주세요.');
+    if (!name || !identifier || !school) throw new Error('이름, 학교, ' + meta.label + '을 모두 입력해 주세요.');
+    var identErr = meta.validate(identifier);
+    if (identErr) throw new Error(identErr);
+    if (!validatePin(pin)) throw new Error('개인 PIN은 숫자 4자리로 입력해 주세요.');
     if (!approvalCode) throw new Error('승인코드를 입력해 주세요.');
 
     if (state.mode === 'supabase') {
-      var res = await state.client.rpc('create_team_with_leader', {
+      var res = await state.client.rpc('create_team', {
         p_approval_code: approvalCode,
         p_team_name: teamName,
         p_display_name: name,
-        p_phone: phone,
-        p_school: school
+        p_identifier: identifier,
+        p_identifier_mode: mode,
+        p_school: school,
+        p_pin: pin,
+        p_privacy_agreed: privacyAgreed
       });
       if (res.error) throw new Error(errMsg(res.error, '팀 생성에 실패했습니다.'));
+      if (res.data && res.data.ok === false) throw new Error(res.data.error || '팀 생성에 실패했습니다.');
       return res.data;
     }
 
-    // Local fallback
     var codes = readLocalCodes();
     var codeRow = codes.find(function (c) { return c.code.toUpperCase() === approvalCode; });
     if (!codeRow) throw new Error('존재하지 않는 승인코드입니다.');
@@ -400,21 +542,32 @@
     } while (teams.some(function (t) { return t.share_code === shareCode; }));
 
     var nowIso = new Date().toISOString();
+    var token = randHex(32);
+    var teamId = uuidLike('team');
     var member = {
       id: uuidLike('mem'),
+      team_id: teamId,
       display_name: name,
-      phone: phone,
+      phone: mode === 'phone' ? identifier : null,
+      student_code: mode === 'student_code' ? identifier : null,
       school: school,
       role: 'leader',
+      pin_plain: pin,
+      pin_fail_count: 0,
+      pin_locked_until: null,
+      privacy_agreed_at: nowIso,
+      session_token: token,
       joined_at: nowIso
     };
     var team = {
-      id: uuidLike('team'),
+      id: teamId,
       name: teamName || (name + ' 팀'),
+      school: school,
       share_code: shareCode,
       approval_code: codeRow.code,
       leader_member_id: member.id,
       is_blocked: false,
+      section_updated_at: {},
       project_data: {},
       created_at: nowIso,
       updated_at: nowIso,
@@ -424,9 +577,11 @@
     writeLocalTeams(teams);
 
     return {
+      ok: true,
+      session_token: token,
       team: Object.assign({}, team, { members: undefined }),
-      member: member,
-      members: sortMembers(team.members),
+      member: sanitizeLocalMember(member),
+      members: sortMembers(team.members).map(sanitizeLocalMember),
       approval: {
         code: codeRow.code,
         memo: codeRow.memo,
@@ -436,28 +591,38 @@
     };
   }
 
-  async function joinTeamByShareCode(params) {
+  async function joinTeam(params) {
     await init();
+    var mode = getIdentifierMode();
+    var meta = getIdentifierMeta();
     var shareCode = clean(params.shareCode).toUpperCase();
     var name = clean(params.name);
-    var phone = clean(params.phone);
+    var identifier = clean(params.identifier !== undefined ? params.identifier : params.phone);
     var school = clean(params.school);
+    var pin = clean(params.pin);
+    var privacyAgreed = Boolean(params.privacyAgreed);
 
-    if (!name || !phone || !school) throw new Error('이름, 전화번호, 학교를 모두 입력해 주세요.');
+    if (!name || !identifier || !school) throw new Error('이름, 학교, ' + meta.label + '을 모두 입력해 주세요.');
+    var identErr = meta.validate(identifier);
+    if (identErr) throw new Error(identErr);
+    if (!validatePin(pin)) throw new Error('개인 PIN은 숫자 4자리로 입력해 주세요.');
     if (!shareCode) throw new Error('팀 공유코드를 입력해 주세요.');
 
     if (state.mode === 'supabase') {
-      var res = await state.client.rpc('join_team_by_share_code', {
+      var res = await state.client.rpc('join_team', {
         p_share_code: shareCode,
         p_display_name: name,
-        p_phone: phone,
-        p_school: school
+        p_identifier: identifier,
+        p_identifier_mode: mode,
+        p_school: school,
+        p_pin: pin,
+        p_privacy_agreed: privacyAgreed
       });
       if (res.error) throw new Error(errMsg(res.error, '팀 합류에 실패했습니다.'));
+      if (res.data && res.data.ok === false) throw new Error(res.data.error || '팀 합류에 실패했습니다.');
       return res.data;
     }
 
-    // Local fallback
     var teams = readLocalTeams();
     var team = teams.find(function (t) { return t.share_code.toUpperCase() === shareCode; });
     if (!team) throw new Error('일치하는 팀 공유코드를 찾을 수 없습니다.');
@@ -469,35 +634,78 @@
       throw new Error('이 팀의 승인코드가 만료되었거나 폐기되었습니다.');
     }
 
-    var existing = (team.members || []).find(function (m) {
-      return m.display_name === name && normPhone(m.phone) === normPhone(phone);
-    });
+    var existing = matchLocalMember(team.members, name, identifier, mode);
+    var token = randHex(32);
+    var nowIso = new Date().toISOString();
+    var pinWasSet = false;
     var member;
+
     if (existing) {
-      existing.phone = phone;
-      existing.school = school;
+      if (existing.pin_locked_until && new Date(existing.pin_locked_until).getTime() > Date.now()) {
+        throw new Error('PIN 5회 연속 오류로 5분간 잠겼습니다. 잠시 후 다시 시도하거나 운영자에게 PIN 초기화를 요청하세요.');
+      }
+      if (!existing.pin_plain) {
+        if (!privacyAgreed && !existing.privacy_agreed_at) {
+          throw new Error('개인정보 수집·이용에 동의해 주세요.');
+        }
+        existing.pin_plain = pin;
+        existing.pin_fail_count = 0;
+        existing.pin_locked_until = null;
+        existing.school = school;
+        existing.privacy_agreed_at = existing.privacy_agreed_at || nowIso;
+        existing.session_token = token;
+        pinWasSet = true;
+      } else {
+        if (existing.pin_plain !== pin) {
+          existing.pin_fail_count = (existing.pin_fail_count || 0) + 1;
+          if (existing.pin_fail_count >= 5) {
+            existing.pin_locked_until = new Date(Date.now() + 5 * 60000).toISOString();
+          }
+          writeLocalTeams(teams);
+          if (existing.pin_fail_count >= 5) {
+            throw new Error('PIN을 5회 틀려 5분간 잠겼습니다. 운영자에게 PIN 초기화를 요청하세요.');
+          }
+          throw new Error('개인 PIN 4자리가 일치하지 않습니다. (' + existing.pin_fail_count + '/5회 오류)');
+        }
+        existing.pin_fail_count = 0;
+        existing.pin_locked_until = null;
+        existing.school = school;
+        existing.session_token = token;
+      }
       member = existing;
     } else {
+      if (!privacyAgreed) throw new Error('개인정보 수집·이용에 동의해 주세요.');
       if ((team.members || []).length >= 5) {
         throw new Error('팀원은 리더 포함 최대 5명까지만 등록할 수 있습니다.');
       }
       member = {
         id: uuidLike('mem'),
+        team_id: team.id,
         display_name: name,
-        phone: phone,
+        phone: mode === 'phone' ? identifier : null,
+        student_code: mode === 'student_code' ? identifier : null,
         school: school,
         role: 'member',
-        joined_at: new Date().toISOString()
+        pin_plain: pin,
+        pin_fail_count: 0,
+        pin_locked_until: null,
+        privacy_agreed_at: nowIso,
+        session_token: token,
+        joined_at: nowIso
       };
       team.members.push(member);
     }
-    team.updated_at = new Date().toISOString();
+
+    team.updated_at = nowIso;
     writeLocalTeams(teams);
 
     return {
+      ok: true,
+      session_token: token,
+      pin_was_set: pinWasSet,
       team: Object.assign({}, team, { members: undefined }),
-      member: member,
-      members: sortMembers(team.members),
+      member: sanitizeLocalMember(member),
+      members: sortMembers(team.members).map(sanitizeLocalMember),
       approval: {
         code: codeRow.code,
         memo: codeRow.memo,
@@ -507,14 +715,99 @@
     };
   }
 
-  async function getTeamSession(teamId, memberId) {
+  async function loginMember(params) {
     await init();
-    if (!teamId || !memberId) return { valid: false, reason: 'no_session' };
+    var mode = getIdentifierMode();
+    var meta = getIdentifierMeta();
+    var shareCode = clean(params.shareCode).toUpperCase();
+    var name = clean(params.name);
+    var identifier = clean(params.identifier !== undefined ? params.identifier : params.phone);
+    var pin = clean(params.pin);
+
+    if (!shareCode || !name || !identifier || !validatePin(pin)) {
+      throw new Error('공유코드, 이름, ' + meta.label + ', 개인 PIN 4자리를 모두 입력해 주세요.');
+    }
 
     if (state.mode === 'supabase') {
-      var res = await state.client.rpc('get_team_session', {
+      var res = await state.client.rpc('login_member', {
+        p_share_code: shareCode,
+        p_display_name: name,
+        p_identifier: identifier,
+        p_identifier_mode: mode,
+        p_pin: pin
+      });
+      if (res.error) throw new Error(errMsg(res.error, '로그인에 실패했습니다.'));
+      if (res.data && res.data.ok === false) throw new Error(res.data.error || '로그인에 실패했습니다.');
+      return res.data;
+    }
+
+    var teams = readLocalTeams();
+    var team = teams.find(function (t) { return t.share_code.toUpperCase() === shareCode; });
+    if (!team) throw new Error('일치하는 팀 공유코드를 찾을 수 없습니다.');
+    if (team.is_blocked) throw new Error('현재 접근이 차단된 팀입니다.');
+
+    var codes = readLocalCodes();
+    var codeRow = codes.find(function (c) { return c.code === team.approval_code; });
+    if (!codeRow || codeStatus(codeRow) !== 'active') {
+      throw new Error('이 팀의 승인코드가 만료되었거나 폐기되었습니다.');
+    }
+
+    var existing = matchLocalMember(team.members, name, identifier, mode);
+    if (!existing) throw new Error('등록된 팀원 정보를 찾지 못했습니다. 처음 참여라면 [기존 팀 합류]로 들어가세요.');
+    if (existing.pin_locked_until && new Date(existing.pin_locked_until).getTime() > Date.now()) {
+      throw new Error('PIN 5회 연속 오류로 5분간 잠겼습니다. 운영자에게 PIN 초기화를 요청하세요.');
+    }
+
+    var token = randHex(32);
+    var pinWasSet = false;
+    if (!existing.pin_plain) {
+      existing.pin_plain = pin;
+      existing.pin_fail_count = 0;
+      existing.pin_locked_until = null;
+      existing.session_token = token;
+      pinWasSet = true;
+    } else if (existing.pin_plain !== pin) {
+      existing.pin_fail_count = (existing.pin_fail_count || 0) + 1;
+      if (existing.pin_fail_count >= 5) {
+        existing.pin_locked_until = new Date(Date.now() + 5 * 60000).toISOString();
+      }
+      writeLocalTeams(teams);
+      if (existing.pin_fail_count >= 5) {
+        throw new Error('PIN을 5회 틀려 5분간 잠겼습니다. 운영자에게 PIN 초기화를 요청하세요.');
+      }
+      throw new Error('개인 PIN 4자리가 일치하지 않습니다. (' + existing.pin_fail_count + '/5회 오류)');
+    } else {
+      existing.pin_fail_count = 0;
+      existing.pin_locked_until = null;
+      existing.session_token = token;
+    }
+
+    writeLocalTeams(teams);
+    return {
+      ok: true,
+      session_token: token,
+      pin_was_set: pinWasSet,
+      team: Object.assign({}, team, { members: undefined }),
+      member: sanitizeLocalMember(existing),
+      members: sortMembers(team.members).map(sanitizeLocalMember),
+      approval: {
+        code: codeRow.code,
+        memo: codeRow.memo,
+        expires_at: codeRow.expires_at,
+        is_revoked: codeRow.is_revoked
+      }
+    };
+  }
+
+  async function getTeamData(teamId, memberId, sessionToken) {
+    await init();
+    if (!teamId || !memberId || !sessionToken) return { valid: false, reason: 'no_session' };
+
+    if (state.mode === 'supabase') {
+      var res = await state.client.rpc('get_team_data', {
         p_team_id: teamId,
-        p_member_id: memberId
+        p_member_id: memberId,
+        p_session_token: sessionToken
       });
       if (res.error) throw new Error(errMsg(res.error, '세션 확인에 실패했습니다.'));
       return res.data;
@@ -526,6 +819,7 @@
 
     var member = (team.members || []).find(function (m) { return m.id === memberId; });
     if (!member) return { valid: false, reason: 'member_removed' };
+    if (member.session_token !== sessionToken) return { valid: false, reason: 'session_invalid' };
 
     var codes = readLocalCodes();
     var codeRow = codes.find(function (c) { return c.code === team.approval_code; });
@@ -540,14 +834,15 @@
       valid: reason === 'ok',
       reason: reason,
       team: Object.assign({}, team, { members: undefined }),
-      member: member,
-      members: sortMembers(team.members),
+      member: sanitizeLocalMember(member),
+      members: sortMembers(team.members).map(sanitizeLocalMember),
       approval: codeRow ? {
         code: codeRow.code,
         memo: codeRow.memo,
         expires_at: codeRow.expires_at,
         is_revoked: codeRow.is_revoked
-      } : null
+      } : null,
+      section_updated_at: team.section_updated_at || {}
     };
   }
 
@@ -578,6 +873,7 @@
       found: true,
       team_name: team.name,
       share_code: team.share_code,
+      school: team.school || (schoolSet[0] || ''),
       member_count: (team.members || []).length,
       max_members: 5,
       schools: schoolSet,
@@ -586,7 +882,7 @@
     };
   }
 
-  async function updateTeamName(teamId, memberId, newName) {
+  async function updateTeamName(teamId, memberId, sessionToken, newName) {
     await init();
     var cleanName = clean(newName);
     if (!cleanName) throw new Error('팀명을 입력해 주세요.');
@@ -595,6 +891,7 @@
       var res = await state.client.rpc('update_team_name', {
         p_team_id: teamId,
         p_member_id: memberId,
+        p_session_token: sessionToken,
         p_new_name: cleanName
       });
       if (res.error) throw new Error(errMsg(res.error, '팀명 수정에 실패했습니다.'));
@@ -612,28 +909,37 @@
       throw new Error('승인코드가 만료되었거나 폐기되었습니다.');
     }
 
-    var member = (team.members || []).find(function (m) { return m.id === memberId; });
-    if (!member || member.role !== 'leader' || team.leader_member_id !== memberId) {
+    var member = verifyLocalSession(team, memberId, sessionToken);
+    if (member.role !== 'leader' || team.leader_member_id !== memberId) {
       throw new Error('팀 리더만 팀명을 수정할 수 있습니다.');
     }
 
     team.name = cleanName;
+    if (team.project_data && team.project_data.mvp) {
+      team.project_data.mvp.teamName = cleanName;
+    }
     team.updated_at = new Date().toISOString();
     writeLocalTeams(teams);
     return Object.assign({}, team, { members: undefined });
   }
 
-  async function saveTeamProject(teamId, memberId, projectData) {
+  async function saveTeamSection(teamId, memberId, sessionToken, sectionKey, payload, expectedUpdatedAt) {
     await init();
-    if (!teamId || !memberId) return null;
+    if (!teamId || !memberId || !sessionToken) return null;
+    if (['problem', 'startcheck', 'mvp', 'slide'].indexOf(sectionKey) < 0) {
+      throw new Error('허용되지 않은 섹션 키입니다.');
+    }
 
     if (state.mode === 'supabase') {
-      var res = await state.client.rpc('save_team_project', {
+      var res = await state.client.rpc('save_team_section', {
         p_team_id: teamId,
         p_member_id: memberId,
-        p_project_data: projectData || {}
+        p_session_token: sessionToken,
+        p_section_key: sectionKey,
+        p_payload: payload || {},
+        p_expected_updated_at: expectedUpdatedAt || null
       });
-      if (res.error) throw new Error(errMsg(res.error, '프로젝트 저장에 실패했습니다.'));
+      if (res.error) throw new Error(errMsg(res.error, '작업 저장에 실패했습니다.'));
       return res.data;
     }
 
@@ -648,67 +954,50 @@
       throw new Error('승인코드가 만료되었거나 폐기되었습니다.');
     }
 
-    var exists = (team.members || []).some(function (m) { return m.id === memberId; });
-    if (!exists) throw new Error('해당 팀의 구성원이 아닙니다.');
+    verifyLocalSession(team, memberId, sessionToken);
 
-    team.project_data = projectData || {};
-    team.updated_at = new Date().toISOString();
+    team.section_updated_at = team.section_updated_at || {};
+    var existingIso = team.section_updated_at[sectionKey];
+    if (expectedUpdatedAt && existingIso) {
+      var existingMs = new Date(existingIso).getTime();
+      var expectedMs = new Date(expectedUpdatedAt).getTime();
+      if (!isNaN(existingMs) && !isNaN(expectedMs) && existingMs > expectedMs + 50) {
+        return {
+          ok: false,
+          conflict: true,
+          section_key: sectionKey,
+          server_updated_at: existingIso,
+          server_section: (team.project_data || {})[sectionKey] || {},
+          section_updated_at: team.section_updated_at
+        };
+      }
+    }
+
+    var nowIso = new Date().toISOString();
+    team.project_data = team.project_data || {};
+    team.project_data[sectionKey] = payload || {};
+    team.section_updated_at[sectionKey] = nowIso;
+    team.updated_at = nowIso;
     writeLocalTeams(teams);
-    return team.updated_at;
-  }
 
-  async function addTeamMember(teamId, memberInfo) {
-    await init();
-    var name = clean(memberInfo.name);
-    var phone = clean(memberInfo.phone);
-    var school = clean(memberInfo.school);
-    if (!name || !phone || !school) throw new Error('이름, 전화번호, 학교를 모두 입력해 주세요.');
-
-    if (state.mode === 'supabase') {
-      var res = await state.client
-        .from('team_members')
-        .insert({
-          team_id: teamId,
-          display_name: name,
-          phone: phone,
-          school: school,
-          role: 'member'
-        })
-        .select()
-        .single();
-      if (res.error) throw new Error(errMsg(res.error, '팀원 추가에 실패했습니다.'));
-      return res.data;
-    }
-
-    var teams = readLocalTeams();
-    var team = teams.find(function (t) { return t.id === teamId; });
-    if (!team) throw new Error('팀 정보를 찾을 수 없습니다.');
-    if ((team.members || []).length >= 5) {
-      throw new Error('팀원은 리더 포함 최대 5명까지만 등록할 수 있습니다.');
-    }
-    var m = {
-      id: uuidLike('mem'),
-      display_name: name,
-      phone: phone,
-      school: school,
-      role: 'member',
-      joined_at: new Date().toISOString()
+    return {
+      ok: true,
+      conflict: false,
+      section_key: sectionKey,
+      updated_at: nowIso,
+      section_updated_at: Object.assign({}, team.section_updated_at)
     };
-    team.members.push(m);
-    team.updated_at = new Date().toISOString();
-    writeLocalTeams(teams);
-    return m;
   }
 
-  async function removeTeamMember(teamId, targetMemberId) {
+  async function removeTeamMember(teamId, memberId, sessionToken, targetMemberId) {
     await init();
     if (state.mode === 'supabase') {
-      var res = await state.client
-        .from('team_members')
-        .delete()
-        .eq('id', targetMemberId)
-        .eq('team_id', teamId)
-        .neq('role', 'leader');
+      var res = await state.client.rpc('remove_team_member', {
+        p_team_id: teamId,
+        p_member_id: memberId,
+        p_session_token: sessionToken,
+        p_target_member_id: targetMemberId
+      });
       if (res.error) throw new Error(errMsg(res.error, '팀원 제외에 실패했습니다.'));
       return true;
     }
@@ -716,6 +1005,10 @@
     var teams = readLocalTeams();
     var team = teams.find(function (t) { return t.id === teamId; });
     if (!team) throw new Error('팀 정보를 찾을 수 없습니다.');
+    var caller = verifyLocalSession(team, memberId, sessionToken);
+    if (caller.role !== 'leader' || team.leader_member_id !== memberId) {
+      throw new Error('팀 리더만 팀원을 제외할 수 있습니다.');
+    }
     team.members = (team.members || []).filter(function (m) {
       return !(m.id === targetMemberId && m.role !== 'leader');
     });
@@ -724,71 +1017,232 @@
     return true;
   }
 
-  function subscribeTeam(teamId, onChange) {
-    if (!teamId || typeof onChange !== 'function') return function () {};
+  /* ---------- Private Storage 사진 업로드 / 1시간 Signed URL ---------- */
 
-    if (state.mode === 'supabase' && state.client) {
-      var channel = state.client
-        .channel('team-sync-' + teamId)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'teams', filter: 'id=eq.' + teamId }, function () {
-          onChange();
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'team_members', filter: 'team_id=eq.' + teamId }, function () {
-          onChange();
-        })
-        .subscribe();
+  async function uploadSlidePhoto(teamId, memberId, sessionToken, blob, fileName) {
+    await init();
+    if (state.mode === 'supabase' && teamId && memberId && sessionToken) {
+      var okRes = await state.client.rpc('verify_team_photo_access', {
+        p_team_id: teamId,
+        p_member_id: memberId,
+        p_session_token: sessionToken
+      });
+      if (okRes.error || !okRes.data) {
+        throw new Error('사진 업로드 권한이 없습니다. 로그인 상태를 확인해 주세요.');
+      }
 
-      return function () {
-        try { state.client.removeChannel(channel); } catch (e) {}
+      var bucket = getPhotoBucket();
+      var ext = (blob.type === 'image/webp') ? 'webp' : 'jpg';
+      var randomPath = teamId + '/' + Date.now().toString(36) + '-' + randHex(16) + '.' + ext;
+      var upRes = await state.client.storage.from(bucket).upload(randomPath, blob, {
+        contentType: blob.type || 'image/jpeg',
+        upsert: false
+      });
+      if (upRes.error) {
+        throw new Error(errMsg(upRes.error, '사진 저장소에 올리지 못했습니다.'));
+      }
+
+      var signRes = await state.client.storage.from(bucket).createSignedUrl(randomPath, 3600);
+      if (signRes.error) {
+        throw new Error(errMsg(signRes.error, '사진 미리보기 링크 발급에 실패했습니다.'));
+      }
+
+      return {
+        path: randomPath,
+        url: signRes.data.signedUrl,
+        name: fileName
       };
     }
 
-    var handler = function (e) {
-      if (e.key === teamsKey() || e.key === codesKey()) onChange();
-    };
-    global.addEventListener('storage', handler);
+    // Local / Demo 모드에서는 dataUrl 반환
+    var dataUrl = await new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(String(r.result || '')); };
+      r.onerror = function () { reject(new Error('사진을 읽지 못했습니다.')); };
+      r.readAsDataURL(blob);
+    });
+    return { path: '', url: dataUrl, dataUrl: dataUrl, name: fileName };
+  }
+
+  async function refreshSlidePhotoUrls(teamId, memberId, sessionToken, photos) {
+    await init();
+    var list = Array.isArray(photos) ? photos : [];
+    if (state.mode !== 'supabase' || !list.length || !teamId || !memberId || !sessionToken) {
+      return list;
+    }
+
+    var bucket = getPhotoBucket();
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var ph = Object.assign({}, list[i]);
+      if (ph.path) {
+        try {
+          var signRes = await state.client.storage.from(bucket).createSignedUrl(ph.path, 3600);
+          if (!signRes.error && signRes.data && signRes.data.signedUrl) {
+            ph.url = signRes.data.signedUrl;
+          }
+        } catch (e) {}
+      }
+      out.push(ph);
+    }
+    return out;
+  }
+
+  async function deleteSlidePhoto(teamId, memberId, sessionToken, path) {
+    await init();
+    if (state.mode === 'supabase' && path && teamId && memberId && sessionToken) {
+      try {
+        var bucket = getPhotoBucket();
+        await state.client.storage.from(bucket).remove([path]);
+      } catch (e) {}
+    }
+    return true;
+  }
+
+  /* ---------- RLS 호환 동시편집 폴링 (8초 간격 + 탭 비활성 중지 + 포커스 즉시 동기화) ---------- */
+
+  function subscribeTeam(teamId, memberId, sessionToken, onUpdate) {
+    if (!teamId || !memberId || !sessionToken || typeof onUpdate !== 'function') {
+      return function () {};
+    }
+
+    var timerId = null;
+    var stopped = false;
+
+    function trigger() {
+      if (stopped) return;
+      if (global.document && global.document.hidden) return;
+      onUpdate();
+    }
+
+    function startPolling() {
+      if (timerId) clearInterval(timerId);
+      timerId = setInterval(trigger, 8000);
+    }
+
+    function stopPolling() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function onVisibility() {
+      if (global.document && global.document.hidden) {
+        stopPolling();
+      } else {
+        trigger();
+        startPolling();
+      }
+    }
+
+    function onFocus() {
+      trigger();
+    }
+
+    function onStorage(e) {
+      if (state.mode !== 'supabase' && (e.key === teamsKey() || e.key === codesKey())) {
+        trigger();
+      }
+    }
+
+    if (!global.document || !global.document.hidden) {
+      startPolling();
+    }
+    if (global.document && global.document.addEventListener) {
+      global.document.addEventListener('visibilitychange', onVisibility);
+    }
+    if (global.addEventListener) {
+      global.addEventListener('focus', onFocus);
+      global.addEventListener('storage', onStorage);
+    }
+
     return function () {
-      global.removeEventListener('storage', handler);
+      stopped = true;
+      stopPolling();
+      if (global.document && global.document.removeEventListener) {
+        global.document.removeEventListener('visibilitychange', onVisibility);
+      }
+      if (global.removeEventListener) {
+        global.removeEventListener('focus', onFocus);
+        global.removeEventListener('storage', onStorage);
+      }
     };
   }
 
   /* ==========================================================================
-   * 어드민용 API (admin.html)
+   * 어드민 인증 & 관리 API (admin.html)
    * ========================================================================== */
 
-  async function adminListAll() {
-    await init();
-    if (state.mode === 'supabase') {
-      var [cRes, tRes, mRes] = await Promise.all([
-        state.client.from('approval_codes').select('*').order('created_at', { ascending: false }),
-        state.client.from('teams').select('*').order('created_at', { ascending: false }),
-        state.client.from('team_members').select('*').order('joined_at', { ascending: true })
-      ]);
-      if (cRes.error) throw new Error(errMsg(cRes.error, '승인코드 목록 조회 실패'));
-      if (tRes.error) throw new Error(errMsg(tRes.error, '팀 목록 조회 실패'));
-      if (mRes.error) throw new Error(errMsg(mRes.error, '팀원 목록 조회 실패'));
+  async function adminGetSession() {
+    await init({ persistAuth: true });
+    if (state.mode !== 'supabase') {
+      return { authenticated: true, demo: state.demo, email: state.demo ? 'demo-admin@startcheck.local' : 'local-admin' };
+    }
+    var userRes = await state.client.auth.getUser();
+    var user = userRes.data && userRes.data.user;
+    if (!user) return { authenticated: false, email: '' };
 
-      var byTeam = {};
-      (mRes.data || []).forEach(function (m) {
-        if (!byTeam[m.team_id]) byTeam[m.team_id] = [];
-        byTeam[m.team_id].push(m);
-      });
-      var teams = (tRes.data || []).map(function (t) {
-        return Object.assign({}, t, { members: sortMembers(byTeam[t.id] || []) });
-      });
-      return { codes: cRes.data || [], teams: teams };
+    var wlRes = await state.client
+      .from('admin_users')
+      .select('user_id, email, note')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (wlRes.error || !wlRes.data) {
+      return { authenticated: false, notWhitelisted: true, email: user.email || '' };
+    }
+    return { authenticated: true, demo: false, userId: user.id, email: user.email || wlRes.data.email || '' };
+  }
+
+  async function adminSignIn(email, password) {
+    await init({ persistAuth: true });
+    if (state.mode !== 'supabase') {
+      return { authenticated: true, demo: state.demo, email: email || 'demo-admin@startcheck.local' };
+    }
+    var cleanEmail = clean(email);
+    if (!cleanEmail || !password) throw new Error('관리자 이메일과 비밀번호를 입력해 주세요.');
+
+    var res = await state.client.auth.signInWithPassword({ email: cleanEmail, password: password });
+    if (res.error) throw new Error(errMsg(res.error, '이메일 또는 비밀번호가 올바르지 않습니다.'));
+
+    var check = await adminGetSession();
+    if (!check.authenticated) {
+      await state.client.auth.signOut();
+      throw new Error('관리자 화이트리스트(admin_users)에 등록되지 않은 계정입니다.');
+    }
+    return check;
+  }
+
+  async function adminSignOut() {
+    await init({ persistAuth: true });
+    if (state.mode === 'supabase' && state.client) {
+      await state.client.auth.signOut();
+    }
+    return true;
+  }
+
+  async function adminListAll() {
+    await init({ persistAuth: true });
+    if (state.mode === 'supabase') {
+      var res = await state.client.rpc('admin_list_all');
+      if (res.error) throw new Error(errMsg(res.error, '어드민 데이터 조회 실패'));
+      return {
+        codes: (res.data && res.data.codes) || [],
+        teams: (res.data && res.data.teams) || []
+      };
     }
 
     return {
       codes: readLocalCodes(),
       teams: readLocalTeams().map(function (t) {
-        return Object.assign({}, t, { members: sortMembers(t.members || []) });
+        return Object.assign({}, t, { members: sortMembers(t.members || []).map(sanitizeLocalMember) });
       })
     };
   }
 
   async function adminGenerateCodes(opts) {
-    await init();
+    await init({ persistAuth: true });
     var prefix = clean(opts.prefix || 'START').toUpperCase().replace(/[^A-Z0-9]/g, '') || 'START';
     var days = Math.max(1, parseInt(opts.days, 10) || 7);
     var count = Math.min(50, Math.max(1, parseInt(opts.count, 10) || 1));
@@ -820,14 +1274,11 @@
   }
 
   async function adminExtendCode(code, days) {
-    await init();
+    await init({ persistAuth: true });
     var addDays = Math.max(1, parseInt(days, 10) || 7);
 
     if (state.mode === 'supabase') {
-      var res = await state.client.rpc('extend_approval_code', {
-        p_code: code,
-        p_days: addDays
-      });
+      var res = await state.client.rpc('admin_extend_code', { p_code: code, p_days: addDays });
       if (res.error) throw new Error(errMsg(res.error, '승인코드 연장에 실패했습니다.'));
       return res.data;
     }
@@ -843,9 +1294,9 @@
   }
 
   async function adminExpireCode(code) {
-    await init();
+    await init({ persistAuth: true });
     if (state.mode === 'supabase') {
-      var res = await state.client.rpc('expire_approval_code_now', { p_code: code });
+      var res = await state.client.rpc('admin_expire_code_now', { p_code: code });
       if (res.error) throw new Error(errMsg(res.error, '승인코드 만료 처리에 실패했습니다.'));
       return res.data;
     }
@@ -859,7 +1310,7 @@
   }
 
   async function adminToggleRevokeCode(code, isRevoked) {
-    await init();
+    await init({ persistAuth: true });
     if (state.mode === 'supabase') {
       var res = await state.client
         .from('approval_codes')
@@ -879,18 +1330,8 @@
     return row;
   }
 
-  async function adminCreateTeam(opts) {
-    return createTeamWithLeader({
-      approvalCode: opts.approvalCode,
-      teamName: opts.teamName,
-      name: opts.leaderName,
-      phone: opts.leaderPhone,
-      school: opts.leaderSchool
-    });
-  }
-
   async function adminRenameTeam(teamId, newName) {
-    await init();
+    await init({ persistAuth: true });
     var cleanName = clean(newName);
     if (!cleanName) throw new Error('팀명을 입력해 주세요.');
 
@@ -909,13 +1350,14 @@
     var t = teams.find(function (x) { return x.id === teamId; });
     if (!t) throw new Error('팀을 찾을 수 없습니다.');
     t.name = cleanName;
+    if (t.project_data && t.project_data.mvp) t.project_data.mvp.teamName = cleanName;
     t.updated_at = new Date().toISOString();
     writeLocalTeams(teams);
     return t;
   }
 
   async function adminToggleBlockTeam(teamId, isBlocked) {
-    await init();
+    await init({ persistAuth: true });
     if (state.mode === 'supabase') {
       var res = await state.client
         .from('teams')
@@ -936,9 +1378,22 @@
     return t;
   }
 
+  async function deleteTeamStorageFolder(teamId) {
+    if (state.mode !== 'supabase' || !state.client || !teamId) return;
+    var bucket = getPhotoBucket();
+    try {
+      var listed = await state.client.storage.from(bucket).list(String(teamId), { limit: 100 });
+      if (!listed.error && listed.data && listed.data.length) {
+        var paths = listed.data.map(function (obj) { return teamId + '/' + obj.name; });
+        await state.client.storage.from(bucket).remove(paths);
+      }
+    } catch (e) {}
+  }
+
   async function adminDeleteTeam(teamId) {
-    await init();
+    await init({ persistAuth: true });
     if (state.mode === 'supabase') {
+      await deleteTeamStorageFolder(teamId);
       var res = await state.client.from('teams').delete().eq('id', teamId);
       if (res.error) throw new Error(errMsg(res.error, '팀 삭제 실패'));
       return true;
@@ -949,14 +1404,38 @@
     return true;
   }
 
-  async function adminTransferLeader(teamId, newLeaderId) {
-    await init();
+  async function adminRemoveMember(teamId, targetMemberId) {
+    await init({ persistAuth: true });
     if (state.mode === 'supabase') {
-      var res = await state.client.rpc('transfer_team_leader', {
+      var res = await state.client
+        .from('team_members')
+        .delete()
+        .eq('id', targetMemberId)
+        .eq('team_id', teamId)
+        .neq('role', 'leader');
+      if (res.error) throw new Error(errMsg(res.error, '팀원 제외 실패'));
+      return true;
+    }
+
+    var teams = readLocalTeams();
+    var team = teams.find(function (t) { return t.id === teamId; });
+    if (!team) throw new Error('팀 정보를 찾을 수 없습니다.');
+    team.members = (team.members || []).filter(function (m) {
+      return !(m.id === targetMemberId && m.role !== 'leader');
+    });
+    team.updated_at = new Date().toISOString();
+    writeLocalTeams(teams);
+    return true;
+  }
+
+  async function adminTransferLeader(teamId, newLeaderId) {
+    await init({ persistAuth: true });
+    if (state.mode === 'supabase') {
+      var res = await state.client.rpc('admin_transfer_leader', {
         p_team_id: teamId,
         p_new_leader_id: newLeaderId
       });
-      if (res.error) throw new Error(errMsg(res.error, '리더 지정에 실패했습니다.'));
+      if (res.error) throw new Error(errMsg(res.error, '리더 변경에 실패했습니다.'));
       return true;
     }
 
@@ -972,34 +1451,106 @@
     return true;
   }
 
+  async function adminResetMemberPin(teamId, memberId) {
+    await init({ persistAuth: true });
+    if (state.mode === 'supabase') {
+      var res = await state.client.rpc('admin_reset_member_pin', {
+        p_team_id: teamId,
+        p_member_id: memberId
+      });
+      if (res.error) throw new Error(errMsg(res.error, 'PIN 초기화에 실패했습니다.'));
+      return true;
+    }
+
+    var teams = readLocalTeams();
+    var t = teams.find(function (x) { return x.id === teamId; });
+    if (!t) throw new Error('팀을 찾을 수 없습니다.');
+    var m = (t.members || []).find(function (x) { return x.id === memberId; });
+    if (!m) throw new Error('팀원을 찾을 수 없습니다.');
+    m.pin_plain = null;
+    m.pin_fail_count = 0;
+    m.pin_locked_until = null;
+    m.session_token = null;
+    writeLocalTeams(teams);
+    return true;
+  }
+
+  async function adminPurgeExpiredTeams(graceDays) {
+    await init({ persistAuth: true });
+    var days = Math.max(0, parseInt(graceDays, 10) || 0);
+
+    if (state.mode === 'supabase') {
+      var res = await state.client.rpc('admin_purge_expired_teams', { p_grace_days: days });
+      if (res.error) throw new Error(errMsg(res.error, '만료 팀 일괄 삭제에 실패했습니다.'));
+      var payload = res.data || { deleted_count: 0, deleted_team_ids: [], photo_paths: [] };
+      var bucket = getPhotoBucket();
+
+      if (payload.photo_paths && payload.photo_paths.length) {
+        try { await state.client.storage.from(bucket).remove(payload.photo_paths); } catch (e) {}
+      }
+      var deletedIds = payload.deleted_team_ids || [];
+      for (var i = 0; i < deletedIds.length; i++) {
+        await deleteTeamStorageFolder(deletedIds[i]);
+      }
+      return payload;
+    }
+
+    var codes = readLocalCodes();
+    var teams = readLocalTeams();
+    var cutoff = Date.now() - days * 86400000;
+    var toDelete = [];
+    var kept = [];
+
+    teams.forEach(function (t) {
+      var c = codes.find(function (x) { return x.code === t.approval_code; });
+      var expMs = c ? new Date(c.expires_at).getTime() : 0;
+      if (!c || c.is_revoked || expMs <= cutoff) {
+        toDelete.push(t.id);
+      } else {
+        kept.push(t);
+      }
+    });
+    writeLocalTeams(kept);
+    return { deleted_count: toDelete.length, deleted_team_ids: toDelete, photo_paths: [] };
+  }
+
   global.HackathonBackend = {
     init: init,
     getMode: function () { return state.mode; },
     isDemoMode: function () { return Boolean(state.demo); },
+    getIdentifierMode: getIdentifierMode,
+    getIdentifierMeta: getIdentifierMeta,
+    validatePin: validatePin,
     resetDemoData: resetDemoData,
     codeStatus: codeStatus,
     // Participant
-    createTeamWithLeader: createTeamWithLeader,
-    joinTeamByShareCode: joinTeamByShareCode,
-    getTeamSession: getTeamSession,
+    createTeam: createTeam,
+    joinTeam: joinTeam,
+    loginMember: loginMember,
+    getTeamData: getTeamData,
     getTeamPublicPreview: getTeamPublicPreview,
     updateTeamName: updateTeamName,
-    saveTeamProject: saveTeamProject,
-    addTeamMember: addTeamMember,
+    saveTeamSection: saveTeamSection,
     removeTeamMember: removeTeamMember,
+    uploadSlidePhoto: uploadSlidePhoto,
+    refreshSlidePhotoUrls: refreshSlidePhotoUrls,
+    deleteSlidePhoto: deleteSlidePhoto,
     subscribeTeam: subscribeTeam,
     // Admin
+    adminGetSession: adminGetSession,
+    adminSignIn: adminSignIn,
+    adminSignOut: adminSignOut,
     adminListAll: adminListAll,
     adminGenerateCodes: adminGenerateCodes,
     adminExtendCode: adminExtendCode,
     adminExpireCode: adminExpireCode,
     adminToggleRevokeCode: adminToggleRevokeCode,
-    adminCreateTeam: adminCreateTeam,
     adminRenameTeam: adminRenameTeam,
     adminToggleBlockTeam: adminToggleBlockTeam,
     adminDeleteTeam: adminDeleteTeam,
-    adminAddMember: addTeamMember,
-    adminRemoveMember: removeTeamMember,
-    adminTransferLeader: adminTransferLeader
+    adminRemoveMember: adminRemoveMember,
+    adminTransferLeader: adminTransferLeader,
+    adminResetMemberPin: adminResetMemberPin,
+    adminPurgeExpiredTeams: adminPurgeExpiredTeams
   };
 })(window);
