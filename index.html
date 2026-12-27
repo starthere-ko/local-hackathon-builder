@@ -3539,9 +3539,10 @@
 
   function buildSectionPayload(secKey){
     if (secKey === 'slide') {
-      // Supabase 모드에서는 Signed URL이 만료되므로 메타데이터만 저장 (local/demo는 dataUrl 유지)
+      // 원격(Cloudflare D1/R2 또는 Supabase) 모드에서는 Signed URL이 만료되므로 메타데이터만 저장 (local/demo는 dataUrl 유지)
       var photosForDb = (draft.slide.photos || []).map(function(ph){
-        if (backend && backend.getMode() === 'supabase' && ph.path) {
+        var bMode = backend && backend.getMode();
+        if ((bMode === 'cloudflare' || bMode === 'supabase') && ph.path) {
           return { id: ph.id, name: ph.name, category: ph.category, slideNo: ph.slideNo, caption: ph.caption, path: ph.path, url: ph.url };
         }
         return ph;

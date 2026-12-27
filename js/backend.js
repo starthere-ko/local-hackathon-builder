@@ -10,7 +10,22 @@
   var LS_TEAMS_BASE = 'lhb_shared_teams_v5';
   var LS_CODES_DEMO = 'lhb_demo_codes_v5';
   var LS_TEAMS_DEMO = 'lhb_demo_teams_v5';
+  var SS_CF_ADMIN_TOKEN = 'lhb_cf_admin_token_v5';
   var memFallback = {};
+
+  function getCfAdminToken() {
+    try { return (global.sessionStorage && global.sessionStorage.getItem(SS_CF_ADMIN_TOKEN)) || ''; } catch (e) { return memFallback[SS_CF_ADMIN_TOKEN] || ''; }
+  }
+
+  function setCfAdminToken(tok) {
+    try {
+      if (global.sessionStorage) {
+        if (tok) global.sessionStorage.setItem(SS_CF_ADMIN_TOKEN, tok);
+        else global.sessionStorage.removeItem(SS_CF_ADMIN_TOKEN);
+      }
+    } catch (e) {}
+    memFallback[SS_CF_ADMIN_TOKEN] = tok || '';
+  }
 
   function isDemoModeRequested() {
     try {
@@ -24,9 +39,12 @@
   var state = {
     initialized: false,
     demo: isDemoModeRequested(),
-    mode: 'local', // 'supabase' | 'demo' | 'local'
+    mode: 'local', // 'cloudflare' | 'supabase' | 'demo' | 'local'
     client: null,
     config: {
+      BACKEND_MODE: '',
+      API_BASE: '/api',
+      STORAGE_MODE: '',
       SUPABASE_URL: '',
       SUPABASE_ANON_KEY: '',
       SCHOOL_NAME: '',
@@ -399,6 +417,9 @@
 
   async function loadRuntimeConfig() {
     var cfg = Object.assign({
+      BACKEND_MODE: '',
+      API_BASE: '/api',
+      STORAGE_MODE: '',
       SUPABASE_URL: '',
       SUPABASE_ANON_KEY: '',
       SCHOOL_NAME: '',
@@ -406,21 +427,28 @@
       SLIDE_PHOTO_BUCKET: 'team-slide-photos'
     }, global.APP_CONFIG || {});
 
-    if ((!clean(cfg.SUPABASE_URL) || !clean(cfg.SUPABASE_ANON_KEY)) &&
-        global.location && /^https?:$/i.test(global.location.protocol)) {
+    if (global.location && /^https?:$/i.test(global.location.protocol) && typeof fetch === 'function') {
       try {
         var res = await fetch('/api/config', { cache: 'no-store' });
         if (res.ok) {
           var ct = res.headers.get('content-type') || '';
           if (ct.indexOf('application/json') >= 0) {
             var json = await res.json();
+            if (clean(json.BACKEND_MODE)) cfg.BACKEND_MODE = clean(json.BACKEND_MODE);
+            if (clean(json.API_BASE)) cfg.API_BASE = clean(json.API_BASE);
+            if (clean(json.STORAGE_MODE)) cfg.STORAGE_MODE = clean(json.STORAGE_MODE);
             if (clean(json.SUPABASE_URL)) cfg.SUPABASE_URL = clean(json.SUPABASE_URL);
             if (clean(json.SUPABASE_ANON_KEY)) cfg.SUPABASE_ANON_KEY = clean(json.SUPABASE_ANON_KEY);
+            if (clean(json.SCHOOL_NAME) && !clean(cfg.SCHOOL_NAME)) cfg.SCHOOL_NAME = clean(json.SCHOOL_NAME);
+            if (clean(json.AUTH_IDENTIFIER_MODE)) cfg.AUTH_IDENTIFIER_MODE = clean(json.AUTH_IDENTIFIER_MODE);
           }
         }
       } catch (e) {}
     }
 
+    cfg.BACKEND_MODE = clean(cfg.BACKEND_MODE).toLowerCase();
+    cfg.API_BASE = clean(cfg.API_BASE).replace(/\/+$/, '') || '/api';
+    cfg.STORAGE_MODE = clean(cfg.STORAGE_MODE).toLowerCase();
     cfg.SUPABASE_URL = clean(cfg.SUPABASE_URL);
     cfg.SUPABASE_ANON_KEY = clean(cfg.SUPABASE_ANON_KEY);
     cfg.SCHOOL_NAME = clean(cfg.SCHOOL_NAME);
@@ -428,6 +456,38 @@
     cfg.SLIDE_PHOTO_BUCKET = clean(cfg.SLIDE_PHOTO_BUCKET) || 'team-slide-photos';
     global.APP_CONFIG = cfg;
     return cfg;
+  }
+
+  async function cfRequest(subPath, opts) {
+    opts = opts || {};
+    var method = opts.method || 'POST';
+    var base = (state.config && state.config.API_BASE) || '/api';
+    var url = base + (subPath.charAt(0) === '/' ? subPath : '/' + subPath);
+    var headers = {};
+    if (opts.admin) {
+      var tok = getCfAdminToken();
+      if (tok) headers['Authorization'] = 'Bearer ' + tok;
+    }
+
+    var fetchOpts = { method: method, headers: headers, cache: 'no-store' };
+    if (opts.formData) {
+      fetchOpts.body = opts.formData;
+    } else if (method !== 'GET' && opts.body !== undefined) {
+      headers['Content-Type'] = 'application/json; charset=utf-8';
+      fetchOpts.body = JSON.stringify(opts.body);
+    }
+
+    var res = await fetch(url, fetchOpts);
+    var data = null;
+    try { data = await res.json(); } catch (e) {}
+
+    if (!res.ok) {
+      throw new Error((data && data.error) || ('요청 처리에 실패했습니다. (HTTP ' + res.status + ')'));
+    }
+    if (data && data.ok === false && !opts.allowFailPayload) {
+      throw new Error(data.error || '요청 처리에 실패했습니다.');
+    }
+    return data;
   }
 
   async function init(opts) {
@@ -446,7 +506,10 @@
       return { mode: state.mode, demo: true, config: state.config };
     }
 
-    if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && global.supabase && typeof global.supabase.createClient === 'function') {
+    if (cfg.BACKEND_MODE === 'cloudflare') {
+      state.client = null;
+      state.mode = 'cloudflare';
+    } else if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && global.supabase && typeof global.supabase.createClient === 'function') {
       state.client = global.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
         auth: {
           persistSession: Boolean(opts.persistAuth),
@@ -512,6 +575,21 @@
     if (identErr) throw new Error(identErr);
     if (!validatePin(pin)) throw new Error('개인 PIN은 숫자 4자리로 입력해 주세요.');
     if (!approvalCode) throw new Error('승인코드를 입력해 주세요.');
+
+    if (state.mode === 'cloudflare') {
+      return await cfRequest('/teams/create', {
+        body: {
+          approvalCode: approvalCode,
+          teamName: teamName,
+          name: name,
+          identifier: identifier,
+          identifierMode: mode,
+          school: school,
+          pin: pin,
+          privacyAgreed: privacyAgreed
+        }
+      });
+    }
 
     if (state.mode === 'supabase') {
       var res = await state.client.rpc('create_team', {
@@ -607,6 +685,20 @@
     if (identErr) throw new Error(identErr);
     if (!validatePin(pin)) throw new Error('개인 PIN은 숫자 4자리로 입력해 주세요.');
     if (!shareCode) throw new Error('팀 공유코드를 입력해 주세요.');
+
+    if (state.mode === 'cloudflare') {
+      return await cfRequest('/teams/join', {
+        body: {
+          shareCode: shareCode,
+          name: name,
+          identifier: identifier,
+          identifierMode: mode,
+          school: school,
+          pin: pin,
+          privacyAgreed: privacyAgreed
+        }
+      });
+    }
 
     if (state.mode === 'supabase') {
       var res = await state.client.rpc('join_team', {
@@ -728,6 +820,18 @@
       throw new Error('공유코드, 이름, ' + meta.label + ', 개인 PIN 4자리를 모두 입력해 주세요.');
     }
 
+    if (state.mode === 'cloudflare') {
+      return await cfRequest('/teams/login', {
+        body: {
+          shareCode: shareCode,
+          name: name,
+          identifier: identifier,
+          identifierMode: mode,
+          pin: pin
+        }
+      });
+    }
+
     if (state.mode === 'supabase') {
       var res = await state.client.rpc('login_member', {
         p_share_code: shareCode,
@@ -803,6 +907,13 @@
     await init();
     if (!teamId || !memberId || !sessionToken) return { valid: false, reason: 'no_session' };
 
+    if (state.mode === 'cloudflare') {
+      return await cfRequest('/teams/data', {
+        allowFailPayload: true,
+        body: { teamId: teamId, memberId: memberId, sessionToken: sessionToken }
+      });
+    }
+
     if (state.mode === 'supabase') {
       var res = await state.client.rpc('get_team_data', {
         p_team_id: teamId,
@@ -851,6 +962,10 @@
     var code = clean(shareCode).toUpperCase();
     if (!code) return { found: false };
 
+    if (state.mode === 'cloudflare') {
+      return await cfRequest('/teams/preview?shareCode=' + encodeURIComponent(code), { method: 'GET', allowFailPayload: true });
+    }
+
     if (state.mode === 'supabase') {
       var res = await state.client.rpc('get_team_public_preview', { p_share_code: code });
       if (res.error) throw new Error(errMsg(res.error, '팀 초대 정보 확인 실패'));
@@ -886,6 +1001,12 @@
     await init();
     var cleanName = clean(newName);
     if (!cleanName) throw new Error('팀명을 입력해 주세요.');
+
+    if (state.mode === 'cloudflare') {
+      return await cfRequest('/teams/rename', {
+        body: { teamId: teamId, memberId: memberId, sessionToken: sessionToken, newName: cleanName }
+      });
+    }
 
     if (state.mode === 'supabase') {
       var res = await state.client.rpc('update_team_name', {
@@ -928,6 +1049,20 @@
     if (!teamId || !memberId || !sessionToken) return null;
     if (['problem', 'startcheck', 'mvp', 'slide'].indexOf(sectionKey) < 0) {
       throw new Error('허용되지 않은 섹션 키입니다.');
+    }
+
+    if (state.mode === 'cloudflare') {
+      return await cfRequest('/teams/section', {
+        allowFailPayload: true,
+        body: {
+          teamId: teamId,
+          memberId: memberId,
+          sessionToken: sessionToken,
+          sectionKey: sectionKey,
+          payload: payload || {},
+          expectedUpdatedAt: expectedUpdatedAt || null
+        }
+      });
     }
 
     if (state.mode === 'supabase') {
@@ -991,6 +1126,13 @@
 
   async function removeTeamMember(teamId, memberId, sessionToken, targetMemberId) {
     await init();
+    if (state.mode === 'cloudflare') {
+      await cfRequest('/teams/remove-member', {
+        body: { teamId: teamId, memberId: memberId, sessionToken: sessionToken, targetMemberId: targetMemberId }
+      });
+      return true;
+    }
+
     if (state.mode === 'supabase') {
       var res = await state.client.rpc('remove_team_member', {
         p_team_id: teamId,
@@ -1021,6 +1163,17 @@
 
   async function uploadSlidePhoto(teamId, memberId, sessionToken, blob, fileName) {
     await init();
+    if (state.mode === 'cloudflare' && teamId && memberId && sessionToken) {
+      var fd = new FormData();
+      fd.append('teamId', teamId);
+      fd.append('memberId', memberId);
+      fd.append('sessionToken', sessionToken);
+      fd.append('fileName', fileName || 'photo.jpg');
+      fd.append('file', blob, fileName || 'photo.jpg');
+      var cfRes = await cfRequest('/photos/upload', { formData: fd });
+      return { path: cfRes.path, url: cfRes.url, name: cfRes.name || fileName };
+    }
+
     if (state.mode === 'supabase' && teamId && memberId && sessionToken) {
       var okRes = await state.client.rpc('verify_team_photo_access', {
         p_team_id: teamId,
@@ -1067,7 +1220,29 @@
   async function refreshSlidePhotoUrls(teamId, memberId, sessionToken, photos) {
     await init();
     var list = Array.isArray(photos) ? photos : [];
-    if (state.mode !== 'supabase' || !list.length || !teamId || !memberId || !sessionToken) {
+    if (!list.length || !teamId || !memberId || !sessionToken) {
+      return list;
+    }
+
+    if (state.mode === 'cloudflare') {
+      var paths = list.map(function (p) { return p && p.path ? p.path : ''; }).filter(Boolean);
+      if (!paths.length) return list;
+      try {
+        var signed = await cfRequest('/photos/sign', {
+          body: { teamId: teamId, memberId: memberId, sessionToken: sessionToken, paths: paths }
+        });
+        var urlMap = (signed && signed.urls) || {};
+        return list.map(function (ph) {
+          var copy = Object.assign({}, ph);
+          if (copy.path && urlMap[copy.path]) copy.url = urlMap[copy.path];
+          return copy;
+        });
+      } catch (e) {
+        return list;
+      }
+    }
+
+    if (state.mode !== 'supabase') {
       return list;
     }
 
@@ -1090,6 +1265,14 @@
 
   async function deleteSlidePhoto(teamId, memberId, sessionToken, path) {
     await init();
+    if (state.mode === 'cloudflare' && path && teamId && memberId && sessionToken) {
+      try {
+        await cfRequest('/photos/delete', {
+          body: { teamId: teamId, memberId: memberId, sessionToken: sessionToken, path: path }
+        });
+      } catch (e) {}
+      return true;
+    }
     if (state.mode === 'supabase' && path && teamId && memberId && sessionToken) {
       try {
         var bucket = getPhotoBucket();
@@ -1141,7 +1324,7 @@
     }
 
     function onStorage(e) {
-      if (state.mode !== 'supabase' && (e.key === teamsKey() || e.key === codesKey())) {
+      if (state.mode !== 'supabase' && state.mode !== 'cloudflare' && (e.key === teamsKey() || e.key === codesKey())) {
         trigger();
       }
     }
@@ -1176,6 +1359,14 @@
 
   async function adminGetSession() {
     await init({ persistAuth: true });
+    if (state.mode === 'cloudflare') {
+      try {
+        var res = await cfRequest('/admin/session', { method: 'GET', admin: true, allowFailPayload: true });
+        return { authenticated: Boolean(res && res.authenticated), demo: false, email: (res && res.email) || '' };
+      } catch (e) {
+        return { authenticated: false, demo: false, email: '' };
+      }
+    }
     if (state.mode !== 'supabase') {
       return { authenticated: true, demo: state.demo, email: state.demo ? 'demo-admin@startcheck.local' : 'local-admin' };
     }
@@ -1197,6 +1388,15 @@
 
   async function adminSignIn(email, password) {
     await init({ persistAuth: true });
+    if (state.mode === 'cloudflare') {
+      var cleanMail = clean(email);
+      if (!cleanMail || !password) throw new Error('관리자 이메일과 비밀번호를 입력해 주세요.');
+      var cfLogin = await cfRequest('/admin/login', {
+        body: { email: cleanMail, password: password }
+      });
+      if (cfLogin && cfLogin.token) setCfAdminToken(cfLogin.token);
+      return { authenticated: true, demo: false, email: (cfLogin && cfLogin.email) || cleanMail };
+    }
     if (state.mode !== 'supabase') {
       return { authenticated: true, demo: state.demo, email: email || 'demo-admin@startcheck.local' };
     }
@@ -1216,6 +1416,11 @@
 
   async function adminSignOut() {
     await init({ persistAuth: true });
+    if (state.mode === 'cloudflare') {
+      try { await cfRequest('/admin/logout', { admin: true, body: {} }); } catch (e) {}
+      setCfAdminToken('');
+      return true;
+    }
     if (state.mode === 'supabase' && state.client) {
       await state.client.auth.signOut();
     }
@@ -1224,6 +1429,13 @@
 
   async function adminListAll() {
     await init({ persistAuth: true });
+    if (state.mode === 'cloudflare') {
+      var cfData = await cfRequest('/admin/list', { method: 'GET', admin: true });
+      return {
+        codes: (cfData && cfData.codes) || [],
+        teams: (cfData && cfData.teams) || []
+      };
+    }
     if (state.mode === 'supabase') {
       var res = await state.client.rpc('admin_list_all');
       if (res.error) throw new Error(errMsg(res.error, '어드민 데이터 조회 실패'));
@@ -1259,6 +1471,14 @@
       });
     }
 
+    if (state.mode === 'cloudflare') {
+      var cfGen = await cfRequest('/admin/codes/generate', {
+        admin: true,
+        body: { prefix: prefix, days: days, count: count, memo: memo }
+      });
+      return (cfGen && cfGen.codes) || [];
+    }
+
     if (state.mode === 'supabase') {
       var res = await state.client.from('approval_codes').insert(rows).select();
       if (res.error) throw new Error(errMsg(res.error, '승인코드 발급에 실패했습니다.'));
@@ -1276,6 +1496,10 @@
   async function adminExtendCode(code, days) {
     await init({ persistAuth: true });
     var addDays = Math.max(1, parseInt(days, 10) || 7);
+
+    if (state.mode === 'cloudflare') {
+      return await cfRequest('/admin/codes/extend', { admin: true, body: { code: code, days: addDays } });
+    }
 
     if (state.mode === 'supabase') {
       var res = await state.client.rpc('admin_extend_code', { p_code: code, p_days: addDays });
@@ -1295,6 +1519,9 @@
 
   async function adminExpireCode(code) {
     await init({ persistAuth: true });
+    if (state.mode === 'cloudflare') {
+      return await cfRequest('/admin/codes/expire', { admin: true, body: { code: code } });
+    }
     if (state.mode === 'supabase') {
       var res = await state.client.rpc('admin_expire_code_now', { p_code: code });
       if (res.error) throw new Error(errMsg(res.error, '승인코드 만료 처리에 실패했습니다.'));
@@ -1311,6 +1538,9 @@
 
   async function adminToggleRevokeCode(code, isRevoked) {
     await init({ persistAuth: true });
+    if (state.mode === 'cloudflare') {
+      return await cfRequest('/admin/codes/revoke', { admin: true, body: { code: code, isRevoked: Boolean(isRevoked) } });
+    }
     if (state.mode === 'supabase') {
       var res = await state.client
         .from('approval_codes')
@@ -1335,6 +1565,10 @@
     var cleanName = clean(newName);
     if (!cleanName) throw new Error('팀명을 입력해 주세요.');
 
+    if (state.mode === 'cloudflare') {
+      return await cfRequest('/admin/teams/rename', { admin: true, body: { teamId: teamId, newName: cleanName } });
+    }
+
     if (state.mode === 'supabase') {
       var res = await state.client
         .from('teams')
@@ -1358,6 +1592,9 @@
 
   async function adminToggleBlockTeam(teamId, isBlocked) {
     await init({ persistAuth: true });
+    if (state.mode === 'cloudflare') {
+      return await cfRequest('/admin/teams/block', { admin: true, body: { teamId: teamId, isBlocked: Boolean(isBlocked) } });
+    }
     if (state.mode === 'supabase') {
       var res = await state.client
         .from('teams')
@@ -1392,6 +1629,10 @@
 
   async function adminDeleteTeam(teamId) {
     await init({ persistAuth: true });
+    if (state.mode === 'cloudflare') {
+      await cfRequest('/admin/teams/delete', { admin: true, body: { teamId: teamId } });
+      return true;
+    }
     if (state.mode === 'supabase') {
       await deleteTeamStorageFolder(teamId);
       var res = await state.client.from('teams').delete().eq('id', teamId);
@@ -1406,6 +1647,10 @@
 
   async function adminRemoveMember(teamId, targetMemberId) {
     await init({ persistAuth: true });
+    if (state.mode === 'cloudflare') {
+      await cfRequest('/admin/members/remove', { admin: true, body: { teamId: teamId, targetMemberId: targetMemberId } });
+      return true;
+    }
     if (state.mode === 'supabase') {
       var res = await state.client
         .from('team_members')
@@ -1430,6 +1675,10 @@
 
   async function adminTransferLeader(teamId, newLeaderId) {
     await init({ persistAuth: true });
+    if (state.mode === 'cloudflare') {
+      await cfRequest('/admin/members/transfer-leader', { admin: true, body: { teamId: teamId, newLeaderId: newLeaderId } });
+      return true;
+    }
     if (state.mode === 'supabase') {
       var res = await state.client.rpc('admin_transfer_leader', {
         p_team_id: teamId,
@@ -1453,6 +1702,10 @@
 
   async function adminResetMemberPin(teamId, memberId) {
     await init({ persistAuth: true });
+    if (state.mode === 'cloudflare') {
+      await cfRequest('/admin/members/reset-pin', { admin: true, body: { teamId: teamId, memberId: memberId } });
+      return true;
+    }
     if (state.mode === 'supabase') {
       var res = await state.client.rpc('admin_reset_member_pin', {
         p_team_id: teamId,
@@ -1478,6 +1731,10 @@
   async function adminPurgeExpiredTeams(graceDays) {
     await init({ persistAuth: true });
     var days = Math.max(0, parseInt(graceDays, 10) || 0);
+
+    if (state.mode === 'cloudflare') {
+      return await cfRequest('/admin/teams/purge-expired', { admin: true, body: { graceDays: days } });
+    }
 
     if (state.mode === 'supabase') {
       var res = await state.client.rpc('admin_purge_expired_teams', { p_grace_days: days });
@@ -1517,6 +1774,7 @@
   global.HackathonBackend = {
     init: init,
     getMode: function () { return state.mode; },
+    getStorageMode: function () { return (state.config && state.config.STORAGE_MODE) || ''; },
     isDemoMode: function () { return Boolean(state.demo); },
     getIdentifierMode: getIdentifierMode,
     getIdentifierMeta: getIdentifierMeta,

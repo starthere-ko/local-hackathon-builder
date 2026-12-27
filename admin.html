@@ -446,7 +446,7 @@
       <nav class="nav-tabs" id="adminNavTabs" role="tablist" hidden>
         <button type="button" class="tab is-active" data-tab="teams">팀별 관리</button>
         <button type="button" class="tab" data-tab="codes">승인코드 관리</button>
-        <button type="button" class="tab" data-tab="sql">Supabase SQL</button>
+        <button type="button" class="tab" data-tab="sql" id="tabSqlBtn">DB SQL</button>
       </nav>
       <button type="button" class="btn btn-sm" id="btnRefresh" hidden>새로고침</button>
       <button type="button" class="btn btn-sm btn-warn" id="btnResetDemo" hidden>데모 초기화</button>
@@ -458,10 +458,10 @@
   </div>
 </header>
 
-<!-- Supabase Auth 관리자 로그인 게이트 -->
+<!-- 운영자 로그인 게이트 (Cloudflare D1 / Supabase Auth 공용) -->
 <section class="auth-gate" id="adminAuthGate" hidden>
   <h2>운영자 로그인</h2>
-  <p>개인정보와 승인코드를 보호하기 위해 Supabase Auth 관리자 계정(<code>admin_users</code> 화이트리스트 등록 계정)으로만 접근할 수 있습니다.</p>
+  <p id="adminGateDesc">개인정보와 승인코드를 보호하기 위해 등록된 운영자 계정으로만 접근할 수 있습니다.</p>
   <form class="auth-gate-form" id="adminLoginForm">
     <div class="field">
       <label for="adminEmail">관리자 이메일</label>
@@ -474,9 +474,9 @@
     <div class="auth-gate-err" id="adminLoginErr" hidden></div>
     <button type="submit" class="btn btn-primary" id="btnAdminSignIn">관리자 로그인</button>
   </form>
-  <div class="auth-gate-help">
-    최초 설정 시 Supabase 대시보드 → <strong>Authentication → Users</strong>에서 관리자 계정을 생성한 뒤,
-    <code>supabase_migration_v5.sql</code> 하단의 <code>INSERT INTO public.admin_users ...</code> SQL을 실행해 권한을 부여하세요.
+  <div class="auth-gate-help" id="adminGateHelp">
+    Cloudflare Pages 배포 시 대시보드 → <strong>Settings → Variables and Secrets</strong>에
+    <code>ADMIN_EMAIL</code>과 <code>ADMIN_PASSWORD</code> 시크릿을 등록한 뒤 로그인하세요.
   </div>
 </section>
 
@@ -626,17 +626,17 @@
     </div>
   </section>
 
-  <!-- TAB 3: Supabase v5 SQL -->
+  <!-- TAB 3: DB SQL 스키마 -->
   <section id="panel-sql" hidden>
     <div class="card">
       <div class="card-head">
         <div>
-          <h2>Supabase v5 마이그레이션 SQL (supabase_migration_v5.sql)</h2>
-          <p class="card-sub">RLS 전면 잠금, 관리자 화이트리스트(admin_users), 개인 PIN 4자리·세션 토큰 RPC, 섹션별 병합 저장, Private 사진 Storage(team-slide-photos)를 한 번에 적용합니다.</p>
+          <h2 id="sqlPanelTitle">Cloudflare D1 스키마 (cloudflare/d1-schema.sql)</h2>
+          <p class="card-sub" id="sqlPanelSub">Cloudflare D1 콘솔 또는 wrangler로 실행하는 SQLite 스키마입니다. (팀 5명 제한 트리거, PIN 4자리, 세션 토큰, R2/D1 사진 저장 지원)</p>
         </div>
         <button type="button" class="btn btn-primary btn-sm" id="btnCopySql">SQL 복사</button>
       </div>
-      <pre class="sql-box" id="sqlCode">supabase_migration_v5.sql 파일을 불러오는 중...</pre>
+      <pre class="sql-box" id="sqlCode">스키마 SQL 파일을 불러오는 중...</pre>
     </div>
   </section>
 </main>
@@ -760,11 +760,21 @@
       // 실서비스에서는 데모 메뉴 DOM에서 완전 제거
       if ($('linkDemoHub')) $('linkDemoHub').remove();
       if ($('btnResetDemo')) $('btnResetDemo').remove();
-      if (mode === 'supabase') {
+      if (mode === 'cloudflare') {
+        var stMode = backend.getStorageMode && backend.getStorageMode();
+        badge.textContent = 'Cloudflare D1' + (stMode === 'r2' ? ' + R2' : '') + ' 연동됨';
+        badge.className = 'tag tag-ok';
+        $('tabSqlBtn').textContent = 'Cloudflare D1 SQL';
+        $('adminGateDesc').textContent = '개인정보와 승인코드를 보호하기 위해 Cloudflare Pages 운영자 계정으로만 접근할 수 있습니다.';
+        $('adminGateHelp').textContent = 'Cloudflare Pages 대시보드 → Settings → Variables and Secrets에 ADMIN_EMAIL, ADMIN_PASSWORD를 설정한 뒤 로그인하세요.';
+      } else if (mode === 'supabase') {
         badge.textContent = 'Supabase Free Tier 연동됨';
         badge.className = 'tag tag-ok';
+        $('tabSqlBtn').textContent = 'Supabase SQL';
+        $('adminGateDesc').textContent = '개인정보와 승인코드를 보호하기 위해 Supabase Auth 관리자 계정(admin_users)으로만 접근할 수 있습니다.';
+        $('adminGateHelp').textContent = 'Supabase 대시보드 → Authentication → Users에서 관리자 계정 생성 후 supabase_migration_v5.sql 하단의 admin_users 등록 SQL을 실행하세요.';
       } else {
-        badge.textContent = '로컬 모드 (config.js 미설정)';
+        badge.textContent = '로컬 모드 (DB 미연결)';
         badge.className = 'tag tag-warn';
       }
     }
@@ -773,14 +783,14 @@
   function applyAuthUi(session){
     adminSession = session;
     var authed = Boolean(session && session.authenticated);
-    var isSupabase = backend.getMode() === 'supabase';
+    var isRemoteAuth = backend.getMode() === 'cloudflare' || backend.getMode() === 'supabase';
 
     $('adminAuthGate').hidden = authed;
     $('adminMain').hidden = !authed;
     $('adminNavTabs').hidden = !authed;
     $('btnRefresh').hidden = !authed;
 
-    if (authed && isSupabase) {
+    if (authed && isRemoteAuth) {
       $('adminUserBadge').textContent = session.email || '운영자';
       $('adminUserBadge').hidden = false;
       $('btnAdminSignOut').hidden = false;
@@ -1250,14 +1260,22 @@
   });
 
   async function loadSqlPreview(){
+    var isSupabase = backend.getMode() === 'supabase';
+    var filePath = isSupabase ? './supabase_migration_v5.sql' : './cloudflare/d1-schema.sql';
+    $('sqlPanelTitle').textContent = isSupabase
+      ? 'Supabase v5 마이그레이션 SQL (supabase_migration_v5.sql)'
+      : 'Cloudflare D1 (SQLite) 스키마 (cloudflare/d1-schema.sql)';
+    $('sqlPanelSub').textContent = isSupabase
+      ? 'RLS 전면 잠금, admin_users 화이트리스트, PIN 4자리·세션 토큰 RPC, Private 사진 Storage를 적용합니다.'
+      : 'Cloudflare D1 콘솔에 붙여넣고 실행하는 SQLite 스키마입니다. 7일 자동 중지 없이 무료 운영되며 R2 미연결 시에도 사진 저장을 지원합니다.';
     try {
-      var res = await fetch('./supabase_migration_v5.sql', { cache: 'no-store' });
+      var res = await fetch(filePath, { cache: 'no-store' });
       if (res.ok) {
         $('sqlCode').textContent = await res.text();
         return;
       }
     } catch (e) {}
-    $('sqlCode').textContent = '-- 프로젝트 폴더의 supabase_migration_v5.sql 파일을 열어 전체 내용을 Supabase SQL Editor에 붙여넣고 Run 하세요.';
+    $('sqlCode').textContent = '-- ' + filePath + ' 파일을 열어 DB 콘솔에 붙여넣고 실행하세요.';
   }
 
   $('adminLoginForm').addEventListener('submit', async function(e){

@@ -1,3 +1,14 @@
 name = "local-hackathon-builder"
-compatibility_date = "2026-01-01"
+compatibility_date = "2026-12-28"
 pages_build_output_dir = "."
+
+# Cloudflare D1 바인딩 (대시보드 > Settings > Bindings에서 DB 이름으로 연결해도 동일)
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "startcheck-db"
+# database_id = "<생성한-D1-database_id>"
+
+# Cloudflare R2 사진 버킷 바인딩 (선택 사항 — 미연결 시 D1 slide_photos 테이블에 자동 저장)
+# [[r2_buckets]]
+# binding = "PHOTOS"
+# bucket_name = "team-slide-photos"
