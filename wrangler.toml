@@ -1,5 +1,5 @@
 name = "local-hackathon-builder"
-compatibility_date = "2026-12-28"
+compatibility_date = "2026-01-01"
 pages_build_output_dir = "."
 
 # Cloudflare D1 바인딩 (대시보드 > Settings > Bindings에서 DB 이름으로 연결해도 동일)
