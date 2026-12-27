@@ -1367,19 +1367,25 @@
   }
 
   async function boot(){
-    refreshUrlHub();
-    await backend.init({ persistAuth: true });
-    updateModeBadge();
-    var sess = await backend.adminGetSession();
-    applyAuthUi(sess);
-    if (sess && sess.authenticated) {
-      await Promise.all([loadAll(), loadSqlPreview()]);
-    } else {
-      await loadSqlPreview();
-      if (sess && sess.notWhitelisted) {
-        $('adminLoginErr').textContent = '관리자 화이트리스트(admin_users)에 등록되지 않은 계정입니다.';
-        $('adminLoginErr').hidden = false;
+    try {
+      refreshUrlHub();
+      await backend.init({ persistAuth: true });
+      updateModeBadge();
+      var sess = await backend.adminGetSession();
+      applyAuthUi(sess);
+      if (sess && sess.authenticated) {
+        await Promise.all([loadAll(), loadSqlPreview()]);
+      } else {
+        await loadSqlPreview();
+        if (sess && sess.notWhitelisted) {
+          $('adminLoginErr').textContent = '관리자 화이트리스트(admin_users)에 등록되지 않은 계정입니다.';
+          $('adminLoginErr').hidden = false;
+        }
       }
+    } catch (err) {
+      applyAuthUi({ authenticated: false });
+      $('adminLoginErr').textContent = '초기화 오류: ' + (err && err.message ? err.message : '다시 시도해 주세요.');
+      $('adminLoginErr').hidden = false;
     }
   }
 
